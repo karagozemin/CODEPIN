@@ -1,0 +1,19 @@
+# Independent host-level self-swap probe (wasm-pin-self-swap.patch, shared privately; attribution pending the author's consent) applied to stellar/rs-soroban-env
+
+## tag v28.0.2 commit 5061e9c40ce6fc74ade9b9b3b49465b0cf7fdccb
+$ cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe -- --nocapture
+before=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(7013ae536994de699ba41a2db93508bb4eaae2222fa5b9e149c66576f89260f7)))]))))
+during=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(58f1391217525aca029e5511ffbd301108cf3b0d1d533cf5289934147da00156)))]))))
+honest=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(58f1391217525aca029e5511ffbd301108cf3b0d1d533cf5289934147da00156)))]))))
+test test::lifecycle::wasm_pin_self_swap_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 814 filtered out; finished in 0.01s
+exit=0
+
+## tag v30.0.1 commit 59925c1dd67ab98446a3cfabf02b8bc233a82be6
+$ cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe -- --nocapture
+before=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(7013ae536994de699ba41a2db93508bb4eaae2222fa5b9e149c66576f89260f7)))]))))
+during=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(58f1391217525aca029e5511ffbd301108cf3b0d1d533cf5289934147da00156)))]))))
+honest=Vec(Some(ScVec(VecM([Symbol(ScSymbol(StringM(Wasm))), Bytes(ScBytes(BytesM(58f1391217525aca029e5511ffbd301108cf3b0d1d533cf5289934147da00156)))]))))
+test test::lifecycle::wasm_pin_self_swap_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 844 filtered out; finished in 0.01s
+exit=0

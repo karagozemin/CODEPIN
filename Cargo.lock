@@ -797,6 +797,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "fx-oz-account"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+ "stellar-accounts",
+ "stellar-contract-utils",
+]
+
+[[package]]
+name = "fx-oz-ed25519-verifier"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+ "stellar-accounts",
+]
+
+[[package]]
 name = "fx-selfupdate-a"
 version = "0.0.0"
 dependencies = [
@@ -1862,6 +1879,14 @@ dependencies = [
  "ed25519-dalek",
  "serde",
  "serde-json-core",
+ "soroban-sdk",
+]
+
+[[package]]
+name = "stellar-contract-utils"
+version = "0.8.0"
+source = "git+https://github.com/OpenZeppelin/stellar-contracts?rev=1f88887cacd8b4788226db406dbee32527293858#1f88887cacd8b4788226db406dbee32527293858"
+dependencies = [
  "soroban-sdk",
 ]
 

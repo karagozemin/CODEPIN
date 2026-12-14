@@ -55,10 +55,19 @@ pub fn invocation(contract: &Address, name: &str, args: std::vec::Vec<ScVal>) ->
 /// sha256(XDR(HashIdPreimage::SorobanAuthorization{network_id, nonce, exp, invocation})).
 /// Note: nothing about any contract's executable is part of this preimage.
 pub fn signature_payload(e: &Env, nonce: i64, inv: &SorobanAuthorizedInvocation) -> BytesN<32> {
+    signature_payload_with_exp(e, nonce, EXPIRATION_LEDGER, inv)
+}
+
+pub fn signature_payload_with_exp(
+    e: &Env,
+    nonce: i64,
+    expiration: u32,
+    inv: &SorobanAuthorizedInvocation,
+) -> BytesN<32> {
     let preimage = HashIdPreimage::SorobanAuthorization(HashIdPreimageSorobanAuthorization {
         network_id: XdrHash(e.ledger().get().network_id),
         nonce,
-        signature_expiration_ledger: EXPIRATION_LEDGER,
+        signature_expiration_ledger: expiration,
         invocation: inv.clone(),
     });
     let xdr = preimage.to_xdr(Limits::none()).unwrap();

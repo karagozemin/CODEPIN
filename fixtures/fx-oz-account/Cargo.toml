@@ -1,0 +1,16 @@
+[package]
+name = "fx-oz-account"
+description = "VERBATIM copy of OpenZeppelin stellar-contracts examples/multisig-smart-account/account at 1f88887 (src/contract.rs verbatim; lib.rs omits the upstream test module). Stock OZ account with ExecutionEntryPoint."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
+stellar-contract-utils = { workspace = true }
