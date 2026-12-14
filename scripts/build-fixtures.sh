@@ -3,7 +3,7 @@
 # soroban-sdk 28 refuses plain `cargo build` for Wasm; it requires stellar-cli >= 25.2.0.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for p in fx-target-v1 fx-target-v2 fx-masquerade fx-selfupdate-a fx-selfupdate-b fx-compat; do
+for p in codepin-guard fx-target-v1 fx-target-v2 fx-masquerade fx-selfupdate-a fx-selfupdate-b fx-compat fx-vault; do
   stellar contract build --package "$p" --profile release
 done
 ls -l target/wasm32v1-none/release/*.wasm

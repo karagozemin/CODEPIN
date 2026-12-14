@@ -178,3 +178,28 @@ pub fn contract_ctx(e: &Env, contract: &Address, fn_name: &str, args: soroban_sd
         args,
     })
 }
+
+/// Same as [`invocation`] with signed child nodes.
+pub fn invocation_with(
+    contract: &Address,
+    name: &str,
+    args: std::vec::Vec<ScVal>,
+    subs: std::vec::Vec<SorobanAuthorizedInvocation>,
+) -> SorobanAuthorizedInvocation {
+    let mut inv = invocation(contract, name, args);
+    inv.sub_invocations = subs.try_into().unwrap();
+    inv
+}
+
+/// Signs `inv` with one key, using rule `rule_id` for each of the `n_contexts`
+/// auth contexts the host will pass to `__check_auth` (one per tree node).
+pub fn signed_entry_n(
+    e: &Env,
+    account: &Address,
+    rule_ids: &[u32],
+    key: &Ed25519Key,
+    nonce: i64,
+    inv: SorobanAuthorizedInvocation,
+) -> SorobanAuthorizationEntry {
+    signed_entry(e, account, rule_ids, &[key], nonce, inv)
+}

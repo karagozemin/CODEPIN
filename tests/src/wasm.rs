@@ -7,3 +7,5 @@ pub const SELFUPDATE_A: &[u8] =
 pub const SELFUPDATE_B: &[u8] =
     include_bytes!("../../target/wasm32v1-none/release/fx_selfupdate_b.wasm");
 pub const COMPAT: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_compat.wasm");
+pub const GUARD: &[u8] = include_bytes!("../../target/wasm32v1-none/release/codepin_guard.wasm");
+pub const VAULT: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_vault.wasm");

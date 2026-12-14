@@ -1,0 +1,129 @@
+cli: stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+== C3: deploy + invoke
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 1650849cd00e740958def71588d6ac2a20c67ab60e50f1358777ef0aa0ab7bb7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 1aa9973d30780bb7d5c493da123892b74f15a91975d9facf8af2e0b0da93c654
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/1aa9973d30780bb7d5c493da123892b74f15a91975d9facf8af2e0b0da93c654
+🔗 https://lab.stellar.org/r/testnet/contract/CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT
+✅ Deployed!
+CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT
+COMPAT=CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- ping
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 41cc900f5bd61bf300a6a6ba2cc410829271c0c8a3256c382bbbca16eb8fa9af
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/41cc900f5bd61bf300a6a6ba2cc410829271c0c8a3256c382bbbca16eb8fa9af
+7
+(exit=0)
+
+== C1: executable() and Executable argument
+ℹ️  Skipping install because wasm already installed
+2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+ℹ️  Skipping install because wasm already installed
+f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+ℹ️  Deploying contract using wasm hash 2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 704b8e685dc5620c99a4e9b67fd18d2c5d2d094153fc44aea4c3fb0eccf7b7ea
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/704b8e685dc5620c99a4e9b67fd18d2c5d2d094153fc44aea4c3fb0eccf7b7ea
+🔗 https://lab.stellar.org/r/testnet/contract/CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL
+✅ Deployed!
+CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL
+TARGET=CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- exec_of --target CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 219ffbc7f75006fb4750a04d1958feaee3960b501be566d4657432a0e2c8b2c1
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/219ffbc7f75006fb4750a04d1958feaee3960b501be566d4657432a0e2c8b2c1
+{"Wasm":"2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7"}
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- matches --target CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL --expected {"Wasm":"2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7"}
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 46205b5604633510c7dd2085ca5658034999d2bdb191995bb9dadaf97436e634
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/46205b5604633510c7dd2085ca5658034999d2bdb191995bb9dadaf97436e634
+true
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- matches --target CBJIQGYDUHBXVGL5R6GAESTMEE5XLVWKVRXB77Q6YKD4VBHOQLTPQFDL --expected {"Wasm":"f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2"}
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 2538a0262e4af65a4d28dcd429a8c75d240cb806646ed57ad5df3a40a4eaa147
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2538a0262e4af65a4d28dcd429a8c75d240cb806646ed57ad5df3a40a4eaa147
+false
+(exit=0)
+
+== C2: CAP-85 ExternalRef
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- publish --tag fleet --wasm_hash 2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8c3da371b446ad95cbdd95f88fb1f85385474d5da354abd78371368dfb0eb972
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8c3da371b446ad95cbdd95f88fb1f85385474d5da354abd78371368dfb0eb972
+
+(exit=0)
+
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3ba8a51a465f8d49ecbf2991e69859274b891582315b9b1db3c3afaeba7ce181
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3ba8a51a465f8d49ecbf2991e69859274b891582315b9b1db3c3afaeba7ce181
+"CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS"
+CHILD=CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- exec_of --target CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c2286bed5cbdd2e65beb11f3d1da7b89e7828121b4f05fef263e16800e005727
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c2286bed5cbdd2e65beb11f3d1da7b89e7828121b4f05fef263e16800e005727
+{"Wasm":"2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7"}
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS --source codepin-day1 --network testnet --send=yes -- version
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3780704f38edb6c53082d1260095c998bfde00e1c34f36b578c7ae986658e84d
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3780704f38edb6c53082d1260095c998bfde00e1c34f36b578c7ae986658e84d
+1
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- publish --tag fleet --wasm_hash f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8eb854e097a04ab369e10a73793eba4269381865e31e51ed6a2d72d0cd2856fd
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8eb854e097a04ab369e10a73793eba4269381865e31e51ed6a2d72d0cd2856fd
+
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT --source codepin-day1 --network testnet --send=yes -- exec_of --target CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: dac2a4adb3d08c0583caa503ac8a7e595b789ecd7c5817cd369c97c48bdd4fba
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/dac2a4adb3d08c0583caa503ac8a7e595b789ecd7c5817cd369c97c48bdd4fba
+{"Wasm":"f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2"}
+(exit=0)
+
+$ /private/tmp/claude-501/s/393410793954/scratchpad/tools/stellar-cli-30.0.1/stellar contract invoke --id CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS --source codepin-day1 --network testnet --send=yes -- version
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 181b64910703ff4de3d6d7bf332af59835c500d07110d9b57c1e8efc78b2a080
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/181b64910703ff4de3d6d7bf332af59835c500d07110d9b57c1e8efc78b2a080
+2
+(exit=0)
+

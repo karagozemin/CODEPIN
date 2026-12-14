@@ -302,6 +302,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "codepin-guard"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "codepin-tests"
 version = "0.0.0"
 dependencies = [
@@ -812,6 +819,13 @@ dependencies = [
 
 [[package]]
 name = "fx-target-v2"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "fx-vault"
 version = "0.0.0"
 dependencies = [
  "soroban-sdk",

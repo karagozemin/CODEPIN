@@ -138,3 +138,41 @@ impl TestPinPolicy {
         e.storage().persistent().get(&PinKey::LastSeen(smart_account, rule_id))
     }
 }
+
+/// TEST-ONLY: a plain contract used as a token admin (mint via `as_contract`).
+#[contract]
+pub struct Admin;
+
+#[contractimpl]
+impl Admin {}
+
+/// TEST-ONLY bundler for G5: in ONE transaction, first resets `vm` to `h`
+/// (V_m's own unrestricted upgrade), then performs a guarded call.
+#[contract]
+pub struct Bundler;
+
+#[contractimpl]
+impl Bundler {
+    #[allow(clippy::too_many_arguments)]
+    pub fn reset_then_call(
+        e: Env,
+        vm: Address,
+        h: BytesN<32>,
+        guard: Address,
+        account: Address,
+        expected: Executable,
+        func: soroban_sdk::Symbol,
+        args: Vec<Val>,
+    ) -> Val {
+        e.invoke_contract::<()>(&vm, &soroban_sdk::Symbol::new(&e, "upgrade"), soroban_sdk::vec![&e, soroban_sdk::IntoVal::into_val(&h, &e)]);
+        let call_args: Vec<Val> = soroban_sdk::vec![
+            &e,
+            soroban_sdk::IntoVal::into_val(&account, &e),
+            soroban_sdk::IntoVal::into_val(&vm, &e),
+            soroban_sdk::IntoVal::into_val(&expected, &e),
+            soroban_sdk::IntoVal::into_val(&func, &e),
+            soroban_sdk::IntoVal::into_val(&args, &e),
+        ];
+        e.invoke_contract::<Val>(&guard, &soroban_sdk::Symbol::new(&e, "call"), call_args)
+    }
+}
