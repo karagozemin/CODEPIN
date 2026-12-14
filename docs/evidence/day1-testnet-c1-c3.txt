@@ -1,0 +1,103 @@
+== C3: deploy + invoke
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 1650849cd00e740958def71588d6ac2a20c67ab60e50f1358777ef0aa0ab7bb7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 7573b91a9cb0c36f468c67d592650375d27023914ec8b8354c5ef5ec9018e2b6
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/7573b91a9cb0c36f468c67d592650375d27023914ec8b8354c5ef5ec9018e2b6
+🔗 https://lab.stellar.org/r/testnet/contract/CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD
+✅ Deployed!
+CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD
+COMPAT=CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- ping
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c287d1226f4c7512d3cfb81dac2b33e1decfd867bc35f667b5729fd2c8b10210
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c287d1226f4c7512d3cfb81dac2b33e1decfd867bc35f667b5729fd2c8b10210
+7
+(exit=0)
+
+== C1: executable() and Executable argument
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: bbaf6e696fd04efc5ff27074a631226be65cb02e46176f7e548414b30978fa78
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/bbaf6e696fd04efc5ff27074a631226be65cb02e46176f7e548414b30978fa78
+2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: dc3cf494450528da523f90e0f2286a6c8daaf2d3b93af639e5210b93b5f79155
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/dc3cf494450528da523f90e0f2286a6c8daaf2d3b93af639e5210b93b5f79155
+f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+ℹ️  Deploying contract using wasm hash 2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 4aa37861ee36b1862eebc8ae18c8cb4bb1f89fbed9a61129cc61b4628ca17372
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/4aa37861ee36b1862eebc8ae18c8cb4bb1f89fbed9a61129cc61b4628ca17372
+🔗 https://lab.stellar.org/r/testnet/contract/CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP
+✅ Deployed!
+CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP
+TARGET=CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- exec_of --target CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8de58422ea529742520782c7bad594b0adfae0b57c076f10d0f1c2dfacdc3da0
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8de58422ea529742520782c7bad594b0adfae0b57c076f10d0f1c2dfacdc3da0
+{"Wasm":"2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7"}
+(exit=0)
+
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- matches --target CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP --expected {"Wasm":"2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7"}
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 22e9ef09d6322bb254d1669c0d1217e4cb90ace157291216abd77a9890e31196
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/22e9ef09d6322bb254d1669c0d1217e4cb90ace157291216abd77a9890e31196
+true
+(exit=0)
+
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- matches --target CC5HYHXVHF3UUXRSJPCF4RT452BWJO7Q4JPNB64TIAM53TUABDSNUCUP --expected {"Wasm":"f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2"}
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 12546c6206b8133a92feb82e816aeabca22067b0801c872124e71c974f5a3fbe
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/12546c6206b8133a92feb82e816aeabca22067b0801c872124e71c974f5a3fbe
+false
+(exit=0)
+
+== C2: CAP-85 ExternalRef
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- publish --tag fleet --wasm_hash 2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+❌ error: xdr processing error: xdr value invalid
+(exit=1)
+
+❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+CHILD=❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- exec_of --target ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+❌ error: Account alias "❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)" not Found
+(exit=1)
+
+$ stellar contract invoke --id ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue) --source codepin-day1 --network testnet --send=yes -- version
+❌ error: Invalid name: ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+ only alphanumeric characters, underscores (_), and hyphens (-) are allowed.
+(exit=1)
+
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- publish --tag fleet --wasm_hash f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+❌ error: xdr processing error: xdr value invalid
+(exit=1)
+
+$ stellar contract invoke --id CBFY2TLOZFCHVZ7F6E33FOLY4LF3R52ERRMIJFLIGDWXIFD6OJM4D7HD --source codepin-day1 --network testnet --send=yes -- exec_of --target ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+❌ error: Account alias "❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)" not Found
+(exit=1)
+
+$ stellar contract invoke --id ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue) --source codepin-day1 --network testnet --send=yes -- version
+❌ error: Invalid name: ❌ error: transaction simulation failed: HostError: Error(Storage, MissingValue)
+ only alphanumeric characters, underscores (_), and hyphens (-) are allowed.
+(exit=1)
+

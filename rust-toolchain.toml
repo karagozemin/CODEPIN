@@ -1,0 +1,5 @@
+# Pinned for reproducibility (Day 1, 2026-12-14). OZ 1f88887 itself uses "stable".
+[toolchain]
+channel = "1.95.0"
+targets = ["wasm32v1-none"]
+components = ["rustfmt", "clippy"]

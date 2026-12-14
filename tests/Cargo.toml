@@ -1,0 +1,15 @@
+[package]
+name = "codepin-tests"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Day-1 real-signature authorization harness and R1-R3 tests. Not production code."
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+stellar-accounts = { workspace = true, features = ["testutils"] }
+ed25519-dalek = { workspace = true }
