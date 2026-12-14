@@ -1,0 +1,351 @@
+   Compiling codepin-tests v0.0.0 (/Users/eminkaragoz/Desktop/projects/CODEPIN/tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.51s
+     Running unittests src/lib.rs (target/debug/deps/codepin_tests-c898c23d21302112)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/b_guard.rs (target/debug/deps/b_guard-cd3a7d85421e2289)
+
+running 13 tests
+test g4_each_mutation_invalidates_authorization ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G4 expected] result=Err(Ok(Error(Context, InvalidAction)))
+[G4 expected] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g4_each_mutation_invalidates_authorization" to "test_snapshots/g4_each_mutation_invalidates_authorization.1.json".
+[B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G4 target] result=Err(Ok(Error(Context, InvalidAction)))
+[G4 target] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g4_each_mutation_invalidates_authorization" to "test_snapshots/g4_each_mutation_invalidates_authorization.2.json".
+[B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G4 func] result=Err(Ok(Error(Context, InvalidAction)))
+[G4 func] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g4_each_mutation_invalidates_authorization" to "test_snapshots/g4_each_mutation_invalidates_authorization.3.json".
+[B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G4 args] result=Err(Ok(Error(Context, InvalidAction)))
+[G4 args] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g4_each_mutation_invalidates_authorization" to "test_snapshots/g4_each_mutation_invalidates_authorization.4.json".
+ok
+test g5_earlier_separate_tx_reset_runs_h ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G5 earlier tx] result=Ok(Ok(U32(1)))
+Writing test snapshot file for test "g5_earlier_separate_tx_reset_runs_h" to "test_snapshots/g5_earlier_separate_tx_reset_runs_h.1.json".
+ok
+test g5_reset_earlier_in_same_tx_runs_h ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G5 same tx] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#575)), Ok(Address(obj#579)), Ok(Vec(obj#585)), Ok(Symbol(act)), Ok(Vec(obj#593))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK),
+                            Symbol(act),
+                            Vec(Ok(Address(obj#601)), Ok(I128(100))),
+                        ),
+                    ),
+                    sub_invocations: [],
+                },
+            ],
+        },
+    ),
+]
+[G5 same tx] result=Ok(Ok(U32(1))) last=1
+Writing test snapshot file for test "g5_reset_earlier_in_same_tx_runs_h" to "test_snapshots/g5_reset_earlier_in_same_tx_runs_h.1.json".
+ok
+test g6a_guard_bound_entry_cannot_authorize_direct_call ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G6a] direct target.act with guard-bound entry: Err(Ok(Error(Context, InvalidAction)))
+[G6a] diag: [Failed Diagnostic Event (not emitted)] contract:CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK, topics:[log], data:["VM call trapped with HostError", act, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g6a_guard_bound_entry_cannot_authorize_direct_call" to "test_snapshots/g6a_guard_bound_entry_cannot_authorize_direct_call.1.json".
+ok
+test g6b_delegate_can_sign_independent_direct_authorization ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G6b guarded] Ok(Ok(U32(1)))
+[G6b direct, bypassing guard] Ok(Ok(2))
+Writing test snapshot file for test "g6b_delegate_can_sign_independent_direct_authorization" to "test_snapshots/g6b_delegate_can_sign_independent_direct_authorization.1.json".
+ok
+test guard_rejects_top_level_guard_address_and_self_target ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[G9a partial] Err(Ok(Error(Contract, #3)))
+Writing test snapshot file for test "guard_rejects_top_level_guard_address_and_self_target" to "test_snapshots/guard_rejects_top_level_guard_address_and_self_target.1.json".
+ok
+test r4b_r6b_control_guarded_call_on_pinned_code ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R4b control] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#513)), Ok(Address(obj#517)), Ok(Vec(obj#523)), Ok(Symbol(act)), Ok(Vec(obj#531))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK),
+                            Symbol(act),
+                            Vec(Ok(Address(obj#539)), Ok(I128(100))),
+                        ),
+                    ),
+                    sub_invocations: [],
+                },
+            ],
+        },
+    ),
+]
+[R4b control] resources: InvocationResources { instructions: 1338916, mem_bytes: 2453661, disk_read_entries: 0, memory_read_entries: 10, write_entries: 2, disk_read_bytes: 0, write_bytes: 160, contract_events_size_bytes: 0, persistent_rent_ledger_bytes: 276027840, persistent_entry_rent_bumps: 3, temporary_rent_ledger_bytes: 72000, temporary_entry_rent_bumps: 1 }
+[R4b control] result=Ok(Ok(U32(1)))
+Writing test snapshot file for test "r4b_r6b_control_guarded_call_on_pinned_code" to "test_snapshots/r4b_r6b_control_guarded_call_on_pinned_code.1.json".
+ok
+test r4b_stale_signature_rejected_after_upgrade ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R4b] result=Err(Ok(Error(Contract, #1)))
+[R4b] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Contract, #1)]
+Writing test snapshot file for test "r4b_stale_signature_rejected_after_upgrade" to "test_snapshots/r4b_stale_signature_rejected_after_upgrade.1.json".
+ok
+test r5b_masquerade_rejected_before_vm_runs ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R5b] result=Err(Ok(Error(Contract, #1)))
+[R5b] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Contract, #1)]
+Writing test snapshot file for test "r5b_masquerade_rejected_before_vm_runs" to "test_snapshots/r5b_masquerade_rejected_before_vm_runs.1.json".
+ok
+test r6b_negative_tree_without_target_child_rejected ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R6b neg] result=Err(Ok(Error(Context, InvalidAction)))
+[R6b neg] diag: [Failed Diagnostic Event (not emitted)] contract:CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK, topics:[log], data:["VM call trapped with HostError", act, Error(Auth, InvalidAction)]
+[R6b neg] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "r6b_negative_tree_without_target_child_rejected" to "test_snapshots/r6b_negative_tree_without_target_child_rejected.1.json".
+ok
+test r7b_negative_different_token_amount_rejected ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R7b setup] token(SAC)=Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN) vault=Contract(CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O) H_vault=c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1
+[R7b neg amount] result=Err(Ok(Error(Context, InvalidAction)))
+[R7b neg amount] diag: [Failed Diagnostic Event (not emitted)] contract:CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O, topics:[log], data:["VM call trapped with HostError", deposit, Error(Auth, InvalidAction)]
+[R7b neg amount] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "r7b_negative_different_token_amount_rejected" to "test_snapshots/r7b_negative_different_token_amount_rejected.1.json".
+ok
+test r7b_negative_missing_token_node_rejected ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R7b setup] token(SAC)=Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN) vault=Contract(CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O) H_vault=c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1
+[R7b neg missing] result=Err(Ok(Error(Context, InvalidAction)))
+[R7b neg missing] diag: [Failed Diagnostic Event (not emitted)] contract:CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O, topics:[log], data:["VM call trapped with HostError", deposit, Error(Auth, InvalidAction)]
+[R7b neg missing] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "r7b_negative_missing_token_node_rejected" to "test_snapshots/r7b_negative_missing_token_node_rejected.1.json".
+ok
+test r7b_nested_token_transfer_with_signed_grandchild ... [B setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) (H_guard=08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364) target=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R7b setup] token(SAC)=Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN) vault=Contract(CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O) H_vault=c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1
+[R7b] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#879)), Ok(Address(obj#883)), Ok(Vec(obj#889)), Ok(Symbol(deposit)), Ok(Vec(obj#899))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CDXKQTPLDDF4RBMJCCTGV2XQ44DCJOY7XZZKPEDJFKQTECSTYHBOI42O),
+                            Symbol(deposit),
+                            Vec(Ok(Address(obj#907)), Ok(Address(obj#911)), Ok(I128(100))),
+                        ),
+                    ),
+                    sub_invocations: [
+                        AuthorizedInvocation {
+                            function: Contract(
+                                (
+                                    Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN),
+                                    Symbol(transfer),
+                                    Vec(Ok(Address(obj#921)), Ok(Address(obj#925)), Ok(I128(100))),
+                                ),
+                            ),
+                            sub_invocations: [],
+                        },
+                    ],
+                },
+            ],
+        },
+    ),
+]
+[R7b] resources: InvocationResources { instructions: 1653610, mem_bytes: 2507569, disk_read_entries: 1, memory_read_entries: 13, write_entries: 4, disk_read_bytes: 92, write_bytes: 664, contract_events_size_bytes: 236, persistent_rent_ledger_bytes: 392378760, persistent_entry_rent_bumps: 4, temporary_rent_ledger_bytes: 72000, temporary_entry_rent_bumps: 1 }
+[R7b] result=Ok(Ok(I128(100)))
+Writing test snapshot file for test "r7b_nested_token_transfer_with_signed_grandchild" to "test_snapshots/r7b_nested_token_transfer_with_signed_grandchild.1.json".
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/c_compat.rs (target/debug/deps/c_compat-59be13802b6a1323)
+
+running 2 tests
+test c1_executable_reports_wasm_hash_and_accepts_executable_arg ... [C1] H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[C1] exec_of(target)=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+Writing test snapshot file for test "c1_executable_reports_wasm_hash_and_accepts_executable_arg" to "test_snapshots/c1_executable_reports_wasm_hash_and_accepts_executable_arg.1.json".
+ok
+test c2_external_ref_resolves_and_follows_owner_updates ... [C2] child=Contract(CBBRCJP7L66EYYZ3EYWGPPS7JHESYIG3GQDV4QCK6H7NMVGFF6AQTRO5) executable(before)=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+[C2] executable(after owner update)=Some(Wasm(BytesN<32>(247, 135, 94, 131, 55, 191, 30, 204, 222, 189, 40, 153, 73, 190, 165, 135, 51, 47, 124, 38, 100, 29, 35, 144, 1, 95, 140, 187, 62, 173, 22, 194)))
+Writing test snapshot file for test "c2_external_ref_resolves_and_follows_owner_updates" to "test_snapshots/c2_external_ref_resolves_and_follows_owner_updates.1.json".
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/r1_premise.rs (target/debug/deps/r1_premise-8e88c562f9389b34)
+
+running 6 tests
+test r1_control_signature_valid_on_original_code ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 control] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(act),
+                    Vec(Ok(Address(obj#371)), Ok(I128(100))),
+                ),
+            ),
+            sub_invocations: [],
+        },
+    ),
+]
+Writing test snapshot file for test "r1_control_signature_valid_on_original_code" to "test_snapshots/r1_control_signature_valid_on_original_code.1.json".
+ok
+test r1_negative_different_args_rejected ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 neg args] result=Err(Ok(Error(Context, InvalidAction)))
+[R1 neg args] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", act, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "r1_negative_different_args_rejected" to "test_snapshots/r1_negative_different_args_rejected.1.json".
+ok
+test r1_negative_replay_rejected ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 neg replay] result=Err(Ok(Error(Context, InvalidAction)))
+[R1 neg replay] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", act, Error(Auth, ExistingValue)]
+Writing test snapshot file for test "r1_negative_replay_rejected" to "test_snapshots/r1_negative_replay_rejected.1.json".
+ok
+test r1_negative_tampered_signature_rejected ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 neg tampered] attribution: direct __check_auth = Err(Ok(Error(Crypto, InvalidInput)))
+[R1 neg tampered] result=Err(Ok(Error(Context, InvalidAction)))
+Writing test snapshot file for test "r1_negative_tampered_signature_rejected" to "test_snapshots/r1_negative_tampered_signature_rejected.1.json".
+ok
+test r1_negative_wrong_key_rejected ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 neg outsider] attribution: direct __check_auth = Err(Ok(Error(Contract, #3002)))
+[R1 neg outsider] result=Err(Ok(Error(Context, InvalidAction)))
+Writing test snapshot file for test "r1_negative_wrong_key_rejected" to "test_snapshots/r1_negative_wrong_key_rejected.1.json".
+ok
+test r1_premise_stale_signature_honored_after_upgrade ... [R1 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+[R1 premise] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(act),
+                    Vec(Ok(Address(obj#395)), Ok(I128(100))),
+                ),
+            ),
+            sub_invocations: [],
+        },
+    ),
+]
+[R1 premise] resources: InvocationResources { instructions: 901267, mem_bytes: 1232449, disk_read_entries: 0, memory_read_entries: 8, write_entries: 2, disk_read_bytes: 0, write_bytes: 160, contract_events_size_bytes: 0, persistent_rent_ledger_bytes: 298657260, persistent_entry_rent_bumps: 3, temporary_rent_ledger_bytes: 72000, temporary_entry_rent_bumps: 1 }
+[R1 premise] result=Ok(Ok(2)) last=2
+Writing test snapshot file for test "r1_premise_stale_signature_honored_after_upgrade" to "test_snapshots/r1_premise_stale_signature_honored_after_upgrade.1.json".
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/r2_masquerade.rs (target/debug/deps/r2_masquerade-04fe1d3be34df9eb)
+
+running 4 tests
+test r2_control_pin_passes_on_pinned_code ... [R2 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) pin_policy=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R2 control H] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(act),
+                    Vec(Ok(Address(obj#487)), Ok(I128(100))),
+                ),
+            ),
+            sub_invocations: [],
+        },
+    ),
+]
+[R2 control H] result=Ok(Ok(1))
+[R2 control H] policy last_seen=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+Writing test snapshot file for test "r2_control_pin_passes_on_pinned_code" to "test_snapshots/r2_control_pin_passes_on_pinned_code.1.json".
+ok
+test r2_control_pin_rejects_honest_upgrade ... [R2 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) pin_policy=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R2 control H2] result=Err(Ok(Error(Context, InvalidAction)))
+[R2 control H2] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", act, Error(Auth, InvalidAction)]
+[R2 control H2] attribution: direct __check_auth = Err(Ok(Error(Contract, #9003)))
+Writing test snapshot file for test "r2_control_pin_rejects_honest_upgrade" to "test_snapshots/r2_control_pin_rejects_honest_upgrade.1.json".
+ok
+test r2_diag_pre_invocation_state_is_h_m ... [R2 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) pin_policy=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R2 diag] executable before invocation=Some(Wasm(BytesN<32>(59, 174, 212, 6, 227, 194, 77, 227, 53, 108, 60, 123, 72, 231, 162, 89, 7, 205, 3, 151, 204, 209, 181, 27, 95, 2, 225, 74, 81, 148, 225, 200))); direct __check_auth = Err(Ok(Error(Contract, #9003)))
+Writing test snapshot file for test "r2_diag_pre_invocation_state_is_h_m" to "test_snapshots/r2_diag_pre_invocation_state_is_h_m.1.json".
+ok
+test r2_masquerade_vs_callee_side_pin ... [R2 setup] account=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4) target=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) pin_policy=Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M) rule_id=0 H=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+[R2 masquerade] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(act),
+                    Vec(Ok(Address(obj#539)), Ok(I128(100))),
+                ),
+            ),
+            sub_invocations: [],
+        },
+    ),
+]
+[R2 masquerade] resources: InvocationResources { instructions: 1049978, mem_bytes: 1257103, disk_read_entries: 0, memory_read_entries: 13, write_entries: 4, disk_read_bytes: 0, write_bytes: 528, contract_events_size_bytes: 220, persistent_rent_ledger_bytes: 400263660, persistent_entry_rent_bumps: 5, temporary_rent_ledger_bytes: 72000, temporary_entry_rent_bumps: 1 }
+[R2 masquerade] result=Ok(Ok(666)) last=666 executable_after=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+[R2 masquerade] policy last_seen=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+Writing test snapshot file for test "r2_masquerade_vs_callee_side_pin" to "test_snapshots/r2_masquerade_vs_callee_side_pin.1.json".
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/r3_frame.rs (target/debug/deps/r3_frame-fc1573e530992b7e)
+
+running 1 test
+test r3_frame_keeps_old_code_after_self_update ... [R3] contract=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V) H_A=30f9c5ab8a6c5ec40e30c92a7cb70ee05de2e2169309ed6570094aee726e3f37 H_B=e50e0aef7d519c119a65b449fda6c24a9a1431b67042c8909931b13072f201bd
+[R3] go() returned id=10 observed_in_frame=Some(Wasm(BytesN<32>(229, 14, 10, 239, 125, 81, 156, 17, 154, 101, 180, 73, 253, 166, 194, 74, 154, 20, 49, 182, 112, 66, 200, 144, 153, 49, 177, 48, 114, 242, 1, 189)))
+[R3] next frame id=11 executable=Some(Wasm(BytesN<32>(229, 14, 10, 239, 125, 81, 156, 17, 154, 101, 180, 73, 253, 166, 194, 74, 154, 20, 49, 182, 112, 66, 200, 144, 153, 49, 177, 48, 114, 242, 1, 189)))
+Writing test snapshot file for test "r3_frame_keeps_old_code_after_self_update" to "test_snapshots/r3_frame_keeps_old_code_after_self_update.1.json".
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/x_sdk_vectors.rs (target/debug/deps/x_sdk_vectors-1af2203dcf1ff836)
+
+running 1 test
+test write_vectors ... {
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "account": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4",
+  "target": "CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V",
+  "verifier": "CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK",
+  "nonce": "1234567890123",
+  "expiration_ledger": 4242,
+  "amount": "100",
+  "rule_ids": [0, 3],
+  "signature_payload_hex": "9202f20e8623588a75bc952e826f3f356582c134b22683002a2212cddf2e3b6d",
+  "auth_digest_hex": "9910e0729120d35cff8c1a3f358f39f5d56acc80c08f0b7af59c035d3a7d9889",
+  "auth_payload_scval_xdr_b64": "AAAAEQAAAAEAAAACAAAADwAAABBjb250ZXh0X3J1bGVfaWRzAAAAEAAAAAEAAAACAAAAAwAAAAAAAAADAAAAAwAAAA8AAAAHc2lnbmVycwAAAAARAAAAAQAAAAIAAAAQAAAAAQAAAAMAAAAPAAAACEV4dGVybmFsAAAAEgAAAAFigAP7q5Cn5wzptrM8u2mEW647RbWmKJhIA7gFzJ0nEQAAAA0AAAAggTl3Dqh9F19Wo1Rmw0x+zMuNipG07jeiXfYPW4/Js5QAAAANAAAAQAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkAAAAQAAAAAQAAAAMAAAAPAAAACEV4dGVybmFsAAAAEgAAAAFigAP7q5Cn5wzptrM8u2mEW647RbWmKJhIA7gFzJ0nEQAAAA0AAAAgiojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1wAAAANAAAAQAkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+  "note": "signers: ed25519 seeds [1;32] and [2;32], signature bytes [9;64]"
+}
+
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

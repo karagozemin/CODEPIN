@@ -1,0 +1,58 @@
+# CODEPIN architecture decision record
+
+**Status: OPEN.** The decision is due 2026-12-17. Architecture D's cut-off is 2026-12-17 12:00.
+Measured results live in `docs/test-log.md`; this file cites them by test ID and doesn't repeat expectations as results. `§` references point to the unpublished planning document.
+
+## 1. Candidates (as of Day 2)
+
+| | Mechanism | Status |
+|---|---|---|
+| **A** | Custom OZ account with `execute_pinned`; owner/multisig only | Fallback. Can't be selected without its original R7 technical and market-fit gate. Spike not run. |
+| **B** | Independent, stateless, non-upgradeable Route Guard (`contracts/codepin-guard`) | Spike run on Day 2. R4(B) and R5(B) confirmed locally and on testnet; R6(B), R7(B), G4–G6 locally. |
+| ~~C~~ | Callee-side `codepin_pin` policy on `CallContract(target)` rules, plus B | **Dropped (Day 2).** R2 shows a callee-side pin is bypassed by a target that swaps itself to the pinned hash before `require_auth`. That is consistent with an independent host-level test (test log D2.3). |
+| **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Added Day 2, in place of C's policy half. Spike scheduled for the Dec 16 PM slot. |
+
+**Shipping rule.** Ship one execution mechanism plus at most one policy. D ships alongside B only if all of these hold:
+- D1–D5 pass;
+- D6 is diagnosed;
+- one realistic standing-permission flow works end to end.
+
+Otherwise B ships alone, provided B's own criteria hold. The scope doesn't grow.
+
+## 2. Measured inputs so far
+
+- **Premise (R1).** A signature made for code H is honored after an upgrade to H2 once the holder re-simulates. The stale *prepared* transaction failed only on its footprint. Testnet tx `58919352…f740`.
+- **Callee-side pins are bypassable (R2).** Confirmed on the local host; consistent with the independent host probe on host v28.0.2 and v30.0.1.
+- **B rejects before invocation (R4(B), R5(B)).** On-chain failures with guard error #1; the masquerading code never ran. Testnet txs `5648b6e1…66dc` and `36df5b05…1429`.
+- **B is opt-in (G6b).** A signer can always sign a direct entry that skips the guard. This is a limitation, not a defect.
+
+## 3. Market fit
+
+**Threat-model wording.** Use this wording; it must stay consistent with what we told reviewers:
+
+> The risk is **pending authorizations**: multi-day multisig signature collection, entries held by a sponsor or relayer, and standing session permissions. These can be honored against contract code the signer never reviewed. CODEPIN makes the expected code part of what is signed, so such an authorization can't be used against different code. The new code still can't exceed the signed authorization tree; we never claim it can.
+
+### 3.1 Feedback received
+
+Each item is recorded as stated. None of it is an endorsement, partnership or adoption. People who gave feedback in private conversations are not named.
+
+- **An OpenZeppelin maintainer (private conversation).**
+  - Considered the scenario "a legitimate third-party upgrade invalidates the signer's intent" valid and invited a GitHub issue on `OpenZeppelin/stellar-contracts`.
+  - Asked that a colleague who leads upgradeability and policies review it.
+  - The issue will be opened by the CODEPIN author after R4/R5, with the repo link. **R4/R5 were run on Day 2 (test log D2.4, D2.6).**
+  - Allowed wording: "considered the scenario valid and invited an issue". Never "endorsed", "approved" or "partnered".
+- **Ecosystem developers (public Discord), skeptical.**
+  - One saw no current DAO risk; no use case came to mind.
+  - One asked two questions, answered here:
+    1. *What exact attack does this prevent?* An authorization is honored against code the signer never reviewed, when the authorization is pending (multisig collection, sponsor/relayer-held entries, standing session permissions). Evidence: R1 on testnet. This is about the signer's intent, not about stopping upgrades.
+    2. *How is the target kept from being called outside the check?* For B: **it isn't, on-chain.** Routing is opt-in per signature (G6b). Signing a guarded entry protects that signature; a separately signed direct entry isn't protected. Mandatory routing isn't achievable with unmodified OZ accounts. D is the candidate that tries to make routing mandatory for one key, by giving that key no direct rule for the target (D2). Its result is open.
+- **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
+
+### 3.2 Open market-fit questions for Dec 17
+
+- Is there at least one realistic **pending-authorization** flow where opt-in protection (B) is valuable on its own? Candidates: multisig treasury payouts collected over days; a relayer-held entry for a sponsored transaction.
+- Does D make a **standing-permission** flow (a session key limited to pinned targets) work end to end with an unmodified OZ account?
+
+## 4. Decision
+
+*Not yet made.* To be filled on 2026-12-17 from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.

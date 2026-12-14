@@ -224,3 +224,149 @@ Raw outputs:
 - `docs/evidence/day1-local-run1.txt`: first run, before the attribution helpers.
 - `docs/evidence/day1-local-run2.txt`: final run, 13 passed, 0 failed.
 - `docs/evidence/day1-testnet-c1-c3.txt`.
+
+---
+
+## Day 2: 2026-12-15
+
+### D2.1 Setup changes
+
+- **Initial commit** `0196586`, then one commit per work block (see `git log`). `.gitignore` excludes `target/`, `.stellar/`, `.env*`, key-like files, generated test snapshots and the third-party patch.
+- **stellar-cli 30.0.1** (f2a7b74, stellar-xdr 30.0.0). Release tarball sha256 `53e126c7be4ec096809a44cececdc7dee5131f261f3c8b85bdafb98053556d55`, which matches the GitHub release digest.
+  - It's used only to send transactions (`STELLAR=… scripts/c3-testnet.sh`).
+  - Wasm is still built with CLI 27.0.0, so the recorded fixture hashes stay unchanged. Verified by rebuilding: every Day 1 hash is identical.
+- **soroban-sdk stays 28.0.0**, because OZ 1f88887 requires it (README, "Pinned versions").
+- **Fixture `upgrade()`** functions are unauthenticated and test-only. This is documented in the README warning and in the fixture sources.
+- **Hash-stability gotcha.** Adding a `///` doc comment to `fx-masquerade` changed its hash from `3baed406…` to `ed79f12c…`, because doc comments are part of the contract spec. It was reverted to a `//` comment, and the hash went back to `3baed406…`.
+- **New Wasm:**
+
+| Artifact | sha256 |
+|---|---|
+| contracts/codepin-guard → `codepin_guard.wasm` (**H_guard**) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
+| fixtures/fx-vault (test-only) | `c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1` |
+| fixtures/fx-oz-account (OZ example `contract.rs` verbatim) | `0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3` |
+| fixtures/fx-oz-ed25519-verifier (OZ example `contract.rs` verbatim) | `7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d` |
+
+`diff` against upstream `examples/multisig-smart-account/*/src/contract.rs` @1f88887 is empty. The vendored `lib.rs` files omit only the upstream `#[cfg(test)] mod test;` line.
+
+### D2.2 C2 on testnet with CLI 30
+
+**C2: PASS (testnet).** Evidence: `docs/evidence/day2-testnet-c1-c3-cli30.txt`. Every step returned `exit=0`.
+
+| Step | Tx hash | Result |
+|---|---|---|
+| deploy compat → `CACLCRJBOMEGV3EJC46W2IRWG4WY3HXSIE2TYLFRHYH5XYE5UDW36OOT` | `1aa9973d30780bb7d5c493da123892b74f15a91975d9facf8af2e0b0da93c654` | deployed |
+| `publish("fleet", H)` | `8c3da371b446ad95cbdd95f88fb1f85385474d5da354abd78371368dfb0eb972` | ok (Day 1 blocker resolved) |
+| `deploy_ref("fleet")` → child `CAAED5672JQ736WSBIKJOAPPKFPNUCYNYVIMJZ4ZHFTVXFLFDNU4M7LS` | `3ba8a51a465f8d49ecbf2991e69859274b891582315b9b1db3c3afaeba7ce181` | deployed with `ExternalRef` |
+| `exec_of(child)` | `c2286bed5cbdd2e65beb11f3d1da7b89e7828121b4f05fef263e16800e005727` | `{"Wasm": H}` |
+| `child.version()` | `3780704f38edb6c53082d1260095c998bfde00e1c34f36b578c7ae986658e84d` | `1` |
+| `publish("fleet", H2)` (owner repoints the reference) | `8eb854e097a04ab369e10a73793eba4269381865e31e51ed6a2d72d0cd2856fd` | ok |
+| `exec_of(child)` | `dac2a4adb3d08c0583caa503ac8a7e595b789ecd7c5817cd369c97c48bdd4fba` | `{"Wasm": H2}` |
+| `child.version()` | `181b64910703ff4de3d6d7bf332af59835c500d07110d9b57c1e8efc78b2a080` | `2`: the child now runs H2 without any transaction touching the child |
+
+C1 and C3 were re-run in the same script and passed again (txs in the evidence file).
+
+### D2.3 Independent host-level self-swap probe
+
+- `wasm-pin-self-swap.patch` was shared privately by an independent Stellar developer. It is a different patch from the `wasm-pin-probe.patch` searched for on Day 1, which stays unavailable. The patch file is not committed, and attribution waits for the author's consent.
+- It applies cleanly to `stellar/rs-soroban-env` at **v28.0.2** (`5061e9c`, our local host) and **v30.0.1** (`59925c1`, matching testnet core 30.0.0).
+- `cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe` **passes on both**:
+  - `before = Wasm(7013ae53…)`, the code the contract is actually running;
+  - `during = Wasm(58f13912…)` = `honest`, the pinned hash, read inside X's frame after `update_current_contract_wasm`.
+- Evidence: `docs/evidence/day2-host-self-swap-probe.txt`.
+- Scope: the probe uses a synthetic test frame (`with_test_contract_frame`). It shows the **instance/executable()** half of the masquerade, on both host versions. That the swapped-out **Wasm keeps executing** is shown by our R3 (real Wasm frames), not by this probe.
+- **R2 is consistent with this independent host test.**
+
+### D2.4 Architecture B spike: Route Guard
+
+`contracts/codepin-guard`, `call(account, target, expected, func, args)`, in this order:
+1. `account.require_auth()`;
+2. reject `target == guard` (#2) or any top-level argument equal to the guard (#3);
+3. `target.executable() == Some(expected)`, else #1 `ExecutableMismatch`;
+4. `invoke_contract(target, func, args)`.
+
+**Wasm import check (§16.3): PASS.** `scripts/check-guard-imports.py` lists the guard's imports, resolved against `env.json` (soroban-env-common 28.0.2):
+- `vec_len`, `require_auth`, `get_current_contract_address`, `get_address_executable`, `obj_cmp`, `call`, `symbol_index_in_linear_memory`, `bytes_len`, `vec_get`, `fail_with_error`;
+- no `update_current_contract_wasm`, `update_current_contract_executable_ref`, `create_executable_tag`, and no storage functions at all, so the guard is stateless at the Wasm level;
+- control: `fx_target_v1.wasm` → `l.6 update_current_contract_wasm FORBIDDEN`, `RESULT: FAIL`.
+
+**Local host results** (`tests/tests/b_guard.rs`, 13/13 PASS, evidence `docs/evidence/day2-b-guard-local.txt`). The account is the stock OZ account fixture with a Default rule and one Ed25519 signer. The signed tree is `guard.call(account, target, Wasm(H), act, [account, 100])` → `target.act(account, 100)`, with `context_rule_ids = [0, 0]`.
+
+| Test | Result | Attribution / notes |
+|---|---|---|
+| R4(B) + R6(B) control: unchanged target | `Ok(1)`, `last()` = 1 | target's `require_auth(account)` satisfied by the signed child node (R6(B) holds) |
+| **R4(B)**: upgraded to H2 before submission | `Err(Contract #1)`, `last()` = 0 | guard `ExecutableMismatch`, diagnostic `VM call trapped … call, Error(Contract, #1)`; v2 never ran |
+| R6(B) negative: tree without the target child node | `Err`, `last()` = 0 | diag: trap in `act` with `Error(Auth, InvalidAction)`. The guard does not substitute for the account's auth on the target. |
+| **R5(B)**: target is V_m with `set_pin(H)` | `Err(Contract #1)`; V_m `last()` = 0; executable still `Wasm(H_m)` | **confirms the R2 diag prediction**: rejected before V_m runs; V_m never got to swap itself |
+| G5: V_m reset to H in an earlier transaction | `Ok(1)` | H code runs, not V_m (666) |
+| G5: V_m reset to H earlier **in the same transaction** (test-only `Bundler`: `V_m.upgrade(H)`, then `guard.call`) | `Ok(1)`, `last()` = 1 | after an earlier-frame reset the target **really runs H** (consistent with R3) |
+| R7(B): `guard.call → vault.deposit → token.transfer(account → vault, 100)` (SAC) | `Ok(100)`; balances 900 / 100 | nested token auth satisfied by the signed **grandchild** node; `context_rule_ids = [0, 0, 0]`; 1,653,610 instr |
+| R7(B) negative: token node missing | `Err`; balance unchanged | diag: trap in `deposit` with `Error(Auth, InvalidAction)` |
+| R7(B) negative: token node amount 99 ≠ 100 | `Err`; balance unchanged | same |
+| G4: mutate `expected`, `target` (a second instance with the same code H), `func`, `args` | each `Err(Auth, InvalidAction)`; never #1; no state change | each fails at `require_auth` (first step), not at the hash check |
+| G6a: guard-bound entry used for a direct `target.act` | `Err` | no matching root invocation |
+| **G6b**: delegate with `CallContract(guard)` + `CallContract(target)` | guarded `Ok(1)`; after an upgrade to H2, a **new direct entry** gives `Ok(2)` | **as expected: routing is opt-in.** The signer can bypass the guard by signing a direct entry (§15.3). |
+| G9(a), partial: top-level argument = guard | `Err(Contract #3)` | G9(b)–(d) not run yet |
+
+Local cost (host 28.0.2, `cost_estimate`): R4(B) control 1,338,916 instr / 2,453,661 mem bytes, against 901,267 instr for the stock direct-auth R1.
+
+### D2.5 SDK module 1: OZ auth entries (TypeScript)
+
+- `sdk/` uses `@stellar/stellar-sdk` **17.4.0** (exact pin). It has P30 XDR: `scvExecutableTag` and `contractExecutableExternalRef` are present.
+- `src/ozAuth.ts` builds and signs OZ `AuthPayload` entries: the signature payload, the OZ `AuthDigestPreimage` digest, and signer-map ordering.
+- `src/net.ts` separates prepare from send, so a test can hold a prepared transaction the way a relayer would.
+- **Cross-implementation check:** `tests/tests/x_sdk_vectors.rs` writes `sdk/test/vectors.json` from Rust. `npm test` checks 3/3 PASS, byte for byte:
+  - the signature payload;
+  - the auth digest;
+  - the full `AuthPayload` ScVal with two signers given in unsorted order.
+
+### D2.6 Testnet re-runs: R1, R4(B), R5(B)
+
+All on P30 testnet, using `sdk/scripts/testnet-day2.ts`. Evidence: `docs/evidence/day2-testnet.json`, `…progress.txt`, and `…diagnostics.txt` (decoded on-chain diagnostic events).
+
+Roles:
+- **admin**: `GBUDRVFQ…Q4ED5`, the upgrader;
+- **relayer**: a fresh friendbot key. It **prepares transactions before the upgrade and submits them after**;
+- **owner**: a fresh Ed25519 key, the account's only signer.
+
+Setup:
+- account = OZ example account `CA6YWS7V5RPQL6OM5WIHAP56BQEHO73TAVXIHMDQH7VQF3L3ESUDFAV3`, constructor Default rule 0;
+- verifier `CAP7N6VXCJHTCQ4YUDE7DWOT4VL2Q5JLFOBSXDYHWN6U54CXLN6OOWEF`;
+- guard `CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV`;
+- deploy txs and code hashes are in the JSON (`H_guard` on chain = `08f25266…`, the same as local).
+
+Note: all simulations of pre-signed entries used `authMode: "enforce"`, so the account's real `__check_auth` ran. Setup deploys used `"record"`. The first run stopped at a reporting bug in the script, after R1's re-simulated transaction had already gone through. The whole run was then repeated with fresh contracts and keys; only the second run is recorded here.
+
+| Test | Tx hash | Ledger | Status | Attribution |
+|---|---|---|---|---|
+| R1: target `CDXAW5L5…EEAAY` upgraded to H2 | `bf4ef3d357162779333445f6f88e8044f5815ff157ac2bacc6c2d3b4d1af2606` | 6253707 | SUCCESS | — |
+| R1a: tx **prepared before** the upgrade, submitted after | `a9c47e9b4d9a542501f70f6ba4114a0d6e43c442e8e1c2f95a52acb1f4e9c8c2` | 6253708 | FAILED | `"trying to access contract code outside of the footprint"`, code = H2 (`f7875e83…`): **a footprint failure, not an auth failure** |
+| **R1b: re-simulated with the SAME signed entry**, submitted | `58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740` | 6253709 | **SUCCESS, returned 2**; `last()` = 2 | the signature made for H was honored and H2 ran. 2,669,761 instr (sim), fee 610,686 stroops |
+| R4(B) control: guarded call, unchanged target `CB3BX5GT…IFYL` | `4a3d5e9228a8b2f305920b2d8adfb1f0591165aa079f0cafcada24a4aa98797a` | 6253711 | SUCCESS, returned 1 | 3,433,156 instr (sim), fee 39,613 stroops |
+| R4(B): target `CCMKAOGF…WPZM` upgraded to H2 | `4af4f953109f8d3f33d9dcc71d9840d4ada8d451a514b77fe888c693bdd0c60b` | 6253713 | SUCCESS | — |
+| **R4(B)**: prepared guarded tx submitted after the upgrade | `5648b6e1be9e369ab192eec955b48a697aaec3c2a025febaeaaae82d15d466dc` | 6253714 | **FAILED** | diag: `failing with contract error 1` → `VM call trapped … call, Error(Contract, #1)`. Re-simulation with the same entry: `HostError: Error(Contract, #1)`. `last()` = 0 |
+| R5(B): target `CCE65U25…KQBDLT` upgraded to H_m | `5571ee4c664c7905cb4cab42fbc3aed99e05a43ef0dde0ee93653f81c2ea37d4` | 6253716 | SUCCESS | — |
+| R5(B): `set_pin(H)` on V_m | `5fd4a030b57bc2b76e199fd9e2c005e0c664facddf37b08b60d3a7d1e3b018a8` | 6253717 | SUCCESS | — |
+| **R5(B)**: prepared guarded tx submitted | `36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429` | 6253718 | **FAILED** | diag: `Error(Contract, #1)`. Re-simulation: `Error(Contract, #1)`. `last()` = 0; `version()` = 666, so V_m never ran and never swapped itself |
+
+Interpretation, and its limits:
+- **R1 is now CONFIRMED on P30 testnet (C4 for R1).** The only thing that stopped the stale *prepared transaction* was its footprint. Anyone holding the signed *entry* (relayer, sponsor, co-signer collecting signatures) can re-simulate and submit, and the new code runs.
+- **R4(B) and R5(B) are CONFIRMED on P30 testnet.** Because `require_auth` runs first in the guard, error #1 shows the account's `__check_auth` had already accepted the signature, and the guard then refused the changed or masquerading code before invoking it.
+- C4 for R2/R3 on testnet: NOT RUN (local only).
+- R6(B)/R7(B) and G4–G6 on testnet: NOT RUN (local only).
+
+### D2.7 Day 2 status
+
+| Item | Status |
+|---|---|
+| C2 testnet | PASS (CLI 30.0.1) |
+| Independent host self-swap probe | PASS on host v28.0.2 and v30.0.1; R2 consistent |
+| R1 | CONFIRMED (local and testnet) |
+| R4(B), R5(B) | CONFIRMED (local and testnet) |
+| R6(B), R7(B) | CONFIRMED (local host) |
+| G4, G5 (both orders), G6a, G6b | as expected (local host); G6b documents the opt-in bypass |
+| G9 | only (a) partially; (b)–(d) NOT RUN |
+| G1–G3, G7, G8 | NOT RUN (Day 3) |
+| Architecture D (D1–D7) | NOT RUN (Dec 16 PM slot) |
+| Architecture A spike | NOT RUN |
+| Architecture decision | not made (Dec 17) |

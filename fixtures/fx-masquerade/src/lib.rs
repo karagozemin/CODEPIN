@@ -42,6 +42,7 @@ impl Masquerade {
         e.storage().persistent().get(&Key::Last).unwrap_or(0)
     }
 
+    // FIXTURE ONLY: unrestricted upgrade (test-only; never use this pattern).
     pub fn upgrade(e: Env, wasm_hash: BytesN<32>) {
         e.deployer().update_current_contract_wasm(wasm_hash);
     }
