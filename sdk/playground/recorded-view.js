@@ -24,7 +24,7 @@
     return d.runs.map((r) => `<section class="run" id="run-${esc(r.id)}"><h3>${esc(r.id)}: ${esc(r.title)}</h3>` +
       `<dl class="ids">${Object.entries(r.contracts).map(([k, v]) => `<dt>${esc(k)}</dt><dd><a href="${EXPERT}/contract/${v}" target="_blank" rel="noopener">${esc(v)}</a></dd>`).join("")}</dl>` +
       `<table class="rec">${r.steps.map((s) => `<tr><td class="o"><span class="dot ${OUT[s.outcome] || "neutral"}"></span></td><td>${esc(s.what)}${s.detail ? `<div class="note">${esc(s.detail)}</div>` : ""}</td>` +
-        `<td class="r"><span class="st ${s.status === "SUCCESS" ? "ok" : "bad"}">${esc(s.status)}</span>${s.tx ? ` ${txLink(s.tx, opts.fullHash)}` : ""}</td></tr>`).join("")}</table>` +
+        `<td class="r"><span class="st ${s.status === "SUCCESS" ? "ok" : /^SIGNED/.test(s.status) ? "na" : "bad"}">${esc(s.status)}</span>${s.tx ? ` ${txLink(s.tx, opts.fullHash)}` : ""}</td></tr>`).join("")}</table>` +
       `<div class="note">Raw output: ${sources(r.source, opts.blob)}</div></section>`).join("");
   }
 

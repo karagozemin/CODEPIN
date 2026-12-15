@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T14:25:17.424Z",
+  "at": "2026-12-15T18:32:00.823Z",
   "current": {
     "contracts": [
       {
@@ -13,8 +13,8 @@
           "http": 200,
           "subject": "codepin_guard.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
-          "commit": "8e435cc9d83956f61454326c259765424672c5f7",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
+          "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
         },
         "pass": true
@@ -30,8 +30,8 @@
           "http": 200,
           "subject": "codepin_pin.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
-          "commit": "8e435cc9d83956f61454326c259765424672c5f7",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
+          "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
         },
         "pass": true
@@ -58,6 +58,39 @@
         "successful": true,
         "ledger": 6264045,
         "created_at": "2026-12-15T14:11:18Z",
+        "pass": true
+      },
+      {
+        "what": "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed",
+        "hash": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
+        "ok": true,
+        "ref": "D2.31",
+        "horizon_http": 200,
+        "successful": true,
+        "ledger": 6266781,
+        "created_at": "2026-12-15T17:59:18Z",
+        "pass": true
+      },
+      {
+        "what": "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)",
+        "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+        "ok": false,
+        "ref": "D2.31",
+        "horizon_http": 200,
+        "successful": false,
+        "ledger": 6267143,
+        "created_at": "2026-12-15T18:29:28Z",
+        "pass": true
+      },
+      {
+        "what": "2-of-3 treasury, stock proposal (same signatures, same timing): input lost (IN 900→800, OUT +0)",
+        "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+        "ok": true,
+        "ref": "D2.31",
+        "horizon_http": 200,
+        "successful": true,
+        "ledger": 6267145,
+        "created_at": "2026-12-15T18:29:38Z",
         "pass": true
       },
       {

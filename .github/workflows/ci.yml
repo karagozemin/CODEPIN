@@ -83,7 +83,7 @@ jobs:
         run: >-
           cargo clippy --workspace --all-targets
           --exclude fx-oz-account --exclude fx-oz-ed25519-verifier
-          --exclude fx-oz-recipient-guard-policy --exclude fx-oz-spending-limit-policy
+          --exclude fx-oz-recipient-guard-policy --exclude fx-oz-spending-limit-policy --exclude fx-oz-threshold-policy
           -- -D warnings
 
       - name: Rust tests (real Ed25519 signatures, local host)

@@ -1,0 +1,40 @@
+# Diagnostic events of the two D2.31 proposal transactions (testnet), decoded from getTransaction; core_metrics lines omitted. Byte strings are shortened to 16 hex digits.
+== 84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b FAILED ledger 6267143
+    "fn_call" "9ce6bfd9f2bbcd7a" "call" | ["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",["Wasm","17946cea4aa903fe"],"swap",["CBGN
+   9ce6bfd9 "fn_call" "4cd82962f4b00f9f" "__check_auth" | ["e9279ef56c5c8354",{"context_rule_ids":[0,0,0],"signers":{"External,CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH,190,202,167,222,79,0,91,153,56,31,
+   4cd82962 "fn_call" "2d6cbf72eaff06f6" "verify" | ["9c48ad2ce985dfbf","becaa7de4f005b99","eac835341b5e002a"]
+   2d6cbf72 "fn_return" "verify" | true
+   4cd82962 "fn_call" "2d6cbf72eaff06f6" "verify" | ["9c48ad2ce985dfbf","f252c47f35c934ad","735c21fd30dc3398"]
+   2d6cbf72 "fn_return" "verify" | true
+   4cd82962 "fn_call" "80ad260c731417f7" "enforce" | [["Contract",{"args":["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",["Wasm","17946cea4aa
+   80ad260c "simple_enforced" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" 0 | {"context":["CallContract","CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS","call"],"signer_ids":[0,1]}
+   80ad260c "fn_return" "enforce" | null
+   4cd82962 "fn_call" "80ad260c731417f7" "enforce" | [["Contract",{"args":["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6","CD5JYGAE7PDHGY4ZEAC
+   80ad260c "simple_enforced" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" 0 | {"context":["CallContract","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ","swap"],"signer_ids":[0,1]}
+   80ad260c "fn_return" "enforce" | null
+   4cd82962 "fn_call" "80ad260c731417f7" "enforce" | [["Contract",{"args":["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ","100"],"contract":"C
+   80ad260c "simple_enforced" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" 0 | {"context":["CallContract","CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6","transfer"],"signer_ids":[0,1]}
+   80ad260c "fn_return" "enforce" | null
+   4cd82962 "fn_return" "__check_auth" | null
+   9ce6bfd9 "error" {"type":"contract","code":1} | ["failing with contract error",1]
+   9ce6bfd9 "error" {"type":"contract","code":1} | "escalating error to VM trap from failed host function call: fail_with_error"
+   9ce6bfd9 "log" | ["VM call trapped with HostError","call",{"type":"contract","code":1}]
+    "host_fn_failed" {"type":"contract","code":1} | null
+== 921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670 SUCCESS ledger 6267145
+    "fn_call" "8e9dd42dc91629a1" "swap" | ["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6","CD5JYGAE7PDHGY4ZEACZRF66CZ3NNQIRTPWGPV5B
+   8e9dd42d "fn_call" "4cd82962f4b00f9f" "__check_auth" | ["758eda4265789917",{"context_rule_ids":[0,0],"signers":{"External,CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH,190,202,167,222,79,0,91,153,56,31,68
+   4cd82962 "fn_call" "2d6cbf72eaff06f6" "verify" | ["7a4cc9632ddf1d3b","becaa7de4f005b99","0e569d0268024a8c"]
+   2d6cbf72 "fn_return" "verify" | true
+   4cd82962 "fn_call" "2d6cbf72eaff06f6" "verify" | ["7a4cc9632ddf1d3b","f252c47f35c934ad","cb9e1d8f284c5cf2"]
+   2d6cbf72 "fn_return" "verify" | true
+   4cd82962 "fn_call" "80ad260c731417f7" "enforce" | [["Contract",{"args":["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6","CD5JYGAE7PDHGY4ZEAC
+   80ad260c "simple_enforced" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" 0 | {"context":["CallContract","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ","swap"],"signer_ids":[0,1]}
+   80ad260c "fn_return" "enforce" | null
+   4cd82962 "fn_call" "80ad260c731417f7" "enforce" | [["Contract",{"args":["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ","100"],"contract":"C
+   80ad260c "simple_enforced" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" 0 | {"context":["CallContract","CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6","transfer"],"signer_ids":[0,1]}
+   80ad260c "fn_return" "enforce" | null
+   4cd82962 "fn_return" "__check_auth" | null
+   8e9dd42d "fn_call" "29ac2a4532889f58" "transfer" | ["CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX","CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ","100"]
+   29ac2a45 "transfer" "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ" "INEKV5:GBE6THXR7YLASR7QG3AR7SPAVDG3IVUSNATDHMOHB7XCUDIJ6Q5EWIF7" | "100"
+   29ac2a45 "fn_return" "transfer" | null
+   8e9dd42d "fn_return" "swap" | "0"

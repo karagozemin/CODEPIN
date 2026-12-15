@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.30)
+## Summary (as of D2.31)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -42,6 +42,7 @@ One row per test or group. The sections named in the last column hold the comman
 | D8 | the pin doesn't constrain arguments; loss bounded by the spending limit | documented | `codepin check` warning (read-only) | D2.25 |
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check` | n/a | CONFIRMED (success path) | D2.30 |
+| Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1193,3 +1194,41 @@ Full transcript (all hashes, contract IDs, resources): `docs/evidence/smart-acco
 **Version note.** The kit's account is stellar-accounts v0.8.0; CODEPIN targets OZ `1f88887`. The two account interfaces (`stellar contract info interface`) differ only in the constructor's `name` argument. In this run the pin and the OZ example policies built from `1f88887` installed and enforced on v0.8.0, on the success path only. The pin's rejections on a v0.8.0 account were **not** tested.
 
 **First attempt.** The first run stopped after `createWallet` (account `CCNAFZU7…6H5B`) on an XDR accessor error in the script itself (SDK 17 exposes `rootInvocation` as a property). It was fixed, and the run above is the second, complete run.
+
+### D2.31 Delayed multisig signing: a 2-of-3 treasury (testnet)
+
+Date: 2026-12-15. Testnet. `sdk/scripts/testnet-treasury.ts` with `GAP_SECONDS=1800`, run under `caffeinate -i`. Fresh friendbot keys. The guard is the published CI-built, attested deployment `CCOONP6Z…YKNS` (D2.20).
+
+**World.**
+- Treasury: an OZ smart account (`fx-oz-account`, OZ `1f88887`) at `CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX`. Its default rule has three Ed25519 signers and OZ's `simple_threshold` policy with threshold 2.
+- The policy is the new fixture `fx-oz-threshold-policy`, a verbatim copy of OZ's `examples/multisig-smart-account/threshold-policy` at `1f88887` (`contract.rs` byte-identical). Deployed at `CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L`; `get_threshold(0, treasury)` returned 2.
+- Router `CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ` on R1 (fx-router v1); 1000 IN minted to the treasury.
+
+**Run.** Every signature is a real Ed25519 signature over the OZ auth digest. The two signers of each proposal sign the same digest at different times.
+
+| Step | Time (UTC) | Result | Tx |
+|---|---|---|---|
+| 0. Control: guarded 2-of-3 swap on R1 (signers 1 and 3) | 17:59 | SUCCESS; IN 1000 → 900, OUT 0 → 200 | `ecd5ebdcea6f…` |
+| 1. Proposal: `swap(100 IN, min_out 190)`, once stock (`directCall`) and once guarded (`guardedCall`, pinned to R1 `17946cea…`). Each has its own nonce and expiry ledger +5000. Signer 1 signs both | 17:59:16.447 | signed off-chain | n/a |
+| 1c. Control: the stock proposal with only signer 1's signature | 17:59 | rejected in simulation, `#3202` (OZ `simple_threshold`: threshold not met) | none sent |
+| 2. `router.upgrade(R2)` (test fixture: unauthenticated upgrade) | 17:59:20 | SUCCESS; router runs R2 | `2da7edff60f1…` |
+| 3. Wait 1800 s; signer 2 signs both proposals | 18:29:22.620 | signed off-chain; **gap 1806.2 s** after signer 1; the router still ran R2 | n/a |
+| 4a. Guarded proposal (signers 1 + 2), relayer simulates | 18:29 | rejected in simulation, `#1` (guard) | none sent |
+| 4b. The same guarded entry sent without simulation | 18:29 | **FAILED, `#1`**; balances unchanged (IN 900, OUT 200) | `84080dd223ee…` |
+| 5. Stock proposal (signers 1 + 2), relayer simulates and submits | 18:29 | **SUCCESS on R2**; `swap` returned 0; IN 900 → 800, OUT 200 → 200 | `921d740b9e1f…` |
+
+**Attribution** (`docs/evidence/treasury-testnet-diag.txt`, decoded from `getTransaction`):
+- 4b: `guard.call` → the treasury's `__check_auth` with `context_rule_ids [0,0,0]`. The verifier's `verify` ran twice, returning `true` both times (signers 1 and 2). `simple_threshold.enforce` emitted `simple_enforced` with `signer_ids [0,1]` for all three contexts: `guard.call`, `router.swap` and `IN.transfer`. `__check_auth` returned. The guard then failed with `Error(Contract, #1)`, and no `swap` call appears. So the account accepted the two signatures, and the guard refused R2 before it ran.
+- 5: the same `__check_auth` path (two `verify`, threshold enforced for `router.swap` and `IN.transfer`), then `IN.transfer(treasury → router, 100)`, then `swap` returned `0`.
+
+**How 4b was sent.** The relayer's simulation refuses the guarded entry, so no relayer would send it. To show that the network refuses it too, and not only simulation, the script sent it without simulating. It reused the footprint of step 0's control (same contracts and balance entries), with the control's nonce key swapped for this proposal's and twice the control's resource fee. This is a script choice for evidence, not part of the product.
+
+**Raw output.**
+- `docs/evidence/treasury-testnet.json`: every check, contract ID, digest, signing time and tx. The script compared the check count with 8, but it runs 7 checks, so it printed `all_pass: false` although all 7 passed. The JSON keeps the original output with `all_pass` recomputed and a note saying so; the count is fixed in the script.
+
+**First attempt.** `docs/evidence/treasury-testnet-attempt1.json`. Steps 0–2 passed (control `00db7f03…`, upgrade `eca027d1…`). The run then stopped on `fetch failed` at the first RPC read after the 1800 s wait, most likely the machine sleeping or losing the network. Signer 2 never signed and neither proposal was submitted. Fix: retries on read-only RPC calls (never on sends), and `caffeinate -i` for the run. The run above is the second, complete run.
+
+**Reproduce:** `./scripts/build-fixtures.sh`, then from `sdk/`: `GAP_SECONDS=1800 npx tsx scripts/testnet-treasury.ts > ../docs/evidence/treasury-testnet.json`. The gap defaults to 600 s; any gap shows the same outcomes, which depend only on the order of the steps.
+
+
+**On-chain re-check.** `npx tsx scripts/verify-onchain.ts` (with the three D2.31 rows added to its list and to the README "Verify on chain" table): all match, 2 of 2 contracts and every listed transaction (`docs/evidence/verify-onchain.json`).

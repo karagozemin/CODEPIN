@@ -1,282 +1,345 @@
 {
-  "note": "Recorded testnet runs. Every hash below appears in docs/evidence/ (checked by sdk/test/recorded.test.ts). Viewing this creates nothing on chain. D2.20 uses the CI-built, attested guard and pin; D2.13/D2.14 used the earlier stellar-cli 27.0.0 builds.",
-  "runs": [
+ "note": "Recorded testnet runs. Every hash below appears in docs/evidence/ (checked by sdk/test/recorded.test.ts). Viewing this creates nothing on chain. D2.31 is the 2-of-3 treasury with delayed signing. D2.20 uses the CI-built, attested guard and pin; D2.13/D2.14 used the earlier stellar-cli 27.0.0 builds.",
+ "runs": [
+  {
+   "id": "D2.31",
+   "title": "2-of-3 treasury: signer 1 signs, the router is replaced, signer 2 signs 30 minutes later (Route Guard, B)",
+   "source": "docs/evidence/treasury-testnet.json, treasury-testnet-diag.txt",
+   "contracts": {
+    "guard (CI-built, attested)": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "treasury account (OZ, 3 signers, threshold 2)": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+    "OZ simple_threshold policy": "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L",
+    "router": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ"
+   },
+   "steps": [
     {
-      "id": "D2.20",
-      "title": "CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
-      "source": "docs/evidence/playground-testnet-ci.json, d-testnet-ci.json, revoke-testnet-ci.json",
-      "contracts": {
-        "guard (CI-built, attested)": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
-        "pin (CI-built, attested)": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
-        "account (B scenario)": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
-        "router (B scenario)": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM"
-      },
-      "steps": [
-        {
-          "what": "Deploy the guard from the CI-built Wasm",
-          "outcome": "neutral",
-          "tx": "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Deploy the pin from the CI-built Wasm",
-          "outcome": "neutral",
-          "tx": "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Router replaced with malicious R2",
-          "outcome": "neutral",
-          "tx": "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Stock signature: held tx (prepared on R1)",
-          "outcome": "neutral",
-          "tx": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
-          "status": "FAILED",
-          "detail": "footprint lacked R2's code; no contract error"
-        },
-        {
-          "what": "Stock signature: same signed entry, re-simulated and submitted",
-          "outcome": "bad",
-          "tx": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
-          "status": "SUCCESS",
-          "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
-        },
-        {
-          "what": "Guarded signature: held tx",
-          "outcome": "ok",
-          "tx": "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
-          "status": "FAILED",
-          "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
-        },
-        {
-          "what": "R4(B): guarded tx after the target's upgrade",
-          "outcome": "ok",
-          "tx": "c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d",
-          "status": "FAILED",
-          "detail": "#1 CODEPIN guard"
-        },
-        {
-          "what": "R5(B): guarded call to a masquerading target",
-          "outcome": "ok",
-          "tx": "7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3",
-          "status": "FAILED",
-          "detail": "#1 CODEPIN guard; the masquerade code never ran (last = 0)"
-        },
-        {
-          "what": "Session key: install token rule (spending_limit 300 + recipient_guard [router])",
-          "outcome": "neutral",
-          "tx": "327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key: install session rule (pin {router → R1, swap})",
-          "outcome": "neutral",
-          "tx": "ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key swap 100",
-          "outcome": "ok",
-          "tx": "b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key: swap 150 (over the 300 limit after two swaps)",
-          "outcome": "ok",
-          "status": "REJECTED IN SIMULATION",
-          "detail": "#3221 OZ spending_limit"
-        },
-        {
-          "what": "Session key: direct IN transfer to a non-router address",
-          "outcome": "ok",
-          "status": "REJECTED IN SIMULATION",
-          "detail": "#3245 OZ recipient_guard"
-        },
-        {
-          "what": "D4a: session swap prepared on R1, submitted after the router's upgrade",
-          "outcome": "ok",
-          "tx": "5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d",
-          "status": "FAILED",
-          "detail": "#4106 CODEPIN pin; balances unchanged"
-        },
-        {
-          "what": "D4b: session call to a masquerading target",
-          "outcome": "ok",
-          "tx": "c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233",
-          "status": "FAILED",
-          "detail": "#4106 CODEPIN pin; the masquerade code never ran"
-        },
-        {
-          "what": "Revocation (planSessionRevoke): remove session rule",
-          "outcome": "neutral",
-          "tx": "2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Revocation (planSessionRevoke): remove token rule",
-          "outcome": "neutral",
-          "tx": "b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e",
-          "status": "SUCCESS",
-          "detail": "afterwards no rule names the key; all 6 later attempts rejected (19/19 checks)"
-        }
-      ]
+     "what": "Deploy the treasury: OZ smart account, 3 signers, simple_threshold 2",
+     "outcome": "neutral",
+     "tx": "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d",
+     "status": "SUCCESS"
     },
     {
-      "id": "D2.14",
-      "title": "Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
-      "source": "docs/evidence/playground-testnet.json",
-      "contracts": {
-        "account": "CCU4HUKRESHYE7AZRDL54AIAICQTGCMATFBKLKLNYDHIQ4U2A4XRXTE5",
-        "guard": "CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS",
-        "pin": "CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF",
-        "router": "CA7CC4GA7KALIDQCKR6C7HDKMAC7W5FSBREMYERTMDFHGRFUMXX25SBI"
-      },
-      "steps": [
-        {
-          "what": "Router replaced with malicious R2",
-          "outcome": "neutral",
-          "tx": "80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Stock signature: held tx (prepared on R1)",
-          "outcome": "neutral",
-          "tx": "856ac91e3ef61e72dd7b1cbcb5628676736b73eb273935720245f421e009deb7",
-          "status": "FAILED",
-          "detail": "footprint lacked R2's code; no contract error"
-        },
-        {
-          "what": "Stock signature: same signed entry, re-simulated and submitted",
-          "outcome": "bad",
-          "tx": "e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3",
-          "status": "SUCCESS",
-          "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
-        },
-        {
-          "what": "Guarded signature: held tx",
-          "outcome": "ok",
-          "tx": "9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559",
-          "status": "FAILED",
-          "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
-        },
-        {
-          "what": "Router restored to R1",
-          "outcome": "neutral",
-          "tx": "cf69171cc2a13d0b5020943530a32034885833a6bf43999ff7a0a2a4b8bdc89d",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key swap 100 on R1",
-          "outcome": "ok",
-          "tx": "627c24491ca292d2d94851acc2318721f2be84a4b8bfc41e787615292bdee1d7",
-          "status": "SUCCESS",
-          "detail": "IN 900→800, OUT 0→200"
-        },
-        {
-          "what": "Session key direct IN transfer elsewhere",
-          "outcome": "ok",
-          "status": "REJECTED IN SIMULATION",
-          "detail": "#3245 OZ recipient_guard; no transaction sent"
-        },
-        {
-          "what": "Router replaced with R2 again",
-          "outcome": "neutral",
-          "tx": "1f728fa320b50624055aff2a5ddda6fa9e13f3f618cc8222396da1b226b4ef9c",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key swap on R2",
-          "outcome": "ok",
-          "status": "REJECTED IN SIMULATION",
-          "detail": "#4106 CODEPIN pin: executable not on the configured list"
-        }
-      ]
+     "what": "Control: guarded 2-of-3 swap on the honest router (signers 1 and 3)",
+     "outcome": "neutral",
+     "tx": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+     "status": "SUCCESS",
+     "detail": "IN 1000→900, OUT 0→200"
     },
     {
-      "id": "D2.13",
-      "title": "Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)",
-      "source": "docs/evidence/d-testnet.json",
-      "contracts": {
-        "account": "CDCNKQ5DMUAW7SDUYLJACWHR45EHZYVRX7RRVDQUZOCW3GR6AE6KGWGF",
-        "pin": "CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6",
-        "router": "CDRWQBC6K7KW53MGWA5QZG67Z2R2F7FF4Q2PFCL2FOFKFNMAT5QFPGEP",
-        "masquerade target (D4b)": "CAKFSTK6AG7ALIWPU4RUTAI6GU4BXE2JCXDBAXMURJKG4IGB5WV4QHDL"
-      },
-      "steps": [
-        {
-          "what": "Install token rule (spending_limit 300 + recipient_guard [router])",
-          "outcome": "neutral",
-          "tx": "1c4a21362b8ef7b4ae1876e7a0107f6b0cd0dcbc7c0a5cf13e39b93b0f467005",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Install session rule (pin {router → R1, swap})",
-          "outcome": "neutral",
-          "tx": "6aa5082d30ce3b4589837817f6ea48ba2848fc72988eec9e4d521176308f6c1b",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "codepin check: bad rule added",
-          "outcome": "neutral",
-          "tx": "013bfa0cd5c89c0fb415e9e7a03ff9d52b3fe4f41a1d29bf2baf0886e8ad7ef6",
-          "status": "SUCCESS",
-          "detail": "checker then reports KEY_HAS_TARGET_RULE"
-        },
-        {
-          "what": "codepin check: bad rule removed",
-          "outcome": "neutral",
-          "tx": "a60a5f70953b1736c388d3b37bac50027c7314bbe57a1065174a5c0504e6bdc4",
-          "status": "SUCCESS",
-          "detail": "checker OK again"
-        },
-        {
-          "what": "Session key swap 100",
-          "outcome": "ok",
-          "tx": "e2c6295271130476aeaca5624f689dd40926ff6276dabb86635917edb5c05426",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Session key swap 100 (second)",
-          "outcome": "ok",
-          "tx": "ee0cd98cb95823b89fc9b801a897ef4fecab4e39bb4775eb44b129ee7d797987",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "D4a: router upgraded to R2",
-          "outcome": "neutral",
-          "tx": "5fe59034f94286b2f3dc8d93cdd0232c1324a17eaa0ca18e5f2df50d78f046e8",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "D4a: session swap prepared on R1, submitted after the upgrade",
-          "outcome": "ok",
-          "tx": "88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108",
-          "status": "FAILED",
-          "detail": "#4106 CODEPIN pin; balances unchanged"
-        },
-        {
-          "what": "D4b: masquerading target, session execute",
-          "outcome": "ok",
-          "tx": "afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735",
-          "status": "FAILED",
-          "detail": "#4106 CODEPIN pin; the masquerade code never ran"
-        },
-        {
-          "what": "Owner revokes the session rule",
-          "outcome": "neutral",
-          "tx": "4950260465e2ed44243bb317b1a20ff28f10fdef1fe8b23247da23af763cb8de",
-          "status": "SUCCESS"
-        },
-        {
-          "what": "Owner swap (owner path unaffected)",
-          "outcome": "ok",
-          "tx": "ab0d2d9991775d7de25068273d4ad16df9ba6f497e1629ae082efd173a7c9c17",
-          "status": "SUCCESS"
-        }
-      ]
+     "what": "Proposal: swap(100 IN, min_out 190), once stock and once through the guard pinned to R1. Signer 1 signs both at 17:59:16 UTC",
+     "outcome": "neutral",
+     "status": "SIGNED (off-chain)"
+    },
+    {
+     "what": "Control: the stock proposal with only signer 1's signature",
+     "outcome": "ok",
+     "status": "REJECTED IN SIMULATION",
+     "detail": "#3202 OZ simple_threshold: threshold not met; no transaction sent"
+    },
+    {
+     "what": "Router replaced with malicious R2 (17:59:20 UTC)",
+     "outcome": "neutral",
+     "tx": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Signer 2 signs both at 18:29:22 UTC, 30 min 6 s after signer 1",
+     "outcome": "neutral",
+     "status": "SIGNED (off-chain)",
+     "detail": "signer 2 signs the same digest as signer 1"
+    },
+    {
+     "what": "Guarded proposal (2 of 3 signatures)",
+     "outcome": "ok",
+     "tx": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+     "status": "FAILED",
+     "detail": "#1 CODEPIN guard: both signatures verified and the threshold passed, then the guard refused R2; swap never ran, nothing moved. The relayer's simulation had already refused it; this is the same entry sent without simulation"
+    },
+    {
+     "what": "Stock proposal (2 of 3 signatures)",
+     "outcome": "bad",
+     "tx": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+     "status": "SUCCESS",
+     "detail": "R2 took 100 IN and paid nothing (IN 900→800, OUT 200→200)"
     }
-  ]
+   ]
+  },
+  {
+   "id": "D2.20",
+   "title": "CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
+   "source": "docs/evidence/playground-testnet-ci.json, d-testnet-ci.json, revoke-testnet-ci.json",
+   "contracts": {
+    "guard (CI-built, attested)": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "pin (CI-built, attested)": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+    "account (B scenario)": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
+    "router (B scenario)": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM"
+   },
+   "steps": [
+    {
+     "what": "Deploy the guard from the CI-built Wasm",
+     "outcome": "neutral",
+     "tx": "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Deploy the pin from the CI-built Wasm",
+     "outcome": "neutral",
+     "tx": "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Router replaced with malicious R2",
+     "outcome": "neutral",
+     "tx": "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Stock signature: held tx (prepared on R1)",
+     "outcome": "neutral",
+     "tx": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+     "status": "FAILED",
+     "detail": "footprint lacked R2's code; no contract error"
+    },
+    {
+     "what": "Stock signature: same signed entry, re-simulated and submitted",
+     "outcome": "bad",
+     "tx": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+     "status": "SUCCESS",
+     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
+    },
+    {
+     "what": "Guarded signature: held tx",
+     "outcome": "ok",
+     "tx": "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
+     "status": "FAILED",
+     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
+    },
+    {
+     "what": "R4(B): guarded tx after the target's upgrade",
+     "outcome": "ok",
+     "tx": "c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d",
+     "status": "FAILED",
+     "detail": "#1 CODEPIN guard"
+    },
+    {
+     "what": "R5(B): guarded call to a masquerading target",
+     "outcome": "ok",
+     "tx": "7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3",
+     "status": "FAILED",
+     "detail": "#1 CODEPIN guard; the masquerade code never ran (last = 0)"
+    },
+    {
+     "what": "Session key: install token rule (spending_limit 300 + recipient_guard [router])",
+     "outcome": "neutral",
+     "tx": "327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key: install session rule (pin {router → R1, swap})",
+     "outcome": "neutral",
+     "tx": "ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key swap 100",
+     "outcome": "ok",
+     "tx": "b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key: swap 150 (over the 300 limit after two swaps)",
+     "outcome": "ok",
+     "status": "REJECTED IN SIMULATION",
+     "detail": "#3221 OZ spending_limit"
+    },
+    {
+     "what": "Session key: direct IN transfer to a non-router address",
+     "outcome": "ok",
+     "status": "REJECTED IN SIMULATION",
+     "detail": "#3245 OZ recipient_guard"
+    },
+    {
+     "what": "D4a: session swap prepared on R1, submitted after the router's upgrade",
+     "outcome": "ok",
+     "tx": "5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d",
+     "status": "FAILED",
+     "detail": "#4106 CODEPIN pin; balances unchanged"
+    },
+    {
+     "what": "D4b: session call to a masquerading target",
+     "outcome": "ok",
+     "tx": "c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233",
+     "status": "FAILED",
+     "detail": "#4106 CODEPIN pin; the masquerade code never ran"
+    },
+    {
+     "what": "Revocation (planSessionRevoke): remove session rule",
+     "outcome": "neutral",
+     "tx": "2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Revocation (planSessionRevoke): remove token rule",
+     "outcome": "neutral",
+     "tx": "b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e",
+     "status": "SUCCESS",
+     "detail": "afterwards no rule names the key; all 6 later attempts rejected (19/19 checks)"
+    }
+   ]
+  },
+  {
+   "id": "D2.14",
+   "title": "Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
+   "source": "docs/evidence/playground-testnet.json",
+   "contracts": {
+    "account": "CCU4HUKRESHYE7AZRDL54AIAICQTGCMATFBKLKLNYDHIQ4U2A4XRXTE5",
+    "guard": "CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS",
+    "pin": "CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF",
+    "router": "CA7CC4GA7KALIDQCKR6C7HDKMAC7W5FSBREMYERTMDFHGRFUMXX25SBI"
+   },
+   "steps": [
+    {
+     "what": "Router replaced with malicious R2",
+     "outcome": "neutral",
+     "tx": "80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Stock signature: held tx (prepared on R1)",
+     "outcome": "neutral",
+     "tx": "856ac91e3ef61e72dd7b1cbcb5628676736b73eb273935720245f421e009deb7",
+     "status": "FAILED",
+     "detail": "footprint lacked R2's code; no contract error"
+    },
+    {
+     "what": "Stock signature: same signed entry, re-simulated and submitted",
+     "outcome": "bad",
+     "tx": "e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3",
+     "status": "SUCCESS",
+     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
+    },
+    {
+     "what": "Guarded signature: held tx",
+     "outcome": "ok",
+     "tx": "9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559",
+     "status": "FAILED",
+     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
+    },
+    {
+     "what": "Router restored to R1",
+     "outcome": "neutral",
+     "tx": "cf69171cc2a13d0b5020943530a32034885833a6bf43999ff7a0a2a4b8bdc89d",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key swap 100 on R1",
+     "outcome": "ok",
+     "tx": "627c24491ca292d2d94851acc2318721f2be84a4b8bfc41e787615292bdee1d7",
+     "status": "SUCCESS",
+     "detail": "IN 900→800, OUT 0→200"
+    },
+    {
+     "what": "Session key direct IN transfer elsewhere",
+     "outcome": "ok",
+     "status": "REJECTED IN SIMULATION",
+     "detail": "#3245 OZ recipient_guard; no transaction sent"
+    },
+    {
+     "what": "Router replaced with R2 again",
+     "outcome": "neutral",
+     "tx": "1f728fa320b50624055aff2a5ddda6fa9e13f3f618cc8222396da1b226b4ef9c",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key swap on R2",
+     "outcome": "ok",
+     "status": "REJECTED IN SIMULATION",
+     "detail": "#4106 CODEPIN pin: executable not on the configured list"
+    }
+   ]
+  },
+  {
+   "id": "D2.13",
+   "title": "Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)",
+   "source": "docs/evidence/d-testnet.json",
+   "contracts": {
+    "account": "CDCNKQ5DMUAW7SDUYLJACWHR45EHZYVRX7RRVDQUZOCW3GR6AE6KGWGF",
+    "pin": "CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6",
+    "router": "CDRWQBC6K7KW53MGWA5QZG67Z2R2F7FF4Q2PFCL2FOFKFNMAT5QFPGEP",
+    "masquerade target (D4b)": "CAKFSTK6AG7ALIWPU4RUTAI6GU4BXE2JCXDBAXMURJKG4IGB5WV4QHDL"
+   },
+   "steps": [
+    {
+     "what": "Install token rule (spending_limit 300 + recipient_guard [router])",
+     "outcome": "neutral",
+     "tx": "1c4a21362b8ef7b4ae1876e7a0107f6b0cd0dcbc7c0a5cf13e39b93b0f467005",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Install session rule (pin {router → R1, swap})",
+     "outcome": "neutral",
+     "tx": "6aa5082d30ce3b4589837817f6ea48ba2848fc72988eec9e4d521176308f6c1b",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "codepin check: bad rule added",
+     "outcome": "neutral",
+     "tx": "013bfa0cd5c89c0fb415e9e7a03ff9d52b3fe4f41a1d29bf2baf0886e8ad7ef6",
+     "status": "SUCCESS",
+     "detail": "checker then reports KEY_HAS_TARGET_RULE"
+    },
+    {
+     "what": "codepin check: bad rule removed",
+     "outcome": "neutral",
+     "tx": "a60a5f70953b1736c388d3b37bac50027c7314bbe57a1065174a5c0504e6bdc4",
+     "status": "SUCCESS",
+     "detail": "checker OK again"
+    },
+    {
+     "what": "Session key swap 100",
+     "outcome": "ok",
+     "tx": "e2c6295271130476aeaca5624f689dd40926ff6276dabb86635917edb5c05426",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Session key swap 100 (second)",
+     "outcome": "ok",
+     "tx": "ee0cd98cb95823b89fc9b801a897ef4fecab4e39bb4775eb44b129ee7d797987",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "D4a: router upgraded to R2",
+     "outcome": "neutral",
+     "tx": "5fe59034f94286b2f3dc8d93cdd0232c1324a17eaa0ca18e5f2df50d78f046e8",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "D4a: session swap prepared on R1, submitted after the upgrade",
+     "outcome": "ok",
+     "tx": "88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108",
+     "status": "FAILED",
+     "detail": "#4106 CODEPIN pin; balances unchanged"
+    },
+    {
+     "what": "D4b: masquerading target, session execute",
+     "outcome": "ok",
+     "tx": "afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735",
+     "status": "FAILED",
+     "detail": "#4106 CODEPIN pin; the masquerade code never ran"
+    },
+    {
+     "what": "Owner revokes the session rule",
+     "outcome": "neutral",
+     "tx": "4950260465e2ed44243bb317b1a20ff28f10fdef1fe8b23247da23af763cb8de",
+     "status": "SUCCESS"
+    },
+    {
+     "what": "Owner swap (owner path unaffected)",
+     "outcome": "ok",
+     "tx": "ab0d2d9991775d7de25068273d4ad16df9ba6f497e1629ae082efd173a7c9c17",
+     "status": "SUCCESS"
+    }
+   ]
+  }
+ ]
 }

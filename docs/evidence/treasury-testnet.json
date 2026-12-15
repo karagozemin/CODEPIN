@@ -1,0 +1,305 @@
+{
+  "started": "2026-12-15T17:58:15.756Z",
+  "network": "Test SDF Network ; September 2015",
+  "gap_seconds_requested": 1800,
+  "contracts": {
+    "verifier": "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH",
+    "threshold": "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L",
+    "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "router": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+    "account": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+    "tIn": "CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6",
+    "tOut": "CD5JYGAE7PDHGY4ZEACZRF66CZ3NNQIRTPWGPV5BY232SLPT4GDMH233"
+  },
+  "wasm": {
+    "account": "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+    "verifier": "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d",
+    "threshold": "d50c6731763856e6c510ef4e230e3806b767541b0841f688357fd4d1870a4eb2",
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+    "guard": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
+  },
+  "signers": [
+    "GC7MVJ66J4AFXGJYD5CDOEVGGGY5XG2ZUWXCHKR6IL6PNVIXGZE6PHSO",
+    "GDZFFRD7GXETJLMR6UWUUC4OKK6GRDVUUHRKM5QEW6X43QSX7EM4JR2R",
+    "GB7PGVHUC35SHELNXE67HR6VQPNCRA7D7QP4SFHUUMTDYYK5RDLKVFUJ"
+  ],
+  "step0_control": {
+    "result": {
+      "ok": true,
+      "stage": "submitted",
+      "status": "SUCCESS",
+      "hash": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+      "ledger": 6266780,
+      "errorCodes": []
+    },
+    "balances": {
+      "before": {
+        "IN": 1000,
+        "OUT": 0
+      },
+      "after": {
+        "IN": 900,
+        "OUT": 200
+      }
+    }
+  },
+  "proposal": {
+    "swap": "swap(100 IN, min_out 190)",
+    "router_at_proposal": "R1",
+    "guarded": {
+      "nonce": "5936330329486967251",
+      "expirationLedger": 6271780,
+      "expected_wasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "digest": "9c48ad2ce985dfbfb983184d823a85365967648b4fc34f1cbe5b0bcb54f6c050"
+    },
+    "stock": {
+      "nonce": "1861626732388212640",
+      "expirationLedger": 6271780,
+      "digest": "7a4cc9632ddf1d3b9d39cdf77c86436fbb8cdcec73f492e44ee9037f01c422d6"
+    }
+  },
+  "upgrade": {
+    "ok": true,
+    "stage": "submitted",
+    "status": "SUCCESS",
+    "hash": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
+    "ledger": 6266781,
+    "errorCodes": [],
+    "at": "2026-12-15T17:59:20.105Z",
+    "router_after": "R2"
+  },
+  "router_at_second_signature": "R2",
+  "signatures": {
+    "signer1_at": "2026-12-15T17:59:16.447Z",
+    "signer2_at": "2026-12-15T18:29:22.620Z",
+    "gap_seconds": 1806.173,
+    "note": "signer 2 signs the same digest signer 1 signed; neither digest contains code for the stock entry"
+  },
+  "step4_guarded": {
+    "simulation": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        1
+      ]
+    },
+    "forced": {
+      "ok": false,
+      "stage": "submitted",
+      "status": "FAILED",
+      "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+      "ledger": 6267143,
+      "errorCodes": [
+        1
+      ]
+    },
+    "balances": {
+      "before": {
+        "IN": 900,
+        "OUT": 200
+      },
+      "after": {
+        "IN": 900,
+        "OUT": 200
+      }
+    }
+  },
+  "step5_stock": {
+    "result": {
+      "ok": true,
+      "stage": "submitted",
+      "status": "SUCCESS",
+      "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+      "ledger": 6267145,
+      "errorCodes": []
+    },
+    "balances": {
+      "before": {
+        "IN": 900,
+        "OUT": 200
+      },
+      "after": {
+        "IN": 800,
+        "OUT": 200
+      }
+    }
+  },
+  "finished": "2026-12-15T18:29:43.006Z",
+  "checks": [
+    {
+      "name": "setup: default rule threshold",
+      "expected": "2",
+      "observed": 2,
+      "pass": true
+    },
+    {
+      "name": "0 control: guarded 2-of-3 swap on R1",
+      "expected": "SUCCESS; IN -100, OUT +200",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+        "ledger": 6266780,
+        "errorCodes": [],
+        "b0": {
+          "IN": 1000,
+          "OUT": 0
+        },
+        "b0a": {
+          "IN": 900,
+          "OUT": 200
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "1 control: one signature is below the threshold",
+      "expected": "rejected in simulation, #3202",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3202
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "2 router upgraded to R2",
+      "expected": "SUCCESS; router runs R2",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
+        "ledger": 6266781,
+        "errorCodes": [],
+        "at": "2026-12-15T17:59:20.105Z",
+        "router_after": "R2"
+      },
+      "pass": true
+    },
+    {
+      "name": "4a guarded: relayer simulation",
+      "expected": "rejected in simulation, #1 (guard: executable differs)",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "4b guarded: sent anyway",
+      "expected": "FAILED on chain with #1; nothing moved",
+      "observed": {
+        "ok": false,
+        "stage": "submitted",
+        "status": "FAILED",
+        "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+        "ledger": 6267143,
+        "errorCodes": [
+          1
+        ],
+        "bG": {
+          "IN": 900,
+          "OUT": 200
+        },
+        "bGa": {
+          "IN": 900,
+          "OUT": 200
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "5 stock: accepted on R2",
+      "expected": "SUCCESS; IN -100, OUT +0",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+        "ledger": 6267145,
+        "errorCodes": [],
+        "bS": {
+          "IN": 900,
+          "OUT": 200
+        },
+        "bSa": {
+          "IN": 800,
+          "OUT": 200
+        }
+      },
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "txs": [
+    {
+      "label": "deploy OZ ed25519 verifier",
+      "hash": "741dd247ebe745ac7df6c55e35b3f53895abd4be0f9e19f7862e2024eca13617",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ simple_threshold policy",
+      "hash": "ed41f698d89a1333f69680cc2af2be763493becfd8885e7dc9a83276b362adb5",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy fx-router (R1)",
+      "hash": "7421ae32951b44f37eb80c9a2860a7b47386b6798cdeecbca3a5fa8d5f4edd2b",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ smart account (3 signers, simple_threshold 2)",
+      "hash": "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract INEKV5",
+      "hash": "9e2ae08e855526de3685cabe5443fb86b5468499cefb495d11988caa8d8cb73a",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract OUTEKV5",
+      "hash": "54308ef267c1e76a8b77b5802d4eb125118368f14f7b81dfaf9b012a04afe75f",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 1000 IN to the treasury",
+      "hash": "f832ed1f464124dcd0fae7e01980a34eb0083fe14c37dc5cc383709c475ef549",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 10000 OUT to the router",
+      "hash": "e86ec9c8f184aad0c315485cdd63f71a52eb41a09de1e7f9b921406ad6afe7a9",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "control: guarded 2-of-3 swap on R1 (signers 1 and 3)",
+      "hash": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "router.upgrade(R2): malicious code",
+      "hash": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "guarded: sent without simulation (2 of 3 signatures)",
+      "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+      "status": "FAILED"
+    },
+    {
+      "label": "stock: relayer simulates and submits (2 of 3 signatures)",
+      "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+      "status": "SUCCESS"
+    }
+  ],
+  "all_pass_note": "Recomputed after the run: the script compared the check count with 8 but runs 7 checks, all PASS (count fixed in the script, D2.31)."
+}

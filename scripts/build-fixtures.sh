@@ -8,7 +8,7 @@
 # attested ones (README "Verify on chain").
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for p in codepin-guard codepin-pin fx-target-v1 fx-target-v2 fx-masquerade fx-selfupdate-a fx-selfupdate-b fx-compat fx-vault fx-oz-account fx-oz-ed25519-verifier fx-deputy fx-router-v1 fx-router-v2 fx-router-to fx-oz-recipient-guard-policy fx-oz-spending-limit-policy; do
+for p in codepin-guard codepin-pin fx-target-v1 fx-target-v2 fx-masquerade fx-selfupdate-a fx-selfupdate-b fx-compat fx-vault fx-oz-account fx-oz-ed25519-verifier fx-deputy fx-router-v1 fx-router-v2 fx-router-to fx-oz-recipient-guard-policy fx-oz-spending-limit-policy fx-oz-threshold-policy; do
   "${STELLAR:-stellar}" contract build --package "$p" --profile release "$@"
 done
 ls -l target/wasm32v1-none/release/*.wasm

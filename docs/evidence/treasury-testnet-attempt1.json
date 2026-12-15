@@ -1,0 +1,184 @@
+{
+  "started": "2026-12-15T16:45:49.584Z",
+  "network": "Test SDF Network ; September 2015",
+  "gap_seconds_requested": 1800,
+  "contracts": {
+    "verifier": "CCRGBWKTKMCFJL7G6YMAE3SUPWTDCGZLCJWANVJT6MNKDZNUYGE26LNJ",
+    "threshold": "CDUS5HJWYJWIODK665XOIDUTGNEGCND532GVQB4CDL2FPKWUBAPOKVTU",
+    "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "router": "CDFVTRGFYFXYQCEI6DIPP3LIQCG7LZV67OMF26JQEJ27UDMZPFQNUC7A",
+    "account": "CAD62NG6D7YFSTWFMPZMYVZ4FQBFNXR4YRNMNMWLPLPFCFIZ2U74BY27",
+    "tIn": "CA373JEDY74FES224QE7JO7BATW4RSBDRNJ4KLZQERI5JPKA6OGEQHP3",
+    "tOut": "CABBPWIHRYM4VYURZY2QTFJPHM2LPBDTAUZSCQPFJRJJ3AOVUHQQI2IG"
+  },
+  "wasm": {
+    "account": "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+    "verifier": "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d",
+    "threshold": "d50c6731763856e6c510ef4e230e3806b767541b0841f688357fd4d1870a4eb2",
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+    "guard": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
+  },
+  "signers": [
+    "GA5FYUKPAOQ4ZSEJ3X7GT2SJUWTSF3SFXWXPCUISRS7MM45A6VAMKKPP",
+    "GBE2EQAHK32GA6FYOPSIBNHMR3AGXIEO6OUVQTNZKB53OS2U6275P2GH",
+    "GDCQCMBH67C6O3IGV34OFTEAGFFE232TFYTVM2L2XSWMJNTGYQQO3HHZ"
+  ],
+  "step0_control": {
+    "result": {
+      "ok": true,
+      "stage": "submitted",
+      "status": "SUCCESS",
+      "hash": "00db7f0300ddde920f302d57f29b8a2d0736d2b2bc66a4a1b6f0ba242cf50e05",
+      "ledger": 6265912,
+      "errorCodes": []
+    },
+    "balances": {
+      "before": {
+        "IN": 1000,
+        "OUT": 0
+      },
+      "after": {
+        "IN": 900,
+        "OUT": 200
+      }
+    }
+  },
+  "proposal": {
+    "swap": "swap(100 IN, min_out 190)",
+    "router_at_proposal": "R1",
+    "guarded": {
+      "nonce": "7675254880273316305",
+      "expirationLedger": 6270912,
+      "expected_wasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "digest": "b25632749e1e90ca8c2028281a0abbf17033a9d10dace1d28834bd98c7a5911a"
+    },
+    "stock": {
+      "nonce": "3280204546553727749",
+      "expirationLedger": 6270912,
+      "digest": "a35d13785bcf827bf5febbfab7f22c3430954e06d1ff0ff391c92930004dc33a"
+    }
+  },
+  "upgrade": {
+    "ok": true,
+    "stage": "submitted",
+    "status": "SUCCESS",
+    "hash": "eca027d1bcccb2c6995ca242746fddc901b81e9b3a1e4a1772adbc33f1f1742f",
+    "ledger": 6265913,
+    "errorCodes": [],
+    "at": "2026-12-15T16:46:59.441Z",
+    "router_after": "R2"
+  },
+  "error": "AxiosError: fetch failed\n    at handleFetch (file://~/Desktop/projects/CODEPIN/sdk/node_modules/feaxios/dist/index.mjs:69:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async postObject (~/Desktop/projects/CODEPIN/sdk/node_modules/@stellar/stellar-sdk/src/rpc/jsonrpc.ts:55:20)\n    at async instances (~/Desktop/projects/CODEPIN/sdk/src/chain.ts:28:15)\n    at async executableOf (~/Desktop/projects/CODEPIN/sdk/src/chain.ts:39:17)\n    at async routerCode (~/Desktop/projects/CODEPIN/sdk/scripts/testnet-treasury.ts:167:15)\n    at async <anonymous> (~/Desktop/projects/CODEPIN/sdk/scripts/testnet-treasury.ts:252:36)",
+  "finished": "2026-12-15T17:33:59.757Z",
+  "checks": [
+    {
+      "name": "setup: default rule threshold",
+      "expected": "2",
+      "observed": 2,
+      "pass": true
+    },
+    {
+      "name": "0 control: guarded 2-of-3 swap on R1",
+      "expected": "SUCCESS; IN -100, OUT +200",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "00db7f0300ddde920f302d57f29b8a2d0736d2b2bc66a4a1b6f0ba242cf50e05",
+        "ledger": 6265912,
+        "errorCodes": [],
+        "b0": {
+          "IN": 1000,
+          "OUT": 0
+        },
+        "b0a": {
+          "IN": 900,
+          "OUT": 200
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "1 control: one signature is below the threshold",
+      "expected": "rejected in simulation, #3202",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3202
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "2 router upgraded to R2",
+      "expected": "SUCCESS; router runs R2",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "eca027d1bcccb2c6995ca242746fddc901b81e9b3a1e4a1772adbc33f1f1742f",
+        "ledger": 6265913,
+        "errorCodes": [],
+        "at": "2026-12-15T16:46:59.441Z",
+        "router_after": "R2"
+      },
+      "pass": true
+    }
+  ],
+  "all_pass": false,
+  "txs": [
+    {
+      "label": "deploy OZ ed25519 verifier",
+      "hash": "0efa8af72297d785a196340277f684e13e35726e834aa0169937893b4ecd5161",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ simple_threshold policy",
+      "hash": "8b18b16806dd2f5d818391685aed07189f4c4daffb93e17b489544013b489b4e",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy fx-router (R1)",
+      "hash": "99706f594d074c5999c32602c432ca56680a649f7298a4ac9d5422717d5c5dfc",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ smart account (3 signers, simple_threshold 2)",
+      "hash": "8cf08eedf913eb6d661e026b73a050127d8c4faf90f1a9f50effdf98c6df549d",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract IN0B9X",
+      "hash": "d986346e1522a7ea0078d52e3b86e445fa88d9023c27f2589c7b6bfe4744b545",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract OUT0B9X",
+      "hash": "39a282ea475dc3f7fcd7b3203ef2c1e27fc106b924edc92fafe824d1f0a0b508",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 1000 IN to the treasury",
+      "hash": "9858be2e57ec1299e3f6d3392e4e971fb906e48c235f863afeeffe303f617b88",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 10000 OUT to the router",
+      "hash": "b1673cd7036c9efe5074450801eb074ad0dc705ec521c1e4ba28b606770d1454",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "control: guarded 2-of-3 swap on R1 (signers 1 and 3)",
+      "hash": "00db7f0300ddde920f302d57f29b8a2d0736d2b2bc66a4a1b6f0ba242cf50e05",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "router.upgrade(R2): malicious code",
+      "hash": "eca027d1bcccb2c6995ca242746fddc901b81e9b3a1e4a1772adbc33f1f1742f",
+      "status": "SUCCESS"
+    }
+  ],
+  "note": "First attempt (D2.31): stopped by a network error (fetch failed) on the first RPC read after the 1800 s wait; signer 2 never signed and neither proposal was submitted. Superseded by treasury-testnet.json."
+}
