@@ -22,6 +22,7 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
 
 ## What CODEPIN does not claim
 
+- **It protects immediate operations only, not funds left in custody.** Pinning helps when the whole effect happens inside the signed transaction: a swap with a minimum output, a payment forwarded onward, a batch payout. It does **not** protect funds that stay in a contract after the transaction, such as a deposit into a vault. A later upgrade of that contract can still take them, and no signature is involved then.
 - It does not stop a contract from being upgraded, and it does not judge whether new code is safe.
 - It does not protect direct-auth flows that skip the guard. Routing through the guard is opt-in, chosen per signature (G6b).
 - It does not pin the code of contracts that the target calls in turn. Only the directly called target is pinned.
@@ -65,6 +66,10 @@ python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guar
 cd sdk && npm ci && npm test                         # TS SDK vectors (must match Rust byte-for-byte)
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # testnet R1/R4(B)/R5(B)
 ```
+
+## Future work
+
+- **Protocol level (ecosystem feedback).** Bind an authorization to the target's Wasm hash *as of transaction start*. A host-level check of the executable at `require_auth` time is not safe today, for the same reason as R2: the target can swap its own instance before asking for authorization.
 
 ## License
 

@@ -54,9 +54,18 @@ Each item is recorded as stated. None of it is an endorsement, partnership or ad
   - One asked two questions, answered here:
     1. *What exact attack does this prevent?* An authorization is honored against code the signer never reviewed, when the authorization is pending (multisig collection, sponsor/relayer-held entries, standing session permissions). Evidence: R1 on testnet. This is about the signer's intent, not about stopping upgrades.
     2. *How is the target kept from being called outside the check?* For B: **it isn't, on-chain.** Routing is opt-in per signature (G6b). Signing a guarded entry protects that signature; a separately signed direct entry isn't protected. Mandatory routing isn't achievable with unmodified OZ accounts. D is the candidate that tries to make routing mandatory for one key, by giving that key no direct rule for the target (D2). Its result is open.
+- **An ecosystem expert (public Discord).**
+  - **Scope.** Pinning protects **immediate operations only**: swaps with a minimum output, payment forwarding, batch payouts. It does **not** protect funds that stay in a contract's custody after the transaction (deposits), because a later upgrade can still take them. Adopted as the first non-claim in the README.
+  - **D's shape.** Confirmed the `execute` + Wasm-pin policy + no-target-rule route (Architecture D) as the right shape for standing permissions.
+  - **Protocol-level hash.** Said a protocol-level executable hash in auth is not safe today, for the same reason as R2.
+  - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited as "ecosystem feedback" (README, Future work).
 - **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
 
-### 3.2 Open market-fit questions for the decision
+### 3.2 Scope consequence
+
+Demo and tests use **immediate operations**. The primary demo target is `fx-router`: a swap with a `min_out` check, plus a malicious v2 that drops the check and keeps the input. `fx-vault` is kept only as a nested-auth fixture for R7/G tests. It is not a protection claim, because a vault holds funds after the transaction.
+
+### 3.3 Open market-fit questions for the decision
 
 - Is there at least one realistic **pending-authorization** flow where opt-in protection (B) is valuable on its own? Candidates: multisig treasury payouts collected over days; a relayer-held entry for a sponsored transaction.
 - Does D make a **standing-permission** flow (a session key limited to pinned targets) work end to end with an unmodified OZ account?
