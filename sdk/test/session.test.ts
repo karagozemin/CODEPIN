@@ -1,0 +1,115 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Keypair } from "@stellar/stellar-sdk";
+import { KNOWN_WASM, PlanError, checkSession, planSessionInstall, type AccountSnapshot, type SessionPlan } from "../src/session.js";
+
+const v = JSON.parse(readFileSync(new URL("./session-vectors.json", import.meta.url), "utf8"));
+const key = Keypair.fromRawEd25519Seed(Buffer.alloc(32, v.session_key_seed_byte));
+
+const plan = (): SessionPlan => ({
+  account: v.account,
+  pin: v.pin,
+  session: { verifier: v.verifier, keyData: key.rawPublicKey() },
+  // Deliberately unsorted: target2 first.
+  targets: [
+    { contract: v.target2, wasmHashes: [v.h1], fns: ["act", "version"] },
+    { contract: v.target1, wasmHashes: [v.h1, v.h2], fns: ["swap"] },
+  ],
+  tokenRules: [{ token: v.token, recipientGuard: v.recipient_guard, spendingLimit: { policy: v.spending_limit, limit: 300n, periodLedgers: 17280 } }],
+});
+
+test("installer: token rule args match Rust byte for byte, recipient guard included", () => {
+  const calls = planSessionInstall(plan());
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].label, `token rule ${v.token}`);
+  // recipients are the pinned targets; Rust lists them as [target1, target2] (host map order of targets)
+  assert.deepEqual(calls[0].args.map((a) => a.toXDR("base64")), v.token_rule_args_b64);
+});
+
+test("installer: session rule args match Rust; pin is the only policy; installed last", () => {
+  const calls = planSessionInstall(plan());
+  assert.equal(calls[1].label, "session rule (pin)");
+  assert.deepEqual(calls[1].args.map((a) => a.toXDR("base64")), v.session_rule_args_b64);
+});
+
+test("installer refuses a token rule without recipient_guard", () => {
+  const p = plan();
+  (p.tokenRules[0] as any).recipientGuard = "";
+  assert.throws(() => planSessionInstall(p), PlanError);
+});
+
+test("installer refuses a token rule on a pinned target, and a target equal to the account", () => {
+  const p = plan();
+  p.tokenRules[0].token = v.target1;
+  assert.throws(() => planSessionInstall(p), /pinned target/);
+  const q = plan();
+  q.targets[0].contract = v.account;
+  assert.throws(() => planSessionInstall(q), PlanError);
+});
+
+// ---------------------------------------------------------------- checker
+
+const K = "ext:V:aa";
+const OWNER = "ext:V:00";
+function snap(over: Partial<AccountSnapshot> = {}): AccountSnapshot {
+  return {
+    account: "ACC",
+    rules: [
+      { id: 0, type: { kind: "Default" }, signers: [OWNER], policies: [] },
+      { id: 1, type: { kind: "CallContract", contract: "TOKEN" }, signers: [K], policies: ["RG", "SL"] },
+      { id: 2, type: { kind: "CallContract", contract: "ACC" }, signers: [K], policies: ["PIN"] },
+    ],
+    policyWasm: { PIN: KNOWN_WASM.codepinPin, RG: KNOWN_WASM.ozRecipientGuardPolicy, SL: KNOWN_WASM.ozSpendingLimitPolicy, FAKE_RG: "ff".repeat(32), X: "ee".repeat(32) },
+    pinConfig: { 2: [{ contract: "ROUTER", wasmHashes: ["11".repeat(32)], fns: ["swap"] }] },
+    recipients: { 1: ["ROUTER"] },
+    ...over,
+  };
+}
+const codes = (s: AccountSnapshot) => checkSession(s).findings.map((f) => f.code).sort();
+
+test("checker: installer-shaped config passes", () => {
+  const r = checkSession(snap());
+  assert.equal(r.ok, true, JSON.stringify(r.findings));
+  assert.deepEqual(r.sessionRules, [2]);
+  assert.deepEqual(r.pinnedTargets, ["ROUTER"]);
+});
+
+test("checker: key with a rule for a pinned target fails (D2)", () => {
+  const s = snap();
+  s.rules.push({ id: 3, type: { kind: "CallContract", contract: "ROUTER" }, signers: [K], policies: [] });
+  assert.deepEqual(codes(s), ["KEY_HAS_TARGET_RULE"]);
+});
+
+test("checker: key on a Default rule, or on an unpinned self rule, fails", () => {
+  const s = snap();
+  s.rules[0].signers.push(K);
+  s.rules.push({ id: 4, type: { kind: "CallContract", contract: "ACC" }, signers: [K], policies: [] });
+  assert.deepEqual(codes(s), ["KEY_HAS_DEFAULT_RULE", "KEY_HAS_UNPINNED_SELF_RULE"]);
+});
+
+test("checker: token rule without recipient_guard fails; a look-alike policy by address does not count", () => {
+  const s = snap();
+  s.rules[1].policies = ["SL"];
+  assert.deepEqual(codes(s), ["TOKEN_RULE_WITHOUT_RECIPIENT_GUARD"]);
+  const t = snap();
+  t.rules[1].policies = ["FAKE_RG", "SL"];
+  assert.deepEqual(codes(t), ["TOKEN_RULE_WITHOUT_RECIPIENT_GUARD"]);
+});
+
+test("checker: recipient_guard allowing a non-target fails", () => {
+  const s = snap({ recipients: { 1: ["ROUTER", "THIEF"] } });
+  assert.deepEqual(codes(s), ["RECIPIENT_NOT_PINNED_TARGET"]);
+});
+
+test("checker: pin not last on its rule fails", () => {
+  const s = snap();
+  s.rules[2].policies = ["PIN", "X"];
+  assert.deepEqual(codes(s), ["PIN_NOT_LAST"]);
+});
+
+test("checker: rules of other keys are not session concerns", () => {
+  const s = snap();
+  s.rules.push({ id: 5, type: { kind: "CallContract", contract: "ROUTER" }, signers: [OWNER], policies: [] });
+  assert.equal(checkSession(s).ok, true);
+});

@@ -1,0 +1,299 @@
+/**
+ * CODEPIN SDK, module 2: Architecture D session keys, safe by construction.
+ *
+ * - `planSessionInstall` builds the owner's `add_context_rule` calls for a
+ *   session key: token rules first (each with an OZ `recipient_guard` limited
+ *   to the pinned targets, optionally `spending_limit`), then the session rule
+ *   on `CallContract(<account>)` with the CODEPIN pin as its only (so last)
+ *   policy. It refuses plans that would leave a key with a token rule but no
+ *   recipient guard, or with a rule covering a pinned target.
+ * - `checkSession` inspects an account snapshot and reports every
+ *   configuration that defeats D (test log D2.11, D2.12).
+ *
+ * What D does NOT do (README non-claims; test log D2.11/D2.12): it does not
+ * close the window between the pin check and the invoke (D7); policies on
+ * later contexts run after the pin. Use the guard (module 3) when that matters.
+ */
+import { Address, xdr } from "@stellar/stellar-sdk";
+import { signerScVal, type OzExternalSigner } from "./ozAuth.js";
+
+const sym = (s: string) => xdr.ScVal.scvSymbol(s);
+const addr = (a: string) => Address.fromString(a).toScVal();
+const bytes = (hex: string) => xdr.ScVal.scvBytes(Buffer.from(hex, "hex"));
+
+/** Wasm hashes of the policy builds this SDK recognises (stellar-cli 27.0.0, rust 1.95.0). */
+export const KNOWN_WASM = {
+  codepinPin: "5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef",
+  ozRecipientGuardPolicy: "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
+  ozSpendingLimitPolicy: "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
+} as const;
+
+export interface PinTarget {
+  contract: string;
+  wasmHashes: string[];
+  fns: string[];
+}
+
+export interface TokenRulePlan {
+  token: string;
+  /** Deployed OZ recipient_guard policy contract. Required: the installer refuses without it. */
+  recipientGuard: string;
+  spendingLimit?: { policy: string; limit: bigint; periodLedgers: number };
+}
+
+export interface SessionPlan {
+  account: string;
+  pin: string;
+  session: Pick<OzExternalSigner, "verifier" | "keyData">;
+  targets: PinTarget[];
+  tokenRules: TokenRulePlan[];
+  name?: string;
+  validUntil?: number;
+}
+
+export interface PlannedCall {
+  label: string;
+  contract: string;
+  fn: "add_context_rule";
+  args: xdr.ScVal[];
+}
+
+export class PlanError extends Error {}
+
+function cmpBytes(a: Uint8Array, b: Uint8Array): number {
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return a.length - b.length;
+}
+
+/** Soroban map with Address keys, sorted the way the host orders them. */
+function addressMap(entries: [string, xdr.ScVal][]): xdr.ScVal {
+  const sorted = [...entries].sort(([a], [b]) =>
+    cmpBytes(Address.fromString(a).toScAddress().toXDR(), Address.fromString(b).toScAddress().toXDR()),
+  );
+  return xdr.ScVal.scvMap(sorted.map(([k, v]) => new xdr.ScMapEntry({ key: addr(k), val: v })));
+}
+
+/** contracttype struct → ScMap with symbol keys in sorted order. */
+function struct(fields: Record<string, xdr.ScVal>): xdr.ScVal {
+  return xdr.ScVal.scvMap(
+    Object.keys(fields)
+      .sort()
+      .map((k) => new xdr.ScMapEntry({ key: sym(k), val: fields[k] })),
+  );
+}
+
+export function pinConfigScVal(targets: PinTarget[]): xdr.ScVal {
+  return addressMap(
+    targets.map((t) => [
+      t.contract,
+      struct({
+        executables: xdr.ScVal.scvVec(t.wasmHashes.map(bytes)),
+        fns: xdr.ScVal.scvVec(t.fns.map(sym)),
+      }),
+    ]),
+  );
+}
+
+function addContextRuleArgs(
+  type: xdr.ScVal,
+  name: string,
+  validUntil: number | undefined,
+  signer: Pick<OzExternalSigner, "verifier" | "keyData">,
+  policies: [string, xdr.ScVal][],
+): xdr.ScVal[] {
+  return [
+    type,
+    xdr.ScVal.scvString(name),
+    validUntil === undefined ? xdr.ScVal.scvVoid() : xdr.ScVal.scvU32(validUntil),
+    xdr.ScVal.scvVec([signerScVal(signer)]),
+    addressMap(policies),
+  ];
+}
+
+/**
+ * Validates a session plan and returns the owner calls in install order:
+ * every token rule (recipient guard included) before the session rule, so the
+ * pin never exists while a token rule of the same key lacks a recipient guard.
+ */
+export function planSessionInstall(p: SessionPlan): PlannedCall[] {
+  if (p.targets.length === 0) throw new PlanError("no pinned targets");
+  const targets = new Set<string>();
+  for (const t of p.targets) {
+    if (t.contract === p.account || t.contract === p.pin) throw new PlanError(`target ${t.contract} is the account or the pin`);
+    if (t.wasmHashes.length === 0 || t.fns.length === 0) throw new PlanError(`target ${t.contract} needs at least one Wasm hash and one function`);
+    for (const h of t.wasmHashes) if (!/^[0-9a-f]{64}$/.test(h)) throw new PlanError(`bad Wasm hash ${h}`);
+    if (targets.has(t.contract)) throw new PlanError(`duplicate target ${t.contract}`);
+    targets.add(t.contract);
+  }
+  const tokens = new Set<string>();
+  for (const r of p.tokenRules) {
+    if (!r.recipientGuard) throw new PlanError(`token rule for ${r.token} has no recipient_guard: refusing (a session key's token rule allows direct transfers)`);
+    if (targets.has(r.token)) throw new PlanError(`token ${r.token} is also a pinned target: the key would get a direct rule for a pinned target`);
+    if (r.token === p.account) throw new PlanError("token rule on the account itself");
+    if (tokens.has(r.token)) throw new PlanError(`duplicate token rule ${r.token}`);
+    tokens.add(r.token);
+  }
+  const name = p.name ?? "codepin-session";
+  // Recipients in host address order, so the encoding doesn't depend on input order.
+  const recipients = xdr.ScVal.scvVec(
+    [...targets]
+      .sort((a, b) => cmpBytes(Address.fromString(a).toScAddress().toXDR(), Address.fromString(b).toScAddress().toXDR()))
+      .map(addr),
+  );
+  const calls: PlannedCall[] = p.tokenRules.map((r) => {
+    const policies: [string, xdr.ScVal][] = [[r.recipientGuard, struct({ recipients })]];
+    if (r.spendingLimit) {
+      policies.push([
+        r.spendingLimit.policy,
+        struct({
+          period_ledgers: xdr.ScVal.scvU32(r.spendingLimit.periodLedgers),
+          spending_limit: i128(r.spendingLimit.limit),
+        }),
+      ]);
+    }
+    return {
+      label: `token rule ${r.token}`,
+      contract: p.account,
+      fn: "add_context_rule",
+      args: addContextRuleArgs(xdr.ScVal.scvVec([sym("CallContract"), addr(r.token)]), `${name}-token`, p.validUntil, p.session, policies),
+    };
+  });
+  // The pin is the only policy on the session rule, hence the last. Its
+  // enforce then also requires every rule signer (D5).
+  calls.push({
+    label: "session rule (pin)",
+    contract: p.account,
+    fn: "add_context_rule",
+    args: addContextRuleArgs(
+      xdr.ScVal.scvVec([sym("CallContract"), addr(p.account)]),
+      name,
+      p.validUntil,
+      p.session,
+      [[p.pin, pinConfigScVal(p.targets)]],
+    ),
+  });
+  return calls;
+}
+
+function i128(n: bigint): xdr.ScVal {
+  const mask = (1n << 64n) - 1n;
+  return xdr.ScVal.scvI128(
+    new xdr.Int128Parts({
+      hi: xdr.Int64.fromString(BigInt.asIntN(64, n >> 64n).toString()),
+      lo: xdr.Uint64.fromString((n & mask).toString()),
+    }),
+  );
+}
+
+// ---------------------------------------------------------------- checker
+
+export type RuleType = { kind: "Default" } | { kind: "CallContract"; contract: string } | { kind: "Other"; name: string };
+
+export interface RuleInfo {
+  id: number;
+  type: RuleType;
+  /** Canonical signer ids: `ext:<verifier>:<hex key>` or `del:<address>`. */
+  signers: string[];
+  /** Policy contract addresses in enforcement order. */
+  policies: string[];
+}
+
+export interface AccountSnapshot {
+  account: string;
+  rules: RuleInfo[];
+  /** Wasm hash (hex) of each policy contract seen on the account's rules; null if not Wasm. */
+  policyWasm: Record<string, string | null>;
+  /** Pin config per session rule id (from `pin.config(account, rule_id)`). */
+  pinConfig: Record<number, PinTarget[]>;
+  /** recipient_guard allowlist per rule id (from `get_recipients`). */
+  recipients: Record<number, string[]>;
+}
+
+export type FindingCode =
+  | "PIN_NOT_LAST"
+  | "PIN_NOT_CONFIGURED"
+  | "KEY_HAS_TARGET_RULE"
+  | "KEY_HAS_DEFAULT_RULE"
+  | "KEY_HAS_UNPINNED_SELF_RULE"
+  | "TOKEN_RULE_WITHOUT_RECIPIENT_GUARD"
+  | "RECIPIENT_NOT_PINNED_TARGET";
+
+export interface Finding {
+  code: FindingCode;
+  ruleId: number;
+  message: string;
+}
+
+export interface CheckOptions {
+  pinWasm?: string[];
+  recipientGuardWasm?: string[];
+}
+
+export interface CheckResult {
+  ok: boolean;
+  sessionRules: number[];
+  sessionKeys: string[];
+  pinnedTargets: string[];
+  findings: Finding[];
+}
+
+/**
+ * Fails when any of these holds for a key on a pinned session rule:
+ * - the pin is not the last policy on its rule (PIN_NOT_LAST);
+ * - the key has another rule covering a pinned target: CallContract(target),
+ *   Default, or a CallContract(<account>) rule without the pin (D1/D2);
+ * - any other CallContract rule of the key lacks an OZ recipient_guard, or the
+ *   guard allows a recipient that is not a pinned target (D6).
+ * Policies are recognised by Wasm hash, not by a caller-supplied address.
+ */
+export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckResult {
+  const pinWasm = new Set(o.pinWasm ?? [KNOWN_WASM.codepinPin]);
+  const rgWasm = new Set(o.recipientGuardWasm ?? [KNOWN_WASM.ozRecipientGuardPolicy]);
+  const isPin = (p: string) => pinWasm.has(s.policyWasm[p] ?? "");
+  const isRg = (p: string) => rgWasm.has(s.policyWasm[p] ?? "");
+  const isSelf = (r: RuleInfo) => r.type.kind === "CallContract" && r.type.contract === s.account;
+
+  const findings: Finding[] = [];
+  const sessionRules = s.rules.filter((r) => isSelf(r) && r.policies.some(isPin));
+  const keys = new Set(sessionRules.flatMap((r) => r.signers));
+  const targets = new Set<string>();
+  for (const r of sessionRules) {
+    const cfg = s.pinConfig[r.id];
+    if (!cfg || cfg.length === 0) findings.push({ code: "PIN_NOT_CONFIGURED", ruleId: r.id, message: "pin installed but no config readable" });
+    for (const t of cfg ?? []) targets.add(t.contract);
+    if (!isPin(r.policies[r.policies.length - 1])) {
+      findings.push({ code: "PIN_NOT_LAST", ruleId: r.id, message: "the pin must be the last policy on its rule" });
+    }
+  }
+  for (const r of s.rules) {
+    if (sessionRules.includes(r)) continue;
+    const shared = r.signers.filter((k) => keys.has(k));
+    if (shared.length === 0) continue;
+    if (r.type.kind === "Default") {
+      findings.push({ code: "KEY_HAS_DEFAULT_RULE", ruleId: r.id, message: `a session key is on a Default rule, which covers every pinned target directly (${shared.join(", ")})` });
+    } else if (r.type.kind === "CallContract" && r.type.contract === s.account) {
+      findings.push({ code: "KEY_HAS_UNPINNED_SELF_RULE", ruleId: r.id, message: "a session key is on a self-call rule without the pin (admin access, D1)" });
+    } else if (r.type.kind === "CallContract" && targets.has(r.type.contract)) {
+      findings.push({ code: "KEY_HAS_TARGET_RULE", ruleId: r.id, message: `a session key has a direct rule for pinned target ${r.type.contract} (D2)` });
+    } else if (r.type.kind === "CallContract") {
+      const rg = r.policies.filter(isRg);
+      if (rg.length === 0) {
+        findings.push({ code: "TOKEN_RULE_WITHOUT_RECIPIENT_GUARD", ruleId: r.id, message: `rule for ${r.type.contract} lets a session key call it directly without a recipient_guard` });
+      } else {
+        for (const rcp of s.recipients[r.id] ?? []) {
+          if (!targets.has(rcp)) {
+            findings.push({ code: "RECIPIENT_NOT_PINNED_TARGET", ruleId: r.id, message: `recipient_guard allows ${rcp}, which is not a pinned target` });
+          }
+        }
+      }
+    }
+  }
+  return {
+    ok: findings.length === 0,
+    sessionRules: sessionRules.map((r) => r.id),
+    sessionKeys: [...keys],
+    pinnedTargets: [...targets],
+    findings,
+  };
+}

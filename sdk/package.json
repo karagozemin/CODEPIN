@@ -2,7 +2,7 @@
   "name": "@codepin/sdk",
   "version": "0.0.0",
   "private": true,
-  "description": "CODEPIN P0 SDK helper. Module 1: build and sign OpenZeppelin smart-account (AuthPayload) authorization entries.",
+  "description": "CODEPIN SDK: OZ smart-account auth entries (module 1), D session install + config checker (module 2), B/D call builders (module 3).",
   "type": "module",
   "license": "MIT",
   "main": "dist/index.js",
@@ -10,7 +10,8 @@
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "codepin": "tsx src/cli.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"
@@ -20,5 +21,10 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "codepin": "dist/cli.js"
+  }
 }

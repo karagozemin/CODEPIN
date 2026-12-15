@@ -35,7 +35,7 @@ export class Net {
     return (await this.server.getLatestLedger()).sequence;
   }
 
-  async build(source: Keypair, op: xdr.Operation, timeoutSec = 600): Promise<Transaction> {
+  async build(source: Pick<Keypair, "publicKey">, op: xdr.Operation, timeoutSec = 600): Promise<Transaction> {
     const acct = await this.server.getAccount(source.publicKey());
     return new TransactionBuilder(acct, { fee: "1000000", networkPassphrase: this.passphrase })
       .addOperation(op)
@@ -96,7 +96,7 @@ export class Net {
   }
 
   /** Read-only call via simulation. */
-  async read(source: Keypair, contract: string, fn: string, args: xdr.ScVal[] = []): Promise<xdr.ScVal> {
+  async read(source: Pick<Keypair, "publicKey">, contract: string, fn: string, args: xdr.ScVal[] = []): Promise<xdr.ScVal> {
     const sim = await this.simulate(await this.build(source, invokeOp(contract, fn, args)));
     if (!rpc.Api.isSimulationSuccess(sim)) throw new SimulationError((sim as any).error, sim);
     return sim.result!.retval;
