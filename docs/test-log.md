@@ -1003,3 +1003,16 @@ The `fx-oz-*` copies are unchanged. Local re-check after these edits:
 **Result, run `49563592823` (commit `8e4b13e`): both jobs SUCCESS.**
 - Rust 58 passed, 0 failed; SDK 23 of 23; guard import check PASS.
 - **CI build reproducibility.** The 16 Wasm from runs `49558804489` (`8e435cc`), `49562986381` (`b829128`) and `49563592823` (`8e4b13e`) are byte-identical. So the deployed guard and pin (D2.20) are also what CI builds from the current source.
+
+### D2.22 Static recorded-run page on GitHub Pages
+
+Date: 2026-12-15. **CI plus a headless browser.**
+
+**What it is.** https://karagozemin.github.io/CODEPIN/ shows the same view as the playground's "recorded run": both pages load the shared `sdk/playground/recorded-view.js` and `style.css`. It also lists the deployed guard and pin from `deployments/testnet.json`, with attestation, CI-run and deploy-tx links. It has no keys, no server and no API calls.
+
+**How it's published.** CI job "pages" runs after "Build Wasm" and "Quality gate", on pushes to `main` only. It copies those static files and publishes them with `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`. Pages was enabled with source "GitHub Actions".
+
+**Runs.**
+- Run `49564942219` (commit `6376038`): build and quality SUCCESS. The first pages attempt FAILED in `deploy-pages` with "Fetching artifact metadata failed … re-run the deployment at a later time", although the upload step had succeeded (51,630 bytes). Diagnosis: a transient Actions API error. `gh run rerun --failed`: SUCCESS.
+- Local check before the push (`cd e2e && npm run offline`, `/recorded.html` from the local server): 3 runs, 33 tx links, 2 attestation links, 0 POST, 0 `/api` calls. Screenshot `offline-3-static-recorded-page.png`.
+- Live check (headless Chrome on https://karagozemin.github.io/CODEPIN/): all 5 files HTTP 200; runs D2.20, D2.14, D2.13; 33 stellar.expert tx links; 2 attestation links; 0 non-GET requests. Screenshot `playground-screenshots/pages-live.png`.
