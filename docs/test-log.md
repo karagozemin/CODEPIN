@@ -1098,3 +1098,11 @@ Date: 2026-12-15. Local build plus a read-only testnet query.
 - With the system CLI 27.0.0: refused, exit 2, with the reason and the download link.
 - With stellar-cli 30.0.1 (macOS arm64): guard `634d6cff…4363` MATCH, pin `6e1f4a48…e62a` MATCH, exit 0. Output: `docs/evidence/verify-build.txt`.
 - The same two hashes came out of the from-scratch fresh-clone build in the self-review earlier on 2026-12-15 (macOS arm64, clean `target/`), and of every CI run (Linux x86_64). So the check doesn't depend on GitHub's attestation service.
+
+### D2.28 Timeline checked against the chain and GitHub
+
+Date: 2026-12-15. Read-only.
+
+- Horizon `created_at` (UTC; +3 h for UTC+3): `934c5386…` 2026-12-14T17:37:53Z, ledger 6249244 (earliest transaction in this log, Day 1 C1 deploy); `58919352…` 2026-12-14T23:49:58Z (R1); `5648b6e1…` 2026-12-14T23:50:23Z (R4(B), D2.6); `88c49745…` 2026-12-15T01:03:58Z (D4a, D2.13); `df47900a…` 2026-12-15T14:11:08Z (CI-built guard deploy, D2.20).
+- GitHub: repository `created_at` 2026-12-15T00:18:53Z; first Actions run 2026-12-15T14:07:00Z on `8e435cc`.
+- All are after the period's start (2026-12-14T16:00:00Z). The README "Timeline" section lists them.
