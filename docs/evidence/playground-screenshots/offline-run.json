@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T14:58:59.272Z",
+  "at": "2026-12-15T15:06:54.942Z",
   "recorded": {
     "runs": [
       "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",

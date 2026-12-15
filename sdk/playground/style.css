@@ -64,3 +64,9 @@ dl.ids dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); }
 td.r { white-space: normal; max-width: 46%; }
 a.tx { font-family: var(--mono); overflow-wrap: anywhere; }
 section.run + section.run { margin-top: 24px; }
+.intro p, .intro ul { color: var(--ink); max-width: 780px; }
+.intro h3 { font-size: 15px; margin: 16px 0 6px; }
+dl.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 14px; }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 6px; } }

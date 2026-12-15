@@ -4,6 +4,29 @@
 
 **See the evidence without running anything:** [karagozemin.github.io/CODEPIN](https://karagozemin.github.io/CODEPIN/) shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
 
+## New here? The problem in plain words
+
+When you sign a Stellar smart-contract transaction, your signature covers *which contract* you call, *which function* and *which arguments*, but not the contract's *code*. If the code is replaced between the moment you sign and the moment the transaction runs, your signature still works, now on code you never saw.
+
+**An example from a real testnet run.** You sign a swap: "take 100 IN from me, and give me at least 190 OUT" (the honest router pays 200). A relayer holds your signed transaction. Before it is submitted, the router's code is replaced ([tx `af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab)) by a malicious version with the same functions that skips the "at least 190" check and keeps your input.
+- **With a normal signature,** the swap still goes through: you lose 100 IN and get nothing ([tx `e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4)).
+- **With a CODEPIN signature,** the transaction fails and nothing moves ([tx `8954f067…`](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f)).
+
+**What CODEPIN is.** A check of the code's fingerprint, its Wasm hash, made right before the call. The fingerprint you approved is part of what you sign, and the check refuses to call anything else. It comes in two forms:
+- the **guard**, for one-off signatures: you sign the call through the guard, which checks the target's code and then makes the call;
+- the **pin** policy, for session keys: the smart account lets the key call only contracts whose code has an approved fingerprint.
+
+**What it does not protect.** Funds you leave in a contract's custody, such as a deposit or a vault balance. A later upgrade can still take those. The check covers the call you signed, while that call runs.
+
+**Glossary**
+- **Wasm hash**: the fingerprint of a contract's code (SHA-256 of its compiled WebAssembly). Different code has a different hash.
+- **Guard**: a small CODEPIN contract. It checks the target's Wasm hash against the one you signed, then makes the call. It has no admin, no storage and no upgrade function (checked in CI).
+- **Pin**: a CODEPIN policy for OpenZeppelin smart accounts. It lets a session key call only listed contracts, functions and Wasm hashes.
+- **Session key**: an extra key on a smart account with limited, standing permissions (for example "may swap up to 300 IN"), so the owner doesn't have to sign every action.
+- **Attestation**: a signed record from GitHub Actions saying which workflow and source commit built a given Wasm hash. It lets you check that the deployed code is the code in this repo.
+
+## In one paragraph (technical)
+
 **CODEPIN binds a Soroban authorization to the exact code that will run.**
 
 A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet (R1), and evaluates contracts that put the expected executable hash into what the signer signs.
