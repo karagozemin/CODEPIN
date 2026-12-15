@@ -23,6 +23,39 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
 | D: a session key's pinned swap is rejected after the router is replaced, and a masquerading target is rejected before it runs | D2.11 (local host); testnet txs `88c49745…cd22c108`, `afb9f1c0…9b38c3735` (pin error #4106), D2.13 |
 | D: the pin never weakens a rule's signer requirement | D5 (local host), D2.11 |
 
+## Verify on chain
+
+Everything below is on the Stellar **testnet** (Protocol 30). Each contract's current executable and each transaction's outcome were re-checked on 2026-12-15 with `sdk/scripts/verify-onchain.ts`: 4 of 4 contracts and 13 of 13 transactions match (`docs/evidence/verify-onchain.json`). Testnet is reset from time to time; after a reset, stellar.expert's archive and `docs/evidence/` remain the record.
+
+**Contracts.** Wasm hashes are reproducible with `make build` (stellar-cli 27.0.0).
+
+| Contract | ID | Wasm hash (sha256) |
+|---|---|---|
+| CODEPIN guard (Day 2: R4(B), R5(B)) | [`CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV`](https://stellar.expert/explorer/testnet/contract/CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
+| CODEPIN guard (playground run, D2.14) | [`CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS`](https://stellar.expert/explorer/testnet/contract/CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
+| CODEPIN pin (D on testnet, D2.13) | [`CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6`](https://stellar.expert/explorer/testnet/contract/CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
+| CODEPIN pin (playground run, D2.14) | [`CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF`](https://stellar.expert/explorer/testnet/contract/CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
+
+**Key transactions.** "Failed" is the intended outcome where CODEPIN rejects.
+
+| What | Tx | On-chain result | Test log |
+|---|---|---|---|
+| R1 premise: signature made for H, re-simulated after the upgrade to H2, honored | [`58919352c69c…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740) | SUCCESS (ledger 6253709) | D2.6 |
+| fx-router: router replaced with malicious R2 | [`80d14533ebb3…`](https://stellar.expert/explorer/testnet/tx/80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb) | SUCCESS (ledger 6254683) | D2.14 |
+| fx-router stock signature: input lost (IN 1000→900, OUT 0) | [`e83e592d2ace…`](https://stellar.expert/explorer/testnet/tx/e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3) | SUCCESS (ledger 6254685) | D2.14 |
+| fx-router guarded signature: rejected by the guard (#1) | [`9f27c56e5d13…`](https://stellar.expert/explorer/testnet/tx/9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559) | FAILED (ledger 6254686) | D2.14 |
+| R4(B): guarded tx after the target's upgrade, rejected (#1) | [`5648b6e1be9e…`](https://stellar.expert/explorer/testnet/tx/5648b6e1be9e369ab192eec955b48a697aaec3c2a025febaeaaae82d15d466dc) | FAILED (ledger 6253714) | D2.6 |
+| R5(B): guarded call to a masquerading target, rejected (#1) | [`36df5b052d7f…`](https://stellar.expert/explorer/testnet/tx/36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429) | FAILED (ledger 6253718) | D2.6 |
+| D4a: session swap after the router's upgrade, rejected by the pin (#4106) | [`88c49745303c…`](https://stellar.expert/explorer/testnet/tx/88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108) | FAILED (ledger 6254597) | D2.13 |
+| D4b: session call to a masquerading target, rejected by the pin (#4106) | [`afb9f1c0e181…`](https://stellar.expert/explorer/testnet/tx/afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735) | FAILED (ledger 6254603) | D2.13 |
+| Session flow: install token rule (spending_limit + recipient_guard) | [`1c4a21362b8e…`](https://stellar.expert/explorer/testnet/tx/1c4a21362b8ef7b4ae1876e7a0107f6b0cd0dcbc7c0a5cf13e39b93b0f467005) | SUCCESS (ledger 6254588) | D2.13 |
+| Session flow: install session rule (pin) | [`6aa5082d30ce…`](https://stellar.expert/explorer/testnet/tx/6aa5082d30ce3b4589837817f6ea48ba2848fc72988eec9e4d521176308f6c1b) | SUCCESS (ledger 6254589) | D2.13 |
+| Session flow: session-key swap on the pinned router | [`e2c629527113…`](https://stellar.expert/explorer/testnet/tx/e2c6295271130476aeaca5624f689dd40926ff6276dabb86635917edb5c05426) | SUCCESS (ledger 6254593) | D2.13 |
+| Revocation: remove session rule (planSessionRevoke) | [`4960a2ad6441…`](https://stellar.expert/explorer/testnet/tx/4960a2ad6441048b907d148903ccd5648f85a4ff60db9055b525bc5fb0b7a551) | SUCCESS (ledger 6255072) | D2.17 |
+| Revocation: remove token rule (planSessionRevoke) | [`b2136411a974…`](https://stellar.expert/explorer/testnet/tx/b2136411a974278a42e75eb8db13c43201dd819f3e8508824fc5e22aca49c568) | SUCCESS (ledger 6255073) | D2.17 |
+
+Re-check it yourself: `cd sdk && npx tsx scripts/verify-onchain.ts`.
+
 ## What CODEPIN does not claim
 
 - **It protects immediate operations only, not funds left in custody.** Pinning helps when the whole effect happens inside the signed transaction: a swap with a minimum output, a payment forwarded onward, a batch payout. It does **not** protect funds that stay in a contract after the transaction, such as a deposit into a vault. A later upgrade of that contract can still take them, and no signature is involved then.
@@ -103,6 +136,7 @@ A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`.
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # R1, R4(B), R5(B)
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # D: install, check, flow, D4
 npx tsx scripts/testnet-revoke.ts > out.json                           # planSessionRevoke end to end
+npx tsx scripts/verify-onchain.ts > out.json                           # re-checks "Verify on chain"
 npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
 ```
 

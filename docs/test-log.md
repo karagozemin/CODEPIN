@@ -913,3 +913,17 @@ Diagnosis:
 **Bug found by this run.** `make demo-cli > file` also captured make's echo of the command, so the file wasn't valid JSON. The fix (`1c01a96`, silenced echo) was pulled into the same clone and the step re-run: valid JSON, same outcomes. The transcript shows both runs.
 
 Full transcript, with local paths redacted: `docs/evidence/fresh-clone-transcript.txt`.
+
+### D2.19 On-chain re-check of the README "Verify on chain" table
+
+Date: 2026-12-15. **P30 testnet, read-only.** Command (from `sdk/`): `npx tsx scripts/verify-onchain.ts > ../docs/evidence/verify-onchain.json`.
+
+How the script checks each entry:
+- **Contracts.** It reads the current executable of each listed contract through RPC `getLedgerEntries` and compares it with the listed Wasm hash.
+- **Transactions.** It fetches each listed transaction from Horizon (`/transactions/<hash>`) and compares `successful` with the listed outcome.
+
+Result: **4 of 4 contracts and 13 of 13 transactions match.**
+- Both guards (`CAAOC2PB…`, `CBPSHTOQ…`) run `08f25266…6364`.
+- Both pins (`CBR5N6KE…`, `CACV3JCV…`) run `5d5f144d…40ef`.
+
+Those are the hashes `make build` reproduces (D2.18), so the deployed code is the code in this repo.
