@@ -977,3 +977,29 @@ The first R4(B)/R5(B) attempt stopped in setup on a network error ("fetch failed
 `npx tsx scripts/verify-onchain.ts` gave **all match** (`docs/evidence/verify-onchain.json`):
 - current: 2 of 2 contracts, each with the listed hash and a CI attestation, and 14 of 14 transactions;
 - historical CLI 27.0.0: 4 of 4 contracts and 9 of 9 transactions.
+
+### D2.21 CI quality gate
+
+Date: 2026-12-15. **CI (GitHub Actions).** Workflow `.github/workflows/ci.yml`, job "Quality gate". It runs after "Build Wasm" and uses that job's Wasm artifact, so the tests run against the attested CI build.
+
+Steps:
+1. `scripts/fmt.sh --check`: rustfmt over every package except the verbatim OZ copies `fx-oz-*`.
+2. `cargo clippy --workspace --all-targets` (same exclusions) `-- -D warnings`.
+3. `cargo test -p codepin-tests -- --test-threads=1`.
+4. `git diff --exit-code` on the SDK vectors that the Rust tests write.
+5. The guard import check.
+6. `npm ci`, `tsc --noEmit` and `npm test` in `sdk/`.
+
+**Changes needed to pass**, all formatting or lint-only:
+- rustfmt on our own crates;
+- `std::slice::from_ref(&x)` instead of `&[x.clone()]` in tests;
+- a needless borrow removed in `fx-vault` and `fx-router-v2`;
+- `#![allow(deprecated)]` in the self-upgrading fixtures, with a comment. They call SDK 28's `update_current_contract_wasm` on purpose; the replacement takes an `Executable` and would change the fixture.
+
+The `fx-oz-*` copies are unchanged. Local re-check after these edits:
+- rebuilt with stellar-cli 27.0.0, all 16 Wasm still match the Day 1–2 hashes;
+- Rust suite 58 of 58.
+
+**Result, run `49563592823` (commit `8e4b13e`): both jobs SUCCESS.**
+- Rust 58 passed, 0 failed; SDK 23 of 23; guard import check PASS.
+- **CI build reproducibility.** The 16 Wasm from runs `49558804489` (`8e435cc`), `49562986381` (`b829128`) and `49563592823` (`8e4b13e`) are byte-identical. So the deployed guard and pin (D2.20) are also what CI builds from the current source.
