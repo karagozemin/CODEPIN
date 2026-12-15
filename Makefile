@@ -37,7 +37,7 @@ demo:
 
 # The same demo as a script: one full B + D scenario on testnet, JSON to stdout.
 demo-cli:
-	cd sdk && npx tsx playground/run-scenario.ts
+	@cd sdk && npx tsx playground/run-scenario.ts
 
 clean:
 	cargo clean
