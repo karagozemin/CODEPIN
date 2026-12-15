@@ -1,8 +1,8 @@
    Compiling codepin-tests v0.0.0 (/Users/eminkaragoz/Desktop/projects/CODEPIN/tests)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.81s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
      Running tests/d_pin.rs (target/debug/deps/d_pin-2464ef0f748372e1)
 
-running 11 tests
+running 12 tests
 test d1_pin_rejects_every_non_execute_self_call ... [D setup] account=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) (H_acct=0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3) pin=Contract(CAJXGFIU32R2SF4BVXV2EB2XSSUPUBQMNXWJWB5GYS7WE76TFPPR7Q7P) (H_pin=5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef) target=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8 router=Contract(CAZLY4W5HLJTS7F55I7ATXL24IZDSA7JKFS5HQI5TTY5HIIJ2O5TQRCV) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 t_in=Contract(CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A)
 [D1 with pin] add_signer: Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #4102)))
 [D1 with pin] batch_add_signer: Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #4102)))
@@ -109,7 +109,7 @@ Writing test snapshot file for test "d5_pin_never_weakens_signer_requirements" t
 Writing test snapshot file for test "d5_pin_never_weakens_signer_requirements" to "test_snapshots/d5_pin_never_weakens_signer_requirements.14.json".
 [D setup] account=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) (H_acct=0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3) pin=Contract(CAJXGFIU32R2SF4BVXV2EB2XSSUPUBQMNXWJWB5GYS7WE76TFPPR7Q7P) (H_pin=5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef) target=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8 router=Contract(CAZLY4W5HLJTS7F55I7ATXL24IZDSA7JKFS5HQI5TTY5HIIJ2O5TQRCV) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 t_in=Contract(CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A)
 
-thread 'd5_pin_never_weakens_signer_requirements' (4452795) panicked at /Users/eminkaragoz/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/soroban-env-host-28.0.2/src/host.rs:892:9:
+thread 'd5_pin_never_weakens_signer_requirements' (4465868) panicked at /Users/eminkaragoz/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/soroban-env-host-28.0.2/src/host.rs:892:9:
 HostError: Error(Contract, #3004)
 
 Event log (newest first):
@@ -203,19 +203,24 @@ Writing test snapshot file for test "d7_policy_after_pin_can_change_target_befor
 [D7 mutator then pin] Err("Error(Context, InvalidAction)") | router exec after = R1 | t_in=1000 t_out=0
 Writing test snapshot file for test "d7_policy_after_pin_can_change_target_before_invoke" to "test_snapshots/d7_policy_after_pin_can_change_target_before_invoke.2.json".
 ok
+test d7b_pin_last_on_its_rule_does_not_close_the_window ... [D setup] account=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) (H_acct=0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3) pin=Contract(CAJXGFIU32R2SF4BVXV2EB2XSSUPUBQMNXWJWB5GYS7WE76TFPPR7Q7P) (H_pin=5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef) target=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8 router=Contract(CAZLY4W5HLJTS7F55I7ATXL24IZDSA7JKFS5HQI5TTY5HIIJ2O5TQRCV) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 t_in=Contract(CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A)
+[D7b pin last on self rule, mutator on token rule] Ok(Void) | router after = R2 | t_in=900 t_out=0
+Writing test snapshot file for test "d7b_pin_last_on_its_rule_does_not_close_the_window" to "test_snapshots/d7b_pin_last_on_its_rule_does_not_close_the_window.1.json".
+ok
 test d_flow_session_key_swaps_on_pinned_router_end_to_end ... [D setup] account=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) (H_acct=0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3) pin=Contract(CAJXGFIU32R2SF4BVXV2EB2XSSUPUBQMNXWJWB5GYS7WE76TFPPR7Q7P) (H_pin=5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef) target=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) H1=2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7 H2=f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2 H_m=3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8 router=Contract(CAZLY4W5HLJTS7F55I7ATXL24IZDSA7JKFS5HQI5TTY5HIIJ2O5TQRCV) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 t_in=Contract(CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A)
 [flow 1 owner adds session rule] Ok("ok")
-[flow 1 owner adds token rule] Ok("ok")
+[flow 1 owner adds token rule (spending_limit 300 + recipient_guard router-only)] Ok("ok")
 [flow 2 swap 100] Ok(Void) (900, 200)
 [flow 2 swap 100] Ok(Void) (800, 400)
 [flow 3 swap 150, cumulative 350 > 300] Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #3221)))
 [flow 4 router on R2, swap 50] Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #4106))) (800, 400)
 [flow 5 session key add_signer] Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #4102)))
+[flow 5b session key direct transfer to thief] Err("Error(Context, InvalidAction)") | attribution Err(Ok(Error(Contract, #3245))) | thief=0
 [flow 6 owner removes session rule] Ok("ok")
 [flow 6 session swap after revoke] Err("Error(Context, InvalidAction)") (800, 400)
 [flow 7 owner swap] Ok(Void) (700, 600)
 Writing test snapshot file for test "d_flow_session_key_swaps_on_pinned_router_end_to_end" to "test_snapshots/d_flow_session_key_swaps_on_pinned_router_end_to_end.1.json".
 ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.39s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.49s
 

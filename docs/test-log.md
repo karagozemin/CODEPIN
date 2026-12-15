@@ -639,3 +639,17 @@ Limitation, recorded: D's guarantee holds only if every policy that runs after t
 This flow ran without a recipient guard on the token rule. The direct-transfer case above shows that a production configuration needs one.
 
 **Full suite after this step:** 56 passed, 0 failed (`cargo test -p codepin-tests -- --test-threads=1`).
+
+### D2.12 D7 with the pin last; session-key flow with recipient_guard (local host)
+
+Date: 2026-12-15. **Local host only.** Command: `cargo test -p codepin-tests --test d_pin -- --nocapture --test-threads=1` (12 passed). Raw output: `docs/evidence/d-pin-local.txt`.
+
+**D7b: does installing the pin as the last policy on its rule close the window?** No.
+- Setup: the pin is the only (so the last) policy on k1's self rule. k1's token rule carries `recipient_guard` (router only), then `MutatorPolicy`.
+- `execute(router, swap)` with the nested transfer **succeeds, and R2 runs**: router after = R2; (t_in, t_out) = (900, 0).
+
+Diagnosis: `do_check_auth` enforces policies context by context. The `execute` context (index 0, the pin's) comes first, and the nested transfer context (index 1, the token rule) after it. Any policy on a later context runs after the pin, wherever the pin sits on its own rule.
+
+Consequence: D7 stays a recorded limitation. Requiring "pin last" closes only the same-rule part of the window. The checker still requires it, but it isn't a fix. When the window matters, the guard (B) is the stronger path: only host code runs between its check and the invoke.
+
+**Session-key flow, re-run with recipient_guard** (`d_flow_session_key_swaps_on_pinned_router_end_to_end`). The token rule now carries `spending_limit` 300 **and** `recipient_guard` (recipients = [router]), installed by the owner's real signatures. Steps 1–7 give the same results as D2.11. Added step 5b: k1 signs a direct `t_in.transfer(account, thief, 50)`, which never touches the pin. Result: **rejected `#3245` `RecipientNotAllowed`; thief balance 0.**

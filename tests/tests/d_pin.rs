@@ -706,6 +706,40 @@ fn d7_policy_after_pin_can_change_target_before_invoke() {
     }
 }
 
+#[test]
+fn d7b_pin_last_on_its_rule_does_not_close_the_window() {
+    // The pin is the only (so the last) policy on the self rule. A policy on a
+    // LATER context's rule (here the token rule, context 1) still runs after
+    // the pin's enforce (context 0) and before execute invokes the target.
+    let w = dworld();
+    let k1 = &w.k[0];
+    let rule = self_rule(&w, &[k1], pin_policy(&w, pcfg(&w, &[(&w.router, &[&w.r1], &["swap"])])));
+    let mutator = w.e.register(MutatorPolicy, ());
+    let rg = w.e.register(RecipientGuardPolicy, ());
+    let tr = add_rule(
+        &w.e,
+        &w.account,
+        ContextRuleType::CallContract(w.t_in.clone()),
+        std::vec![k1.signer.clone()],
+        map![
+            &w.e,
+            (rg, RecipientGuardAccountParams { recipients: vec![&w.e, MuxedAddress::from(w.router.clone())] }.into_val(&w.e)),
+            (mutator, (w.router.clone(), w.r2.clone()).into_val(&w.e))
+        ],
+    );
+    let args = swap_args(&w, 100);
+    w.e.set_auths(&[sign(&w, &[rule, tr], &[k1], 1, exec_inv(&w, &w.router, "swap", &args, std::vec![transfer_node(&w, 100)]))]);
+    let r = execute(&w, &w.router, "swap", &args);
+    std::println!(
+        "[D7b pin last on self rule, mutator on token rule] {r:?} | router after = {} | t_in={} t_out={}",
+        if w.router.executable() == Some(Executable::Wasm(w.r2.clone())) { "R2" } else { "R1" },
+        bal(&w, &w.t_in, &w.account),
+        bal(&w, &t_out_of(&w), &w.account)
+    );
+    assert!(r.is_ok(), "{r:?}");
+    assert_eq!((bal(&w, &w.t_in, &w.account), bal(&w, &t_out_of(&w), &w.account)), (900, 0), "R2 ran: window not closed");
+}
+
 // ================================================================== standing-permission flow
 
 #[test]
@@ -735,6 +769,7 @@ fn d_flow_session_key_swaps_on_pinned_router_end_to_end() {
     );
     std::println!("[flow 1 owner adds session rule] {:?}", sess.as_ref().map(|_| "ok"));
     let sl = e.register(SpendingLimitPolicy, ());
+    let rg = e.register(RecipientGuardPolicy, ());
     let tokr = owner_call(
         "add_context_rule",
         vec![
@@ -743,10 +778,17 @@ fn d_flow_session_key_swaps_on_pinned_router_end_to_end() {
             String::from_str(e, "session-token").into_val(e),
             Option::<u32>::None.into_val(e),
             vec![e, k1.signer.clone()].into_val(e),
-            { let m: Map<Address, Val> = map![e, (sl, IntoVal::<Env, Val>::into_val(&SpendingLimitAccountParams { spending_limit: 300, period_ledgers: 17_280 }, e))]; m.into_val(e) },
+            {
+                let m: Map<Address, Val> = map![
+                    e,
+                    (sl, IntoVal::<Env, Val>::into_val(&SpendingLimitAccountParams { spending_limit: 300, period_ledgers: 17_280 }, e)),
+                    (rg, IntoVal::<Env, Val>::into_val(&RecipientGuardAccountParams { recipients: vec![e, MuxedAddress::from(w.router.clone())] }, e))
+                ];
+                m.into_val(e)
+            },
         ],
     );
-    std::println!("[flow 1 owner adds token rule] {:?}", tokr.as_ref().map(|_| "ok"));
+    std::println!("[flow 1 owner adds token rule (spending_limit 300 + recipient_guard router-only)] {:?}", tokr.as_ref().map(|_| "ok"));
     assert!(sess.is_ok() && tokr.is_ok());
     let (s_rule, t_rule) = (1u32, 2u32);
     let k_swap = |nonce: i64, amount: i128| -> (R, SorobanAuthorizationEntry) {
@@ -789,6 +831,17 @@ fn d_flow_session_key_swaps_on_pinned_router_end_to_end() {
     let a = attr(&w, &entry, vec![e, contract_ctx(e, &w.account, "add_signer", args)]);
     std::println!("[flow 5 session key add_signer] {r:?} | attribution {a}");
     assert!(a.contains(&code(NOT_EXECUTE)));
+
+    // 5b. Session key signs a direct token transfer to a non-router address (no pin on this path).
+    let thief = e.register(Admin, ());
+    let targs = vec![e, w.account.into_val(e), thief.into_val(e), 50i128.into_val(e)];
+    let entry = sign(&w, &[t_rule], &[k1], 7, inv_of(&w, &w.t_in, "transfer", &targs, std::vec![]));
+    e.set_auths(&[entry.clone()]);
+    let r = call(&w, &w.t_in, "transfer", targs.clone());
+    let a = attr(&w, &entry, vec![e, contract_ctx(e, &w.t_in, "transfer", targs)]);
+    std::println!("[flow 5b session key direct transfer to thief] {r:?} | attribution {a} | thief={}", bal(&w, &w.t_in, &thief));
+    assert!(a.contains(&code(3245)), "RecipientNotAllowed, got {a}");
+    assert_eq!(bal(&w, &w.t_in, &thief), 0);
 
     // 6. Owner revokes the session rule; the session key can no longer execute.
     router::Client::new(e, &w.router).upgrade(&w.r1);
