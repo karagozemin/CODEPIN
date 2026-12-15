@@ -796,3 +796,29 @@ Rendering issues found and fixed in this pass:
 - **Narrow viewport.** At 420 px, a long token address in the install-session line overflowed its card. Transaction lines now wrap.
 
 The screenshots were inspected after the fixes.
+
+### D2.16 Playground: friendbot failures and the recorded-run view
+
+Date: 2026-12-15. **Local host plus headless browser.** No testnet writes: the friendbot failure is simulated.
+
+Changes:
+- **Funding retries.** `friendbot()` in `sdk/src/net.ts` retries HTTP 429 and 5xx with backoff (3 attempts), then throws `FriendbotError`. That error names the cause: rate limit, HTTP status, or unreachable.
+- **Funding failure in the playground.** Setup funds its keys one at a time. If funding fails, the playground records a `funding` event and returns before deploying anything.
+- **What the page shows.** A red alert says nothing was created and offers to retry or open the recorded run, and "Create testnet world" stays enabled.
+- **Recorded run.** "View a recorded run" loads `sdk/playground/recorded.json`, served as a static file. It lists the D2.13 and D2.14 contract IDs and transactions with stellar.expert links, and creates nothing.
+- **No world on page load.** The page no longer allocates a server-side world when it loads; it does so on the first action.
+
+Results:
+
+| Check | Command | Result |
+|---|---|---|
+| Every tx hash and contract ID in `recorded.json` appears in `docs/evidence/` | `cd sdk && npm test` (`test/recorded.test.ts`) | PASS (18 txs) |
+| `friendbot`: 429 retried 3× then `FriendbotError(429)`; 429→200 recovers; 400 = funded; 403 not retried | same | PASS |
+| SDK suite | `npm test`; `npx tsc --noEmit -p .` | 23 of 23 pass; tsc clean |
+| Recorded view in the browser: 2 runs, 18 tx links, **0 non-GET requests** while viewing | `cd e2e && npm run offline` | PASS |
+| Simulated friendbot 429 (local endpoint via `FRIENDBOT_URL`): alert names the rate limit, 3 friendbot hits, world not ready, 0 contracts, Create enabled again, alert link opens the recorded view | same | PASS |
+| Live testnet browser flow still works after the change (all 12 steps, same outcomes as D2.15) | `cd e2e && npm run playground` | PASS |
+
+Screenshots: `docs/evidence/playground-screenshots/offline-1-recorded-run.png` and `offline-2-funding-failed.png`; results in `offline-run.json`.
+
+Fixed during this pass: hovering the "Create testnet world" button turned its label the same blue as the button, so the label disappeared. It now stays white.

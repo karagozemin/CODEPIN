@@ -29,6 +29,7 @@
   button .n { display: inline-block; min-width: 20px; color: var(--muted); }
   button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.1); }
   button.danger { color: var(--bad); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -55,12 +56,31 @@
   code, .mono { font-family: var(--mono); font-size: 13px; }
   .note { font-size: 13px; color: var(--muted); }
   .note li { margin-bottom: 4px; }
+  .alert { border: 1px solid var(--bad); background: #fdecec; border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; display: none; }
+  .alert.on { display: block; }
+  .linkbtn { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+  .linkbtn:disabled { opacity: 1; cursor: pointer; }
+  #recorded { display: none; }
+  #recorded.on { display: block; }
+  table.rec { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.rec td { border-top: 1px solid #e5e2dc; padding: 6px 8px 6px 0; vertical-align: top; overflow-wrap: anywhere; }
+  table.rec td.o { width: 10px; }
+  dl.ids { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; margin: 8px 0 12px; }
+  dl.ids dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); }
 </style>
 </head>
 <body>
 <main>
   <h1>CODEPIN playground</h1>
-  <p class="lede">A Soroban signature covers the contract, function and arguments, but not the contract's code. Here you sign a swap, replace the router with malicious code, and submit. Everything runs on the Stellar <strong>testnet</strong> in a fresh world created just for you.</p>
+  <p class="lede">A Soroban signature covers the contract, function and arguments, but not the contract's code. Here you sign a swap, replace the router with malicious code, and submit. Everything runs on the Stellar <strong>testnet</strong> in a fresh world created just for you. No testnet funds, or friendbot busy? <button class="linkbtn" id="b-recorded">View a recorded run</button> instead: it shows earlier testnet transactions and creates nothing.</p>
+
+  <div class="alert" id="alert"></div>
+
+  <div class="card" id="recorded">
+    <h2>Recorded testnet runs</h2>
+    <p class="note">These transactions were sent earlier and are recorded in <code>docs/test-log.md</code> (D2.13, D2.14). Viewing them sends nothing. <button class="linkbtn" id="b-recorded-close">Back to the live playground</button></p>
+    <div id="recorded-body" class="note">Loading…</div>
+  </div>
 
   <div class="card">
     <div class="status">
@@ -126,11 +146,20 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 let world = sessionStorage.getItem("codepin-world");
 let timer;
 
-async function ensureWorld() {
+async function restoreWorld() {
   if (world) {
     const r = await fetch(`/api/world/${world}/state`);
     if (r.ok) return r.json();
+    world = null;
+    sessionStorage.removeItem("codepin-world");
   }
+  return { ready: false, events: [] };
+}
+
+// Allocates an in-memory world on the local server (nothing on chain until setup runs).
+async function ensureWorld() {
+  const s = await restoreWorld();
+  if (world) return s;
   const r = await fetch("/api/world", { method: "POST" });
   world = (await r.json()).id;
   sessionStorage.setItem("codepin-world", world);
@@ -139,7 +168,7 @@ async function ensureWorld() {
 
 function setBusy(on) {
   // Before the world exists only "Create" is enabled; afterwards everything but "Create".
-  document.querySelectorAll("button").forEach((b) => {
+  document.querySelectorAll("button[data-act]").forEach((b) => {
     const isSetup = b.id === "b-setup";
     b.disabled = on || (isSetup ? !!window.__ready : !window.__ready);
   });
@@ -155,6 +184,7 @@ function setBusy(on) {
 const NO_TX = {
   sign: "Signed offline. No transaction yet: the relayer holds the signed entries.",
   check: "Read-only ledger query. No transaction.",
+  funding: "",
 };
 function txList(e) {
   if (e.txs && e.txs.length) {
@@ -169,6 +199,7 @@ function txList(e) {
 // malicious upgrade is the attack succeeding (red); a rejection by the guard,
 // the pin or the recipient guard is the protection holding (green).
 function tone(e) {
+  if (e.step === "funding") return "bad";
   if (e.step === "upgrade") return /malicious/.test(e.summary) ? "bad" : "neutral";
   if (e.step === "submit-stock") return e.ok ? "bad" : "ok";
   if (e.step === "submit-guarded" || e.step === "session-steal") return e.ok ? "bad" : "ok";
@@ -206,20 +237,48 @@ function render(s) {
 
 async function act(name) {
   setBusy(true);
+  $("alert").classList.remove("on");
   try {
+    if (!world) await ensureWorld();
     const r = await fetch(`/api/world/${world}/${name}`, { method: "POST" });
     const body = await r.json();
     if (!r.ok) throw new Error(body.error || r.statusText);
     render(body);
+    const lastEv = body.events[body.events.length - 1];
+    if (lastEv && lastEv.step === "funding") showAlert(lastEv.summary);
   } catch (e) {
-    alert(e.message);
+    showAlert(`The step failed: ${e.message}`);
   } finally {
     setBusy(false);
   }
 }
 
+function showAlert(msg) {
+  $("alert").innerHTML = `<strong>Testnet problem.</strong> ${esc(msg)} <button class="linkbtn" data-open-recorded>View the recorded run</button>`;
+  $("alert").classList.add("on");
+  $("alert").querySelector("[data-open-recorded]").addEventListener("click", openRecorded);
+}
+
+const OUT = { ok: "ok", bad: "bad", neutral: "neutral" };
+async function openRecorded() {
+  $("recorded").classList.add("on");
+  $("recorded").scrollIntoView({ behavior: "instant", block: "start" });
+  try {
+    const d = await (await fetch("/recorded.json")).json();
+    $("recorded-body").innerHTML = d.runs.map((r) => `<h3>${esc(r.id)}: ${esc(r.title)}</h3>` +
+      `<dl class="ids">${Object.entries(r.contracts).map(([k, v]) => `<dt>${esc(k)}</dt><dd><a href="https://stellar.expert/explorer/testnet/contract/${v}" target="_blank" rel="noopener">${esc(v)}</a></dd>`).join("")}</dl>` +
+      `<table class="rec">${r.steps.map((s) => `<tr><td class="o"><span class="dot ${OUT[s.outcome] || "neutral"}"></span></td><td>${esc(s.what)}${s.detail ? `<div class="note">${esc(s.detail)}</div>` : ""}</td>` +
+        `<td><span class="st ${s.status === "SUCCESS" ? "ok" : "bad"}">${esc(s.status)}</span>${s.tx ? ` ${tx(s.tx)}` : ""}</td></tr>`).join("")}</table>` +
+      `<div class="note">Raw output: <code>${esc(r.source)}</code></div>`).join("");
+  } catch (e) {
+    $("recorded-body").textContent = `Could not load the recorded run: ${e.message}`;
+  }
+}
+$("b-recorded").addEventListener("click", openRecorded);
+$("b-recorded-close").addEventListener("click", () => $("recorded").classList.remove("on"));
+
 document.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => act(b.dataset.act)));
-ensureWorld().then((s) => { render(s); setBusy(false); });
+restoreWorld().then((s) => { render(s); setBusy(false); if (location.hash === "#recorded") openRecorded(); });
 </script>
 </body>
 </html>

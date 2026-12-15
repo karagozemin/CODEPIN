@@ -18,7 +18,7 @@
  */
 import { readFileSync } from "node:fs";
 import { Address, Keypair, Networks, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
-import { Net, SimulationError, friendbot, invokeOp } from "../src/net.js";
+import { FriendbotError, Net, SimulationError, friendbot, invokeOp } from "../src/net.js";
 import { Ops, codesFromSim, type Attempt, type TxRecord } from "../src/ops.js";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal, type OzExternalSigner } from "../src/ozAuth.js";
 import { directCall, guardedCall, i128, sessionExecute } from "../src/calls.js";
@@ -116,7 +116,16 @@ export class Playground {
   // ---------------------------------------------------------------- setup
 
   async setup() {
-    await Promise.all([this.payer, this.relayers.stock, this.relayers.guarded].map((k) => friendbot(k.publicKey())));
+    try {
+      // One at a time: friendbot rate-limits bursts from one IP.
+      for (const k of [this.payer, this.relayers.stock, this.relayers.guarded]) await friendbot(k.publicKey());
+    } catch (e) {
+      if (!(e instanceof FriendbotError)) throw e;
+      this.ev("funding", false,
+        `Could not fund the testnet keys: ${e.message}. Nothing was created on chain. ` +
+        `Wait a minute and press "Create testnet world" again, or open the recorded run.`);
+      return;
+    }
     const o = this.ops;
     this.h = {
       account: await o.uploadIfMissing(wasm("fx_oz_account.wasm")),

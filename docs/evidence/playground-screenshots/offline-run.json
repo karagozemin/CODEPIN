@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-15T01:37:41.323Z",
+  "recorded": {
+    "runs": [
+      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
+      "D2.13: Session key under the pin policy (D), installed with the SDK"
+    ],
+    "tx_links": 18,
+    "posts_while_viewing": []
+  },
+  "funding_failure": {
+    "alert": "Testnet problem. Could not fund the testnet keys: testnet friendbot is rate-limiting this address or IP (HTTP 429), after 3 attempts. Nothing was created on chain. Wait a minute and press \"Create testnet world\" again, or open the recorded run. View the recorded run",
+    "friendbot_hits": 3,
+    "world_ready": false,
+    "contracts_created": 0,
+    "create_button_enabled_again": true,
+    "recorded_link_works": true
+  }
+}

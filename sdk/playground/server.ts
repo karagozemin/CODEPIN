@@ -34,6 +34,8 @@ function send(res: ServerResponse, code: number, body: unknown, type = "applicat
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://localhost");
   if (req.method === "GET" && url.pathname === "/") return send(res, 200, page(), "text/html; charset=utf-8");
+  // Recorded testnet evidence: static, creates nothing.
+  if (req.method === "GET" && url.pathname === "/recorded.json") return send(res, 200, readFileSync(new URL("./recorded.json", import.meta.url)), "application/json; charset=utf-8");
   if (req.method === "POST" && url.pathname === "/api/world") {
     const id = randomUUID();
     worlds.set(id, { pg: new Playground(), busy: false });

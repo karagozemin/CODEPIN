@@ -113,9 +113,39 @@ export class SimulationError extends Error {
   }
 }
 
-export async function friendbot(publicKey: string): Promise<void> {
-  const r = await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`);
-  if (!r.ok && r.status !== 400) throw new Error(`friendbot ${r.status}`);
+/** Funding failed: friendbot rate-limited (429), down (5xx) or unreachable. */
+export class FriendbotError extends Error {
+  constructor(readonly status: number | "network", readonly attempts: number) {
+    super(status === 429
+      ? `testnet friendbot is rate-limiting this address or IP (HTTP 429), after ${attempts} attempts`
+      : status === "network"
+        ? `testnet friendbot could not be reached, after ${attempts} attempts`
+        : `testnet friendbot returned HTTP ${status}, after ${attempts} attempts`);
+  }
+}
+
+/**
+ * Funds a testnet account. 400 means "already funded" and counts as success.
+ * 429 and 5xx are retried with backoff; then a FriendbotError is thrown.
+ * FRIENDBOT_URL overrides the endpoint (used by the browser test to simulate failures).
+ */
+export async function friendbot(publicKey: string, opts: { attempts?: number; backoffMs?: number } = {}): Promise<void> {
+  const base = process.env.FRIENDBOT_URL ?? "https://friendbot.stellar.org/";
+  const attempts = opts.attempts ?? 3;
+  const backoff = opts.backoffMs ?? 2000;
+  let last: number | "network" = "network";
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const r = await fetch(`${base}?addr=${encodeURIComponent(publicKey)}`);
+      if (r.ok || r.status === 400) return;
+      last = r.status;
+      if (r.status !== 429 && r.status < 500) break;
+    } catch {
+      last = "network";
+    }
+    if (i < attempts) await new Promise((res) => setTimeout(res, backoff * i));
+  }
+  throw new FriendbotError(last, attempts);
 }
 
 /** XDR accessor tolerant of method-style and property-style generated types. */

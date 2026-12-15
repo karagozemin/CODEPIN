@@ -4,7 +4,8 @@
   "description": "Optional: headless-browser run of the playground with screenshots (not needed to build or test CODEPIN).",
   "type": "module",
   "scripts": {
-    "playground": "node --import tsx playground.e2e.ts"
+    "playground": "node --import tsx playground.e2e.ts",
+    "offline": "node --import tsx offline.e2e.ts"
   },
   "devDependencies": {
     "playwright": "1.66.0",
