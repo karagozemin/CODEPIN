@@ -45,8 +45,13 @@
   .event:first-child { border-top: 0; }
   .event .t { font-size: 12px; color: var(--muted); }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.neutral { background: var(--muted); }
   a { color: var(--accent); }
+  ul.txs { list-style: none; padding-left: 0; margin: 8px 0 0; font-size: 13px; }
+  ul.txs li { padding: 2px 0; overflow-wrap: anywhere; }
+  ul.txs a { font-family: var(--mono); }
+  .st { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+  .st.ok { background: var(--ok-bg); color: var(--ok); } .st.bad { background: var(--bad-bg); color: var(--bad); }
   code, .mono { font-family: var(--mono); font-size: 13px; }
   .note { font-size: 13px; color: var(--muted); }
   .note li { margin-bottom: 4px; }
@@ -147,14 +152,37 @@ function setBusy(on) {
   }
 }
 
+const NO_TX = {
+  sign: "Signed offline. No transaction yet: the relayer holds the signed entries.",
+  check: "Read-only ledger query. No transaction.",
+};
+function txList(e) {
+  if (e.txs && e.txs.length) {
+    return `<ul class="txs">${e.txs.map((t) => `<li>${esc(t.label)}: <span class="st ${t.status === "SUCCESS" ? "ok" : "bad"}">${esc(t.status)}</span> ${tx(t.hash)}</li>`).join("")}</ul>`;
+  }
+  if (NO_TX[e.step]) return `<div class="note">${NO_TX[e.step]}</div>`;
+  if (!e.ok && e.errorCodes && e.errorCodes.length) return `<div class="note">No transaction sent: the network's simulation rejected it, so a wallet or relayer would not submit it.</div>`;
+  return "";
+}
+
+// Colour = outcome for the user, not tx status: an accepted stock swap after the
+// malicious upgrade is the attack succeeding (red); a rejection by the guard,
+// the pin or the recipient guard is the protection holding (green).
+function tone(e) {
+  if (e.step === "upgrade") return /malicious/.test(e.summary) ? "bad" : "neutral";
+  if (e.step === "submit-stock") return e.ok ? "bad" : "ok";
+  if (e.step === "submit-guarded" || e.step === "session-steal") return e.ok ? "bad" : "ok";
+  if (e.step === "session-swap") return e.ok ? "ok" : (e.errorCodes || []).includes(4106) ? "ok" : "bad";
+  return e.ok ? "ok" : "bad";
+}
+
 function side(id, ev, title) {
   const el = $(id);
   if (!ev) return;
   el.className = "side " + (ev.ok ? "bad" : "ok");
   const verdict = ev.ok ? "Accepted against code you never signed for." : "Rejected before the malicious code ran.";
   el.innerHTML = `<h3>${title}</h3><div class="outcome">${verdict}</div><div>${esc(ev.summary)}</div>` +
-    `<ul>${(ev.explain || []).map((x) => `<li>${esc(x).replace(/tx ([0-9a-f]{64})/, (_, h) => "tx " + tx(h))}</li>`).join("")}</ul>` +
-    (ev.hash ? `<div class="note">Final tx ${tx(ev.hash)}</div>` : "");
+    `<ul>${(ev.explain || []).filter((x) => x.startsWith("#")).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` + txList(ev);
 }
 
 function render(s) {
@@ -169,9 +197,9 @@ function render(s) {
   side("side-stock", last("submit-stock"), "Stock signature");
   side("side-guarded", last("submit-guarded"), "CODEPIN-guarded signature");
   $("events").innerHTML = s.events.length
-    ? [...s.events].reverse().map((e) => `<div class="event"><span class="dot ${e.ok ? "ok" : "bad"}"></span>${esc(e.summary)}` +
-        (e.hash ? ` <span class="note">tx ${tx(e.hash)}</span>` : "") +
-        (e.explain && e.explain.length ? `<ul>${e.explain.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+    ? [...s.events].reverse().map((e) => `<div class="event"><span class="dot ${tone(e)}"></span>${esc(e.summary)}` +
+        (e.explain && e.explain.length ? `<ul>${e.explain.filter((x) => !/^held tx|^re-simulat/.test(x)).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+        txList(e) +
         `<div class="t">${esc(e.step)} · ${new Date(e.at).toLocaleTimeString()}</div></div>`).join("")
     : "Nothing yet.";
 }

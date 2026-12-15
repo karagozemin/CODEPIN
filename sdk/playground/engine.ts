@@ -19,7 +19,7 @@
 import { readFileSync } from "node:fs";
 import { Address, Keypair, Networks, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { Net, SimulationError, friendbot, invokeOp } from "../src/net.js";
-import { Ops, codesFromSim, type Attempt } from "../src/ops.js";
+import { Ops, codesFromSim, type Attempt, type TxRecord } from "../src/ops.js";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal, type OzExternalSigner } from "../src/ozAuth.js";
 import { directCall, guardedCall, i128, sessionExecute } from "../src/calls.js";
 import { KNOWN_WASM, checkSession, installSession, type PlannedCall } from "../src/session.js";
@@ -48,6 +48,8 @@ export interface Event {
   hash?: string;
   errorCodes?: number[];
   explain?: string[];
+  /** Every transaction this step sent, in order. */
+  txs?: TxRecord[];
 }
 
 interface Held {
@@ -64,7 +66,9 @@ export class Playground {
   readonly payer = Keypair.random(); // pays fees, issues the demo tokens, plays the router's "admin"
   readonly ownerKp = Keypair.random();
   readonly sessionKp = Keypair.random();
-  readonly ops = new Ops(this.net, this.payer);
+  readonly txLog: TxRecord[] = [];
+  private mark = 0;
+  readonly ops = new Ops(this.net, this.payer, this.txLog);
   // Separate relayer keys for the two held transactions, so their sequence
   // numbers stay valid while the payer does other things in between.
   readonly relayers = { stock: Keypair.random(), guarded: Keypair.random() };
@@ -77,7 +81,9 @@ export class Playground {
   session!: OzExternalSigner;
 
   private ev(step: string, ok: boolean, summary: string, a?: Attempt, explain?: string[]) {
-    const e: Event = { at: new Date().toISOString(), step, ok, summary, hash: a?.hash, errorCodes: a?.errorCodes, explain };
+    const txs = this.txLog.slice(this.mark);
+    this.mark = this.txLog.length;
+    const e: Event = { at: new Date().toISOString(), step, ok, summary, hash: a?.hash, errorCodes: a?.errorCodes, explain, txs };
     if (a?.errorCodes?.length) e.explain = [...(explain ?? []), ...a.errorCodes.map((c) => `#${c}: ${ERRORS[c] ?? "contract error"}`)];
     this.events.push(e);
     return e;
@@ -123,23 +129,23 @@ export class Playground {
       r2: await o.uploadIfMissing(wasm("fx_router_v2.wasm")),
     };
     if (this.h.pin !== KNOWN_WASM.codepinPin) throw new Error("pin Wasm differs from KNOWN_WASM; rebuild fixtures");
-    const verifier = await o.deploy(this.h.verifier);
+    const verifier = await o.deploy(this.h.verifier, [], "deploy OZ ed25519 verifier");
     this.owner = ed25519Signer(verifier, this.ownerKp);
     this.session = ed25519Signer(verifier, this.sessionKp);
     this.c = {
       verifier,
-      guard: await o.deploy(this.h.guard),
-      pin: await o.deploy(this.h.pin),
-      rg: await o.deploy(this.h.rg),
-      sl: await o.deploy(this.h.sl),
-      router: await o.deploy(this.h.r1),
-      account: await o.deploy(this.h.account, [xdr.ScVal.scvString("owner"), xdr.ScVal.scvVec([signerScVal(this.owner)]), xdr.ScVal.scvMap([])]),
+      guard: await o.deploy(this.h.guard, [], "deploy CODEPIN guard"),
+      pin: await o.deploy(this.h.pin, [], "deploy CODEPIN pin policy"),
+      rg: await o.deploy(this.h.rg, [], "deploy OZ recipient_guard policy"),
+      sl: await o.deploy(this.h.sl, [], "deploy OZ spending_limit policy"),
+      router: await o.deploy(this.h.r1, [], "deploy fx-router (R1)"),
+      account: await o.deploy(this.h.account, [xdr.ScVal.scvString("owner"), xdr.ScVal.scvVec([signerScVal(this.owner)]), xdr.ScVal.scvMap([])], "deploy OZ smart account (owner key)"),
     };
     const tag = Math.random().toString(36).slice(2, 6).toUpperCase();
     this.c.tIn = await o.sac(`IN${tag}`);
     this.c.tOut = await o.sac(`OUT${tag}`);
-    await o.sourceCall(this.c.tIn, "mint", [Address.fromString(this.c.account).toScVal(), i128(1000)]);
-    await o.sourceCall(this.c.tOut, "mint", [Address.fromString(this.c.router).toScVal(), i128(10000)]);
+    await o.sourceCall(this.c.tIn, "mint", [Address.fromString(this.c.account).toScVal(), i128(1000)], "mint 1000 IN to the account");
+    await o.sourceCall(this.c.tOut, "mint", [Address.fromString(this.c.router).toScVal(), i128(10000)], "mint 10000 OUT to the router");
     this.ev("setup", true, `Fresh OZ account ${short(this.c.account)} with 1000 IN; router ${short(this.c.router)} on R1 (swap pays 2× input, checks min_out).`);
   }
 
@@ -179,7 +185,7 @@ export class Playground {
   }
 
   async upgradeRouter(to: "R1" | "R2" = "R2") {
-    const a = await this.ops.sourceCall(this.c.router, "upgrade", [xdr.ScVal.scvBytes(Buffer.from(to === "R2" ? this.h.r2 : this.h.r1, "hex"))]);
+    const a = await this.ops.sourceCall(this.c.router, "upgrade", [xdr.ScVal.scvBytes(Buffer.from(to === "R2" ? this.h.r2 : this.h.r1, "hex"))], `router.upgrade(${to})`);
     this.ev("upgrade", a.ok, to === "R2" ? "Router replaced with malicious R2: same interface, ignores min_out, keeps the input." : "Router restored to R1.", a);
   }
 
@@ -188,8 +194,8 @@ export class Playground {
     const h = this.held[which];
     if (!h) throw new Error(`no held ${which} entry`);
     const before = await this.balances();
-    const relayer = new Ops(this.net, this.relayers[which]);
-    const first = await relayer.submit(h.tx!);
+    const relayer = new Ops(this.net, this.relayers[which], this.txLog);
+    const first = await relayer.submit(h.tx!, undefined, "relayer submits the held tx (prepared before the upgrade)");
     let final = first;
     const steps: string[] = [
       `held tx (prepared before the upgrade): ${first.status}${first.resultCode ? ` ${first.resultCode}` : ""}${first.errorCodes.length ? ` (#${first.errorCodes.join(", #")})` : ""}${first.hash ? ` tx ${first.hash}` : ""}`,
@@ -197,7 +203,7 @@ export class Playground {
     if (!first.ok) {
       try {
         const { tx } = await this.net.prepare(this.relayers[which], h.op);
-        final = await relayer.submit(tx);
+        final = await relayer.submit(tx, undefined, "relayer re-simulates with the same signed entry and submits");
         steps.push(`re-simulated with the same signed entry: ${final.status}`);
       } catch (e) {
         if (!(e instanceof SimulationError)) throw e;
@@ -218,7 +224,7 @@ export class Playground {
   async installSession() {
     const submit = async (c: PlannedCall) => {
       const entry = await this.sign(this.owner, contractFn(c.contract, c.fn, c.args), [0]);
-      const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry]);
+      const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry], "enforce", `owner: add_context_rule (${c.label})`);
       if (!a.ok) throw new Error(`${c.label}: #${a.errorCodes.join(", #")}`);
       return { ruleId: Number((a.returnValue as any)?.id), detail: a };
     };
@@ -247,7 +253,7 @@ export class Playground {
     const c = sessionExecute({ account: this.c.account, target: this.c.router, fn: "swap", args: this.swapArgs(n, 2 * n - 10), transfers: [{ token: this.c.tIn, to: this.c.router, amount: n }] });
     const entry = await this.sign(this.session, c.invocation, [this.rules.session!, this.rules.token!]);
     const before = await this.balances();
-    const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry]);
+    const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry], "enforce", "session key: execute(router, swap)");
     const after = await this.balances();
     return this.ev("session-swap", a.ok, `Session key swap ${n}: ${a.ok ? "accepted" : "rejected"}. IN ${before.tIn}→${after.tIn}, OUT ${before.tOut}→${after.tOut}.`, a);
   }
@@ -256,7 +262,7 @@ export class Playground {
     const a = (s: string) => Address.fromString(s).toScVal();
     const args = [a(this.c.account), a(this.payer.publicKey()), i128(50)];
     const entry = await this.sign(this.session, contractFn(this.c.tIn, "transfer", args), [this.rules.token!]);
-    const r = await this.ops.attempt(this.c.tIn, "transfer", args, [entry]);
+    const r = await this.ops.attempt(this.c.tIn, "transfer", args, [entry], "enforce", "session key: IN.transfer to a non-router address");
     return this.ev("session-steal", r.ok, `Session key tries a direct IN transfer to another address: ${r.ok ? "ACCEPTED" : "rejected"}.`, r);
   }
 }

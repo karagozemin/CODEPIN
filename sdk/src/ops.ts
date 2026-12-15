@@ -44,13 +44,26 @@ export interface Attempt {
   message?: string;
 }
 
+/** A transaction sent by `Ops` (for per-step transaction lists in the playground). */
+export interface TxRecord {
+  label: string;
+  hash: string;
+  status: string;
+}
+
 const toJson = (v: unknown) => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
 
 export class Ops {
   constructor(
     readonly net: Net,
     readonly payer: Keypair,
+    /** Every transaction this instance sends is appended here. */
+    readonly txLog: TxRecord[] = [],
   ) {}
+
+  private record(label: string, r: { hash: string; status: string }) {
+    this.txLog.push({ label, hash: r.hash, status: r.status });
+  }
 
   async uploadIfMissing(wasm: Buffer): Promise<string> {
     const { tx, sim } = await this.net.prepare(this.payer, Operation.uploadContractWasm({ wasm }), "record");
@@ -58,11 +71,11 @@ export class Ops {
     const have = await this.net.server.getLedgerEntries(
       xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(h, "hex") })),
     );
-    if (have.entries.length === 0) await this.net.send(tx);
+    if (have.entries.length === 0) this.record(`upload Wasm ${h.slice(0, 8)}`, await this.net.send(tx));
     return h;
   }
 
-  async deploy(wasmHash: string, ctor: xdr.ScVal[] = []): Promise<string> {
+  async deploy(wasmHash: string, ctor: xdr.ScVal[] = [], label = `deploy ${wasmHash.slice(0, 8)}`): Promise<string> {
     const op = Operation.createCustomContract({
       address: Address.fromString(this.payer.publicKey()),
       wasmHash: Buffer.from(wasmHash, "hex"),
@@ -71,6 +84,7 @@ export class Ops {
     });
     const { tx } = await this.net.prepare(this.payer, op, "record");
     const res = await this.net.send(tx);
+    this.record(label, res);
     if (res.status !== "SUCCESS") throw new Error(`deploy ${wasmHash.slice(0, 8)}: ${res.status}`);
     return Address.fromScVal(res.returnValue!).toString();
   }
@@ -80,7 +94,7 @@ export class Ops {
     const asset = new Asset(code, this.payer.publicKey());
     try {
       const { tx } = await this.net.prepare(this.payer, Operation.createStellarAssetContract({ asset }), "record");
-      await this.net.send(tx);
+      this.record(`create asset contract ${code}`, await this.net.send(tx));
     } catch (e) {
       if (!(e instanceof SimulationError)) throw e; // already exists
     }
@@ -88,8 +102,8 @@ export class Ops {
   }
 
   /** Call authorized by the payer as source account (setup, admin, unauthenticated fixtures). */
-  async sourceCall(contract: string, fn: string, args: xdr.ScVal[]): Promise<Attempt> {
-    return this.attempt(contract, fn, args, [], "record");
+  async sourceCall(contract: string, fn: string, args: xdr.ScVal[], label?: string): Promise<Attempt> {
+    return this.attempt(contract, fn, args, [], "record", label);
   }
 
   /** Simulate (enforce: real __check_auth) and submit; failures come back attributed, not thrown. */
@@ -99,6 +113,7 @@ export class Ops {
     args: xdr.ScVal[],
     auth: xdr.SorobanAuthorizationEntry[],
     mode: "enforce" | "record" = "enforce",
+    label = fn,
   ): Promise<Attempt> {
     let prepared;
     try {
@@ -107,12 +122,13 @@ export class Ops {
       if (!(e instanceof SimulationError)) throw e;
       return { ok: false, stage: "simulation", errorCodes: codesFromSim(e), message: e.message.slice(0, 300) };
     }
-    return this.submit(prepared.tx, simResources(prepared.sim));
+    return this.submit(prepared.tx, simResources(prepared.sim), label);
   }
 
   /** Submit an already prepared transaction (e.g. one held by a relayer). */
-  async submit(tx: Parameters<Net["send"]>[0], resources?: ReturnType<typeof simResources>): Promise<Attempt> {
+  async submit(tx: Parameters<Net["send"]>[0], resources?: ReturnType<typeof simResources>, label = "submit"): Promise<Attempt> {
     const r = await this.net.send(tx);
+    this.record(label, r);
     return {
       ok: r.status === "SUCCESS",
       stage: "submitted",

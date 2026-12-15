@@ -754,3 +754,45 @@ So on testnet, a stock signature held by a relayer loses its input after a malic
 | Router replaced by R2 (tx `1f728fa3…6b4ef9c`); session swap 50 | rejected, `#4106`; balances unchanged |
 
 Contract IDs and every event are in the raw output.
+
+### D2.15 Playground in a headless browser (testnet)
+
+Date: 2026-12-15. **P30 testnet**, driven through the web page. This is a UI check: it does not add a new security result to D2.14.
+
+Command (from `e2e/`): `npm ci && npm run playground`. The script:
+- starts `sdk/playground/server.ts` on port 5188;
+- opens the page in headless Chrome (Playwright 1.66.0, `channel: "chrome"`);
+- clicks every step and waits until each step's event appears;
+- saves a full-page screenshot per step, plus a 420 px-wide capture, to `docs/evidence/playground-screenshots/`;
+- writes every step's stellar.expert links to `run.json` in the same folder.
+
+Result: all 12 steps completed in the browser, and the outcomes matched D2.14:
+- stock re-simulated SUCCESS, with IN 1000 → 900 and OUT 0 → 0;
+- guarded held tx FAILED with `#1`;
+- session swap on R1 SUCCESS;
+- the steal was rejected with `#3245`;
+- the session swap on R2 was rejected with `#4106`.
+
+Each step that sends transactions shows them on the page, each with its status and a `https://stellar.expert/explorer/testnet/tx/<hash>` link:
+
+| Step | Transactions shown |
+|---|---|
+| setup | 11 |
+| router to R2 | 1 |
+| submit stock | 2 (held FAILED, re-simulated SUCCESS) |
+| submit guarded | 1 (held FAILED) |
+| router to R1 | 1 |
+| install session | 2 |
+| session swap | 1 |
+| router to R2 again | 1 |
+
+The three steps that send nothing say so on the page:
+- signing: "Signed offline";
+- `codepin check`: "Read-only ledger query";
+- simulation rejections (the steal, the swap on R2): "No transaction sent: the network's simulation rejected it".
+
+Rendering issues found and fixed in this pass:
+- **Timeline colours.** Dots were coloured by transaction status, so "stock signature accepted" was green. They are now coloured by outcome for the user: the attack succeeding is red, a protection rejecting is green, and restoring the router is grey.
+- **Narrow viewport.** At 420 px, a long token address in the install-session line overflowed its card. Transaction lines now wrap.
+
+The screenshots were inspected after the fixes.

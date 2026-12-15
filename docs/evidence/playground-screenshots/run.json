@@ -1,0 +1,117 @@
+{
+  "at": "2026-12-15T01:34:49.958Z",
+  "steps": [
+    {
+      "step": "setup",
+      "act": "setup",
+      "event": "Fresh OZ account CDCX…LUH2 with 1000 IN; router CCO2…6POC on R1 (swap pays 2× input, checks min_out). deploy OZ ed25519 verifier: SUCCESS ae4cc9b5… deploy CODEPIN guard: SUCCESS b6ec6549… deploy CODEPIN pin policy: SUCCESS 1df81508… deploy OZ recipient_guard policy: SUCCESS 08a0fb3b… deploy OZ spending_limit policy: SUCCESS 113385d1… deploy fx-router (R1): SUCCESS 17b56358… deploy OZ smart account (owner key): SUCCESS aaf6401f… create asset contract INACFD: SUCCESS a0754a97… create asset contract OUTACFD: SUCCESS 63101c0c… mint 1000 IN to the account: SUCCESS 59c8c1a7… mint 10000 OUT to the router: SUCCESS 7b936380… setup · 04:33:48",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/ae4cc9b555a2de359a2e3b218f6e6eb0b61178f68ab73a8c4a2324bbe18d5e0a",
+        "https://stellar.expert/explorer/testnet/tx/b6ec65493f619e3694b01a0c09f3b151659227c06167acc6eee42687a24fdec1",
+        "https://stellar.expert/explorer/testnet/tx/1df81508bbb86230adc5ea7634251990e3d659c72efba6ae5b8c1b85116386b8",
+        "https://stellar.expert/explorer/testnet/tx/08a0fb3be77f73ca362dd8614a210af7e924dae0699facfa0653fbafa01672f8",
+        "https://stellar.expert/explorer/testnet/tx/113385d1bca92556c082b597f94d10a63d8417e1a14ee8b963fae041eeaabe76",
+        "https://stellar.expert/explorer/testnet/tx/17b563581b150777b0a64e331330c0e459a9a7263a9fd04a0df8496c15fdf0b2",
+        "https://stellar.expert/explorer/testnet/tx/aaf6401ff63bdece4a150d2a9bc4e8142e2c53c5a7fbaf72e78141caae3843a0",
+        "https://stellar.expert/explorer/testnet/tx/a0754a97cb30470be163eab08def2a0dda2714442265b4a8a8e437552ba5e1c6",
+        "https://stellar.expert/explorer/testnet/tx/63101c0c47a3bc065e4cba793298de60c3e7785cb2b521d1e8f5f8b04bea18fd",
+        "https://stellar.expert/explorer/testnet/tx/59c8c1a774e4eadb05227f7d7eb7cbe9053ff077822eef89e2c04a75376c7940",
+        "https://stellar.expert/explorer/testnet/tx/7b93638068789ff2c67735e556bba8eae60723215edf80e04efa1154b6f9c78c"
+      ],
+      "screenshot": "02-setup.png"
+    },
+    {
+      "step": "sign-both",
+      "act": "sign",
+      "event": "Owner signed swap(100 IN, min_out 190) twice while the router runs R1: a stock entry, and a guarded entry pinned to R1 (17946cea…). The relayer holds both. Signed offline. No transaction yet: the relayer holds the signed entries. sign · 04:33:51",
+      "tx_links": [],
+      "screenshot": "03-sign-both.png"
+    },
+    {
+      "step": "router-to-R2",
+      "act": "upgradeR2",
+      "event": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input. router.upgrade(R2): SUCCESS 8e4ae703… upgrade · 04:33:54",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/8e4ae703e03a6a58250b95ccfedf77882e4e776a90d58ea46a3b0d962a9711f3"
+      ],
+      "screenshot": "04-router-to-R2.png"
+    },
+    {
+      "step": "submit-stock",
+      "act": "submitStock",
+      "event": "Stock signature accepted. IN 1000→900, OUT 0→0. relayer submits the held tx (prepared before the upgrade): FAILED 84b8fa16… relayer re-simulates with the same signed entry and submits: SUCCESS 44e8de8d… submit-stock · 04:34:04",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/84b8fa16f5f2754877752aa5996dfcf7d4184fe140b0f6258a17956244dcb5ba",
+        "https://stellar.expert/explorer/testnet/tx/44e8de8dd45bd54aac648d86fc62a3c0104bea6b848b9f999067da240694f5b6"
+      ],
+      "screenshot": "05-submit-stock.png"
+    },
+    {
+      "step": "submit-guarded",
+      "act": "submitGuarded",
+      "event": "CODEPIN-guarded signature rejected; nothing moved. IN 900→900, OUT 0→0. #1: CODEPIN guard: target executable differs from the signed hash relayer submits the held tx (prepared before the upgrade): FAILED 592bf89d… submit-guarded · 04:34:10",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/592bf89d3aceb0d55d720711f94e5c3354567579a30949754cd5c47095300b7c"
+      ],
+      "screenshot": "06-submit-guarded.png"
+    },
+    {
+      "step": "router-to-R1",
+      "act": "upgradeR1",
+      "event": "Router restored to R1. router.upgrade(R1): SUCCESS cab9c511… upgrade · 04:34:14",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/cab9c51146c6a1bcf03237430ab98711faf11d3bc75ee69085e464d8746200e5"
+      ],
+      "screenshot": "07-router-to-R1.png"
+    },
+    {
+      "step": "install-session",
+      "act": "installSession",
+      "event": "Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules 1, 2). owner: add_context_rule (token rule CDKXL2UJNV444SUPM57KUIPAZPMAYAGJIH25XCUGQ4KJBIAVHA5WE3QP): SUCCESS c3935557… owner: add_context_rule (session rule (pin)): SUCCESS b0a4bf2b… session-install · 04:34:24",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/c393555746b9649a2d37df86f1cfe5c7f725ab6984119db9e75de22945b8d2ab",
+        "https://stellar.expert/explorer/testnet/tx/b0a4bf2bf04a0f3c8ed874b969d92a1895b46e4ecbe17144ad4263c6b7bf8e30"
+      ],
+      "screenshot": "08-install-session.png"
+    },
+    {
+      "step": "codepin-check",
+      "act": "check",
+      "event": "codepin check: OK Read-only ledger query. No transaction. check · 04:34:28",
+      "tx_links": [],
+      "screenshot": "09-codepin-check.png"
+    },
+    {
+      "step": "session-swap",
+      "act": "sessionSwap",
+      "event": "Session key swap 100: accepted. IN 900→800, OUT 0→200. session key: execute(router, swap): SUCCESS 10ad5754… session-swap · 04:34:35",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/10ad5754adf9e3a5c1aa42248eb166343e32d3c24f4b1b9ec9953adc9eff4616"
+      ],
+      "screenshot": "10-session-swap.png"
+    },
+    {
+      "step": "session-steal",
+      "act": "sessionSteal",
+      "event": "Session key tries a direct IN transfer to another address: rejected. #3245: OZ recipient_guard: recipient not allowed No transaction sent: the network's simulation rejected it, so a wallet or relayer would not submit it. session-steal · 04:34:37",
+      "tx_links": [],
+      "screenshot": "11-session-steal.png"
+    },
+    {
+      "step": "router-to-R2-again",
+      "act": "upgradeR2",
+      "event": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input. router.upgrade(R2): SUCCESS 42b94347… upgrade · 04:34:44",
+      "tx_links": [
+        "https://stellar.expert/explorer/testnet/tx/42b943474fddd503804b4bbdbd55225503e4dad48d6f0677d783c9556207f591"
+      ],
+      "screenshot": "12-router-to-R2-again.png"
+    },
+    {
+      "step": "session-swap-on-R2",
+      "act": "sessionSwap",
+      "event": "Session key swap 100: rejected. IN 800→800, OUT 200→200. #4106: CODEPIN pin: target executable not on the configured list No transaction sent: the network's simulation rejected it, so a wallet or relayer would not submit it. session-swap · 04:34:48",
+      "tx_links": [],
+      "screenshot": "13-session-swap-on-R2.png"
+    }
+  ]
+}

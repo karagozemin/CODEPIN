@@ -1,0 +1,13 @@
+{
+  "name": "codepin-e2e",
+  "private": true,
+  "description": "Optional: headless-browser run of the playground with screenshots (not needed to build or test CODEPIN).",
+  "type": "module",
+  "scripts": {
+    "playground": "node --import tsx playground.e2e.ts"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "tsx": "^4.20.0"
+  }
+}
