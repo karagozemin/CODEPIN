@@ -242,7 +242,8 @@ fn demo_control_v1_enforces_min_out() {
     )]);
     let r = router::Client::new(&w.e, &w.router).try_swap(&w.account, &w.t_in, &w.t_out, &IN, &201);
     std::println!("[demo control min_out 201 > 200] {r:?}");
-    assert!(r.is_err());
+    // fx-router RouterError::SlippageExceeded
+    assert_eq!(std::format!("{r:?}"), "Err(Ok(Error(Contract, #1)))");
     assert_eq!(balances(&w), (1_000, 0));
 }
 

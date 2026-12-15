@@ -135,11 +135,21 @@ fn r1_negative_tampered_signature_rejected() {
     let bad = tamper_signature(&s.e, &entry);
     s.e.set_auths(std::slice::from_ref(&bad));
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &100);
+    // Read before the attribution call below, which replaces the diagnostics.
+    let diag = diag_text(&s.e);
     let direct = check_auth_direct(&s.e, &s.account, &bad, act_ctx(&s, 100));
     std::println!("[R1 neg tampered] attribution: direct __check_auth = {direct:?}");
     std::println!("[R1 neg tampered] result={r:?}");
     log_diag_errors(&s.e, "R1 neg tampered");
-    assert!(r.is_err());
+    assert_eq!(
+        std::format!("{direct:?}"),
+        "Err(Ok(Error(Crypto, InvalidInput)))"
+    );
+    assert!(
+        std::format!("{r:?}").contains(CONTEXT_INVALID_ACTION),
+        "{r:?}"
+    );
+    assert!(diag.contains(AUTH_FAILED), "{diag}");
 }
 
 #[test]
@@ -157,7 +167,7 @@ fn r1_negative_different_args_rejected() {
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &101);
     std::println!("[R1 neg args] result={r:?}");
     log_diag_errors(&s.e, "R1 neg args");
-    assert!(r.is_err());
+    assert_rejected_with(&s.e, &std::format!("{r:?}"), AUTH_FAILED);
 }
 
 #[test]
@@ -178,7 +188,7 @@ fn r1_negative_replay_rejected() {
     let r = c.try_act(&s.account, &100);
     std::println!("[R1 neg replay] result={r:?}");
     log_diag_errors(&s.e, "R1 neg replay");
-    assert!(r.is_err());
+    assert_rejected_with(&s.e, &std::format!("{r:?}"), AUTH_REPLAY);
 }
 
 #[test]
@@ -196,9 +206,19 @@ fn r1_negative_wrong_key_rejected() {
     );
     s.e.set_auths(std::slice::from_ref(&entry));
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &100);
+    // Read before the attribution call below, which replaces the diagnostics.
+    let diag = diag_text(&s.e);
     let direct = check_auth_direct(&s.e, &s.account, &entry, act_ctx(&s, 100));
     std::println!("[R1 neg outsider] attribution: direct __check_auth = {direct:?}");
     std::println!("[R1 neg outsider] result={r:?}");
     log_diag_errors(&s.e, "R1 neg outsider");
-    assert!(r.is_err());
+    assert_eq!(
+        direct,
+        Err(Ok(soroban_sdk::Error::from_contract_error(3002)))
+    );
+    assert!(
+        std::format!("{r:?}").contains(CONTEXT_INVALID_ACTION),
+        "{r:?}"
+    );
+    assert!(diag.contains(AUTH_FAILED), "{diag}");
 }

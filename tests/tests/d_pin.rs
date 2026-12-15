@@ -520,6 +520,8 @@ fn d2_no_target_rule_direct_calls_fail() {
     );
     std::println!("[D2 direct act, rule={rule}] {r:?} | attribution {a}");
     assert!(r.is_err());
+    // OZ: the context (target.act) is not covered by the named rule
+    assert!(a.contains("#3002"), "{a}");
     assert_eq!(target::Client::new(&w.e, &w.target).last(), 0);
 
     // Same, naming the owner rule id (k1 is not its signer).
@@ -539,6 +541,7 @@ fn d2_no_target_rule_direct_calls_fail() {
     );
     std::println!("[D2 direct act, owner rule] {r:?} | attribution {a}");
     assert!(r.is_err());
+    assert!(a.contains("#3002"), "{a}");
 
     // Via execute: allowed.
     w.e.set_auths(&[sign(
@@ -1719,9 +1722,23 @@ fn d_flow_session_key_swaps_on_pinned_router_end_to_end() {
         rv.as_ref().map(|_| "ok")
     );
     assert!(rv.is_ok());
-    let (r, _) = k_swap(6, 10);
-    std::println!("[flow 6 session swap after revoke] {r:?} {:?}", bals());
+    let (r, entry) = k_swap(6, 10);
+    let a = attr(
+        &w,
+        &entry,
+        vec![
+            e,
+            exec_ctx(&w, &w.router, "swap", &swap_args(&w, 10)),
+            transfer_ctx(&w, 10),
+        ],
+    );
+    std::println!(
+        "[flow 6 session swap after revoke] {r:?} | attribution {a} {:?}",
+        bals()
+    );
     assert!(r.is_err());
+    // OZ: the signed rule id no longer exists (ContextRuleNotFound)
+    assert!(a.contains(&code(3000)), "{a}");
     assert_eq!(bals(), (800, 400));
 
     // 7. Owner path unaffected: owner swaps through execute on its Default rule.

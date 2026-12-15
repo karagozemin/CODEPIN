@@ -197,10 +197,8 @@ fn r6b_negative_tree_without_target_child_rejected() {
     let r = gcall(&w, &w.target, &w.h1, "act", &act_args(&w, 100));
     std::println!("[R6b neg] result={r:?}");
     log_diag_errors(&w.e, "R6b neg");
-    assert!(
-        r.is_err(),
-        "the guard must not substitute for the account's auth on the target"
-    );
+    // The guard must not substitute for the account's auth on the target.
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
     assert_eq!(target::Client::new(&w.e, &w.target).last(), 0);
 }
 
@@ -396,7 +394,7 @@ fn r7b_negative_missing_token_node_rejected() {
     );
     std::println!("[R7b neg missing] result={r:?}");
     log_diag_errors(&w.e, "R7b neg missing");
-    assert!(r.is_err());
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
     assert_eq!(TokenClient::new(&w.e, &t.token).balance(&w.account), 1_000);
 }
 
@@ -422,7 +420,7 @@ fn r7b_negative_different_token_amount_rejected() {
     );
     std::println!("[R7b neg amount] result={r:?}");
     log_diag_errors(&w.e, "R7b neg amount");
-    assert!(r.is_err());
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
     assert_eq!(TokenClient::new(&w.e, &t.token).balance(&w.account), 1_000);
 }
 
@@ -444,7 +442,7 @@ fn g4_each_mutation_invalidates_authorization() {
         };
         std::println!("[G4 {case}] result={r:?}");
         log_diag_errors(&w.e, &std::format!("G4 {case}"));
-        assert!(r.is_err(), "mutation of {case} must be rejected");
+        assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
         assert!(
             !matches!(&r, Err(Ok(e)) if *e == MISMATCH),
             "{case}: must fail at authorization (require_auth runs first), not at the hash check"
@@ -463,7 +461,7 @@ fn g6a_guard_bound_entry_cannot_authorize_direct_call() {
     let r = target::Client::new(&w.e, &w.target).try_act(&w.account, &100);
     std::println!("[G6a] direct target.act with guard-bound entry: {r:?}");
     log_diag_errors(&w.e, "G6a");
-    assert!(r.is_err());
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
     assert_eq!(target::Client::new(&w.e, &w.target).last(), 0);
 }
 

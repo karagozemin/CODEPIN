@@ -8,6 +8,44 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
+## Summary (as of D2.29)
+
+One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
+
+| Test | What it shows | Local host | Testnet | Where |
+|---|---|---|---|---|
+| C1 | SDK 28 `Address::executable()` works | PASS | PASS | §5 |
+| C2 | CAP-85 executable references with SDK 28 | PASS | PASS (CLI 30.0.1) | §5, D2.2 |
+| C3 | SDK-28 contracts run on the P30 testnet | n/a | PASS | §5 |
+| C4 | host 28.0.2 vs P30 semantics | NOT RUN as a separate check; R1, R4(B), R5(B) behaved the same on testnet | | §5 |
+| Harness | real Ed25519 signatures; tampered signature, other arguments, replay and wrong key are each rejected with the expected error | PASS | n/a | §4, §7 |
+| R1 | a signature for code H is honoured after an upgrade to H2 (re-simulated) | CONFIRMED | CONFIRMED (D2.6; again as the fx-router stock loss, D2.20) | §7, D2.6, D2.20 |
+| R2 | a callee-side pin is bypassed by a self-swap masquerade | CONFIRMED | n/a (host behaviour) | §7, D2.3 |
+| R3 | the swapped-out frame keeps running its old code | CONFIRMED | n/a | §7 |
+| Reported probe `wasm-pin-probe.patch` | | unavailable; independently unverified | | §6 |
+| Independent self-swap probe | | PASS on host v28.0.2 and v30.0.1 | | D2.3 |
+| R4(B), R5(B) | the guard rejects a changed or masquerading target before it runs (#1) | CONFIRMED | CONFIRMED | D2.4, D2.6, D2.20 |
+| R6(B), R7(B) | the guard grants nothing; nested token auth needs a signed child | CONFIRMED | n/a | D2.4 |
+| G1–G3 | spending_limit and recipient_guard still apply under the guard (#3221, #3245) | CONFIRMED | n/a | D2.8 |
+| G4 | changing the signed executable, target, function or arguments invalidates the signature | CONFIRMED | n/a | D2.4 |
+| G5 | a reset to H earlier in the transaction runs H's code | CONFIRMED | n/a | D2.4 |
+| G6a / G6b | a guard-bound entry can't authorize a direct call / a signer can always sign around the guard (limitation) | CONFIRMED / documented | n/a | D2.4 |
+| G7a–c | signer sets are enforced by the account, not the guard; zero signatures pass on an open policy (limitation) | CONFIRMED / documented | n/a | D2.8 |
+| G8 | CAP-85 repointing is detected | CONFIRMED | n/a | D2.8 |
+| G9a–d | guard-address arguments: top-level rejected; nested and admin-of cases get through (limitation) | CONFIRMED / documented | n/a | D2.4, D2.8 |
+| Router demo | stock signature loses the input after a malicious upgrade; guarded signature fails | CONFIRMED | CONFIRMED | D2.10, D2.14, D2.20 |
+| D1–D3 | the pin rejects self-calls other than `execute`, direct target calls, unlisted targets and functions | CONFIRMED | n/a | D2.11 |
+| D4 | the pin rejects a changed or masquerading target before it runs (#4106) | CONFIRMED | CONFIRMED | D2.11, D2.13, D2.20 |
+| D5 | the pin never weakens a rule's signer requirement | CONFIRMED | n/a | D2.11 |
+| D6 | nested token transfer under `execute` needs a token rule; spending_limit applies; recipient_guard needed | CONFIRMED | n/a | D2.11, D2.12 |
+| D7, D7b | policies running after the pin can change the target before the call (limitation, also with the pin last) | documented | n/a | D2.11, D2.12 |
+| D8 | the pin doesn't constrain arguments; loss bounded by the spending limit | documented | `codepin check` warning (read-only) | D2.25 |
+| Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
+| Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
+| Architecture A spike | | NOT RUN (not selected) | | D2.7 |
+
+Suites at D2.29: Rust 59 of 59, SDK 30 of 30, typecheck, clippy `-D warnings`, rustfmt, guard import check.
+
 ---
 
 ## Day 1: 2026-12-14
@@ -1106,3 +1144,23 @@ Date: 2026-12-15. Read-only.
 - Horizon `created_at` (UTC; +3 h for UTC+3): `934c5386…` 2026-12-14T17:37:53Z, ledger 6249244 (earliest transaction in this log, Day 1 C1 deploy); `58919352…` 2026-12-14T23:49:58Z (R1); `5648b6e1…` 2026-12-14T23:50:23Z (R4(B), D2.6); `88c49745…` 2026-12-15T01:03:58Z (D4a, D2.13); `df47900a…` 2026-12-15T14:11:08Z (CI-built guard deploy, D2.20).
 - GitHub: repository `created_at` 2026-12-15T00:18:53Z; first Actions run 2026-12-15T14:07:00Z on `8e435cc`.
 - All are after the period's start (2026-12-14T16:00:00Z). The README "Timeline" section lists them.
+
+### D2.29 Negative tests assert the exact error
+
+Date: 2026-12-15. Local host. Test-code change only; no contract changed.
+
+**Before.** 21 negative checks asserted only `is_err()` (the self-review counted 37 uses of `is_err()`, which include branches and checks already paired with an exact code). The error was printed and recorded here, but not asserted, so a test would still pass if the call failed for an unrelated reason.
+
+**Now.** Every negative check asserts its deterministic error:
+- **Contract errors at the call site** are compared exactly: guard #1, router `SlippageExceeded` #1.
+- **Rejections inside the account's authorization** surface at the call site as `Error(Context, InvalidAction)`. The test asserts that, plus the root cause:
+  - **No matching signed entry** (G4 mutations, G6a, R6b, R7b, G7c, G9d2, R1 different arguments): the host's diagnostic events carry `Error(Auth, InvalidAction)` (`assert_rejected_with` in `tests/src/harness.rs`).
+  - **Replay** (R1): `Error(Auth, ExistingValue)`.
+  - **Rejected by the account's `__check_auth`**: the host reports only `Error(Auth, InvalidAction)`, so the account's own error is asserted through the direct attribution call (`check_auth_direct`). Tampered signature `Error(Crypto, InvalidInput)`; wrong key #3002; G1/G2b #3221; G3 #3245; G7a #3202 (threshold) and #3016 (key not on the rule); D2 #3002; session swap after revocation #3000 (ContextRuleNotFound, new in this change).
+- The D tests already asserted their pin and OZ codes (D1, D3–D8, the session flow). The checks above complete the rest.
+
+**Diagnosis notes.**
+- Diagnostic events are replaced by the next invocation in the test environment. Two first attempts failed because a balance read (G9d2) or the attribution call (R1) ran before the diagnostics were read. They are now read first.
+- One `d5` line in the output says "panicked". It is an expected panic: the test catches it on purpose (`host_reason`) to read the host's reason, and it was already present before this change.
+
+**Suite.** Rust 59 of 59, rustfmt and clippy `-D warnings` clean.

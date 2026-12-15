@@ -237,7 +237,7 @@ fn attribute(
     to: &Address,
     amount: i128,
     label: &str,
-) {
+) -> std::string::String {
     let sac = guard::Executable::StellarAsset;
     let args = transfer_args(w, to, amount);
     let ctxs = soroban_sdk::vec![
@@ -245,10 +245,12 @@ fn attribute(
         guard_ctx(w, &t.token, &sac, "transfer", &args),
         ctx(&w.e, &t.token, "transfer", args.clone())
     ];
-    std::println!(
-        "[{label}] attribution: direct __check_auth = {:?}",
+    let a = std::format!(
+        "{:?}",
         check_auth_direct_ctxs(&w.e, &w.account, entry, ctxs)
     );
+    std::println!("[{label}] attribution: direct __check_auth = {a}");
+    a
 }
 
 // ================================================================== G1 spending_limit
@@ -285,15 +287,29 @@ fn g1_spending_limit_enforced_on_guarded_transfer() {
     let (e2, r2) = guarded_transfer(&w, &t, &k, [rg, rt], 2, &to, 60);
     std::println!("[G1 over limit, cumulative 120] {r2:?}");
     log_diag_errors(&w.e, "G1 over");
-    attribute(&w, &t, &e2, &to, 60, "G1 over");
-    assert!(r2.is_err());
+    let a = attribute(&w, &t, &e2, &to, 60, "G1 over");
+    assert!(
+        std::format!("{r2:?}").contains(CONTEXT_INVALID_ACTION),
+        "{r2:?}"
+    );
+    assert_eq!(
+        a, "Err(Ok(Error(Contract, #3221)))",
+        "SpendingLimitExceeded"
+    );
     assert_eq!(bal(&w, &t, &to), 60, "token not moved: target not invoked");
 
     // Negative: single transfer above the limit.
     let (e3, r3) = guarded_transfer(&w, &t, &k, [rg, rt], 3, &to, 150);
     std::println!("[G1 single 150] {r3:?}");
-    attribute(&w, &t, &e3, &to, 150, "G1 single 150");
-    assert!(r3.is_err());
+    let a = attribute(&w, &t, &e3, &to, 150, "G1 single 150");
+    assert!(
+        std::format!("{r3:?}").contains(CONTEXT_INVALID_ACTION),
+        "{r3:?}"
+    );
+    assert_eq!(
+        a, "Err(Ok(Error(Contract, #3221)))",
+        "SpendingLimitExceeded"
+    );
     assert_eq!(bal(&w, &t, &to), 60);
 }
 
@@ -392,24 +408,36 @@ fn g2_nested_token_context_still_enforced_under_guard() {
         ];
         // Attribute failures only: a successful direct check would itself
         // record spending in the policy and distort later steps.
+        let a = if r.is_err() {
+            std::format!(
+                "{:?}",
+                check_auth_direct_ctxs(&w.e, &w.account, &entry, ctxs)
+            )
+        } else {
+            "-".into()
+        };
         if r.is_err() {
             std::println!(
-                "[G2b amount {amount}] attribution: direct __check_auth (3 contexts) = {:?}",
-                check_auth_direct_ctxs(&w.e, &w.account, &entry, ctxs)
+                "[G2b amount {amount}] attribution: direct __check_auth (3 contexts) = {a}"
             );
         }
-        r
+        (r, a)
     };
-    let ok = run(1, 40);
+    let (ok, _) = run(1, 40);
     log_auth_tree(&w.e, "G2b within");
     std::println!("[G2b nested deposit 40, limit 50] {ok:?}");
     assert!(ok.is_ok());
-    let over = run(2, 20);
+    let (over, a) = run(2, 20);
     std::println!("[G2b nested deposit 20 (cumulative 60 > 50)] {over:?}");
     log_diag_errors(&w.e, "G2b over");
+    // spending_limit must apply to the nested token.transfer context.
     assert!(
-        over.is_err(),
-        "spending_limit must apply to the nested token.transfer context"
+        std::format!("{over:?}").contains(CONTEXT_INVALID_ACTION),
+        "{over:?}"
+    );
+    assert_eq!(
+        a, "Err(Ok(Error(Contract, #3221)))",
+        "SpendingLimitExceeded"
     );
     assert_eq!(bal(&w, &t, &vault), 40);
 }
@@ -433,8 +461,12 @@ fn g3_recipient_guard_enforced_on_guarded_transfer() {
     assert!(ok.is_ok());
     let (e2, bad) = guarded_transfer(&w, &t, &k, [rg, rt], 2, &other, 10);
     std::println!("[G3 unlisted recipient] {bad:?}");
-    attribute(&w, &t, &e2, &other, 10, "G3 unlisted");
-    assert!(bad.is_err());
+    let a = attribute(&w, &t, &e2, &other, 10, "G3 unlisted");
+    assert!(
+        std::format!("{bad:?}").contains(CONTEXT_INVALID_ACTION),
+        "{bad:?}"
+    );
+    assert_eq!(a, "Err(Ok(Error(Contract, #3245)))", "RecipientNotAllowed");
     assert_eq!(bal(&w, &t, &other), 0);
     assert_eq!(bal(&w, &t, &allowed), 10);
 }
@@ -501,14 +533,22 @@ fn g7a_account_level_signer_sets_on_unmodified_account() {
     );
     let exp = guard::Executable::Wasm(w.h1.clone());
 
-    let cases: [(&str, std::vec::Vec<&Ed25519Key>, bool); 5] = [
-        ("2-of-3 correct", std::vec![&k1, &k2], true),
-        ("empty signer set", std::vec![], false),
-        ("1-of-3 (insufficient)", std::vec![&k1], false),
-        ("1 rule signer + outsider", std::vec![&k1, &outsider], false),
-        ("outsider only", std::vec![&outsider], false),
+    let cases: [(&str, std::vec::Vec<&Ed25519Key>, bool, u32); 5] = [
+        // (label, keys, expect_ok, account's error when rejected)
+        ("2-of-3 correct", std::vec![&k1, &k2], true, 0),
+        // OZ simple_threshold: ThresholdNotMet
+        ("empty signer set", std::vec![], false, 3202),
+        ("1-of-3 (insufficient)", std::vec![&k1], false, 3202),
+        // OZ smart_account: a signature from a key that is not on the rule
+        (
+            "1 rule signer + outsider",
+            std::vec![&k1, &outsider],
+            false,
+            3016,
+        ),
+        ("outsider only", std::vec![&outsider], false, 3016),
     ];
-    for (i, (label, keys, expect_ok)) in cases.into_iter().enumerate() {
+    for (i, (label, keys, expect_ok, want)) in cases.into_iter().enumerate() {
         let entry = act_entry(&w, &target, rule, &keys, 10 + i as i64);
         w.e.set_auths(std::slice::from_ref(&entry));
         let r = gcall(&w, &target, &exp, "act", &act_args(&w));
@@ -518,7 +558,15 @@ fn g7a_account_level_signer_sets_on_unmodified_account() {
         assert_eq!(r.is_ok(), expect_ok, "{label}");
         if !expect_ok {
             // Rejected by the account (its __check_auth), not by the guard.
-            assert!(direct.is_err(), "{label}: account must reject");
+            assert_eq!(
+                direct,
+                Err(Ok(soroban_sdk::Error::from_contract_error(want))),
+                "{label}: account must reject"
+            );
+            assert!(
+                std::format!("{r:?}").contains(CONTEXT_INVALID_ACTION),
+                "{r:?}"
+            );
             assert!(!matches!(&r, Err(Ok(e)) if *e == MISMATCH || *e == GUARD_IN_ARGS));
         }
     }
@@ -574,7 +622,7 @@ fn g7c_guard_level_requires_the_named_accounts_authorization() {
     let r = gcall(&w, &target, &exp, "act", &act_args(&w));
     std::println!("[G7c no entry] {r:?}");
     log_diag_errors(&w.e, "G7c no entry");
-    assert!(r.is_err());
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
 
     // (ii) A valid entry for a DIFFERENT account B, whose root names account A.
     let other = w.e.register(OzAccount, ());
@@ -597,7 +645,7 @@ fn g7c_guard_level_requires_the_named_accounts_authorization() {
     let r2 = gcall(&w, &target, &exp, "act", &act_args(&w));
     std::println!("[G7c entry for another account] {r2:?}");
     log_diag_errors(&w.e, "G7c other account");
-    assert!(r2.is_err());
+    assert_rejected_with(&w.e, &std::format!("{r2:?}"), AUTH_FAILED);
     assert_eq!(target::Client::new(&w.e, &target).last(), 0);
     let _ = rule;
 }
@@ -896,11 +944,13 @@ fn g9d2_guard_authority_does_not_extend_past_its_direct_callee() {
     let r = gcall(&w, &dep, &exp, "sweep", &args);
     std::println!("[G9d2 deputy.sweep(token, attacker) with admin = guard] {r:?}");
     log_diag_errors(&w.e, "G9d2");
+    // deputy.sweep needs the guard's authorization, which no entry gives.
+    // Checked before the balance reads below, which replace the diagnostics.
+    assert_rejected_with(&w.e, &std::format!("{r:?}"), AUTH_FAILED);
     std::println!(
         "[G9d2] guard balance={} attacker balance={}",
         bal(&w, &t, &w.guard),
         bal(&w, &t, &attacker)
     );
-    assert!(r.is_err());
     assert_eq!(bal(&w, &t, &w.guard), 50, "tokens at the guard stay stuck");
 }

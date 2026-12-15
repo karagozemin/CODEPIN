@@ -178,6 +178,35 @@ pub fn log_diag_errors(e: &Env, label: &str) {
     }
 }
 
+/// Text of the host diagnostic events recorded for the last invocation.
+pub fn diag_text(e: &Env) -> std::string::String {
+    use soroban_sdk::testutils::Logs;
+    e.logs().all().join("\n")
+}
+
+/// The error a rejected nested call or authorization surfaces as at the call site.
+pub const CONTEXT_INVALID_ACTION: &str = "Error(Context, InvalidAction)";
+/// Root cause when the host's authorization check fails: no signed entry matches
+/// the call, or the account's `__check_auth` rejected it. The host doesn't surface
+/// the account's own error here; attribute that with `check_auth_direct`.
+pub const AUTH_FAILED: &str = "Error(Auth, InvalidAction)";
+/// Root cause when a nonce is reused (replay).
+pub const AUTH_REPLAY: &str = "Error(Auth, ExistingValue)";
+
+/// Asserts a rejection with a known root cause: the call-site result is
+/// `Error(Context, InvalidAction)`, and the host's diagnostic events carry `root`.
+pub fn assert_rejected_with(e: &Env, result_dbg: &str, root: &str) {
+    assert!(
+        result_dbg.contains(CONTEXT_INVALID_ACTION),
+        "call-site result: {result_dbg}"
+    );
+    let d = diag_text(e);
+    assert!(
+        d.contains(root),
+        "expected {root} in diagnostics, got:\n{d}"
+    );
+}
+
 /// Attribution helper (§8.1 step 2): calls the account's real `__check_auth`
 /// directly with the payload/signature from `entry` and one explicit context,
 /// returning the raw error. Diagnostic only; acceptance results come from the
