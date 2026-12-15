@@ -70,6 +70,21 @@ try {
   result.funding_failure = { alert: alertText, friendbot_hits: fbHits, world_ready: state.ready, contracts_created: Object.keys(state.contracts ?? {}).length, create_button_enabled_again: createEnabled, recorded_link_works: true };
   console.error(`[e2e] funding failure: "${alertText.slice(0, 140)}" | friendbot hits ${fbHits}, ready=${state.ready}, create enabled=${createEnabled}`);
   if (!/rate-limiting/.test(alertText) || state.ready || !createEnabled) fail("funding failure not handled as expected");
+
+  // 3. The static recorded-run page (published on GitHub Pages): same view, no server API.
+  posts.length = 0;
+  const apiCalls: string[] = [];
+  page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/")) apiCalls.push(r.url()); });
+  await page.goto(`http://127.0.0.1:${PORT}/recorded.html`);
+  await page.waitForSelector("#recorded-body table.rec");
+  await page.waitForSelector("#deployed-body dl.ids");
+  const sLinks = await page.locator('#recorded a[href^="https://stellar.expert/explorer/testnet/tx/"]').count();
+  const sRuns = await page.locator("#recorded-body h3").allInnerTexts();
+  const attest = await page.locator('#deployed-body a[href*="/attestations/sha256:"]').count();
+  await page.screenshot({ path: new URL("offline-3-static-recorded-page.png", OUT).pathname, fullPage: true });
+  result.static_page = { runs: sRuns, tx_links: sLinks, attestation_links: attest, posts: [...posts], api_calls: apiCalls };
+  console.error(`[e2e] static page: ${sRuns.length} runs, ${sLinks} tx links, ${attest} attestation links, ${posts.length} POST, ${apiCalls.length} /api calls`);
+  if (sLinks < 30 || attest !== 2 || posts.length || apiCalls.length) fail("static recorded page not as expected");
 } finally {
   writeFileSync(new URL("offline-run.json", OUT), JSON.stringify({ at: new Date().toISOString(), ...result }, null, 2));
   await browser.close();

@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 
+**See the evidence without running anything:** [karagozemin.github.io/CODEPIN](https://karagozemin.github.io/CODEPIN/) shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
+
 **CODEPIN binds a Soroban authorization to the exact code that will run.**
 
 A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet (R1), and evaluates contracts that put the expected executable hash into what the signer signs.

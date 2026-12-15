@@ -109,3 +109,32 @@ jobs:
           npm ci
           npx tsc --noEmit -p .
           npm test
+
+  pages:
+    name: Publish the static recorded-run page (GitHub Pages)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, quality]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble the site (static files only; no keys, no server)
+        run: |
+          mkdir _site
+          cp sdk/playground/recorded.html _site/index.html
+          cp sdk/playground/recorded.json sdk/playground/recorded-view.js sdk/playground/style.css _site/
+          cp deployments/testnet.json _site/deployments.json
+          ls -l _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

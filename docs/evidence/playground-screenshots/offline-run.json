@@ -1,11 +1,12 @@
 {
-  "at": "2026-12-15T01:37:41.323Z",
+  "at": "2026-12-15T14:35:56.978Z",
   "recorded": {
     "runs": [
+      "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
       "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
       "D2.13: Session key under the pin policy (D), installed with the SDK"
     ],
-    "tx_links": 18,
+    "tx_links": 33,
     "posts_while_viewing": []
   },
   "funding_failure": {
@@ -15,5 +16,16 @@
     "contracts_created": 0,
     "create_button_enabled_again": true,
     "recorded_link_works": true
+  },
+  "static_page": {
+    "runs": [
+      "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
+      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
+      "D2.13: Session key under the pin policy (D), installed with the SDK"
+    ],
+    "tx_links": 33,
+    "attestation_links": 2,
+    "posts": [],
+    "api_calls": []
   }
 }

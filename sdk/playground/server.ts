@@ -11,6 +11,13 @@ import { Playground } from "./engine.js";
 
 const PORT = Number(process.env.PORT ?? 5173);
 const page = () => readFileSync(new URL("./index.html", import.meta.url));
+const STATIC: Record<string, [URL, string]> = {
+  "/recorded.json": [new URL("./recorded.json", import.meta.url), "application/json; charset=utf-8"],
+  "/recorded.html": [new URL("./recorded.html", import.meta.url), "text/html; charset=utf-8"],
+  "/recorded-view.js": [new URL("./recorded-view.js", import.meta.url), "text/javascript; charset=utf-8"],
+  "/style.css": [new URL("./style.css", import.meta.url), "text/css; charset=utf-8"],
+  "/deployments.json": [new URL("../../deployments/testnet.json", import.meta.url), "application/json; charset=utf-8"],
+};
 const worlds = new Map<string, { pg: Playground; busy: boolean }>();
 
 const actions: Record<string, (pg: Playground) => Promise<unknown>> = {
@@ -34,8 +41,9 @@ function send(res: ServerResponse, code: number, body: unknown, type = "applicat
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://localhost");
   if (req.method === "GET" && url.pathname === "/") return send(res, 200, page(), "text/html; charset=utf-8");
-  // Recorded testnet evidence: static, creates nothing.
-  if (req.method === "GET" && url.pathname === "/recorded.json") return send(res, 200, readFileSync(new URL("./recorded.json", import.meta.url)), "application/json; charset=utf-8");
+  // Static files (the same ones the GitHub Pages recorded-run page uses). Creates nothing.
+  const file = STATIC[url.pathname];
+  if (req.method === "GET" && file) return send(res, 200, readFileSync(file[0]), file[1]);
   if (req.method === "POST" && url.pathname === "/api/world") {
     const id = randomUUID();
     worlds.set(id, { pg: new Playground(), busy: false });

@@ -126,7 +126,7 @@
     },
     {
       "id": "D2.14",
-      "title": "Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
+      "title": "Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
       "source": "docs/evidence/playground-testnet.json",
       "contracts": {
         "account": "CCU4HUKRESHYE7AZRDL54AIAICQTGCMATFBKLKLNYDHIQ4U2A4XRXTE5",
@@ -197,7 +197,7 @@
     },
     {
       "id": "D2.13",
-      "title": "Session key under the pin policy (D), installed with the SDK",
+      "title": "Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)",
       "source": "docs/evidence/d-testnet.json",
       "contracts": {
         "account": "CDCNKQ5DMUAW7SDUYLJACWHR45EHZYVRX7RRVDQUZOCW3GR6AE6KGWGF",
