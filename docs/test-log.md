@@ -1034,3 +1034,20 @@ Date: 2026-12-15. **CI plus a non-JS fetch of the live site.**
 - This happened on both first attempts, so it is a pattern: the deploy can't yet see a just-uploaded artifact. The workflow now retries the deploy once after 30 s.
 - **Live check without JavaScript** (`curl https://karagozemin.github.io/CODEPIN/`): no "Loading", no `<script>`, 33 of 33 tx hashes visible as `<a>` text, 2 attestation links.
 - Local: `cd e2e && npm run offline`, static page 3 runs, 33 tx links, 2 attestation links, 0 POST, 0 `/api` calls.
+
+### D2.24 Plain-words intro on the README and the Pages site
+
+Date: 2026-12-15. Documentation only; no new security result.
+
+**What was added.** At the top of both the README and the Pages site:
+- the problem in two sentences;
+- the swap story with the real D2.20 testnet transactions (router replaced `af474df4…`, stock signature honoured `e1e13fe2…`, CODEPIN signature failed `8954f067…`);
+- what CODEPIN is (guard for one-off signatures, pin for session keys);
+- what it does not protect (funds left in a contract's custody);
+- a glossary (Wasm hash, guard, pin, session key, attestation).
+
+**Numbers.** The story uses the demo's real figures, "give 100 IN, get at least 190 OUT" (the honest router pays 2×), so it matches the linked transactions.
+
+**Run `49571916382`.** All jobs SUCCESS. The first `deploy-pages` attempt again failed with "Fetching artifact metadata failed", and the automatic retry from D2.23 deployed without manual action.
+
+**Live check without JavaScript** (`curl`): the intro, the glossary and both transactions of the pair are present; no "Loading" and no `<script>`.
