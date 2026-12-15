@@ -39,7 +39,7 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
   - Its token rules need a recipient guard limited to the pinned targets.
   - Revoking a key must remove its token rules as well.
 
-  `codepin check` detects the first two; `planSessionRevoke` handles the third.
+  `codepin check` detects the first two. `planSessionRevoke` handles the third (tested on testnet, test log D2.17), and `orphanTokenRules` finds leftovers.
 
 ## Layout
 

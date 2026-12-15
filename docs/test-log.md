@@ -822,3 +822,60 @@ Results:
 Screenshots: `docs/evidence/playground-screenshots/offline-1-recorded-run.png` and `offline-2-funding-failed.png`; results in `offline-run.json`.
 
 Fixed during this pass: hovering the "Create testnet world" button turned its label the same blue as the button, so the label disappeared. It now stays white.
+
+### D2.17 Session-key revocation on testnet with `planSessionRevoke`
+
+Date: 2026-12-15. **P30 testnet.** Command (from `sdk/`): `npx tsx scripts/testnet-revoke.ts > ../docs/evidence/revoke-testnet.json`. No admin secret: the script uses a fresh playground world (`Playground.setup`, friendbot keys).
+
+World:
+- account `CCHFBWEDYFPCAJMM7QQA2P6M7DG6HE6CNULTK65T4J5KLAQYGHEVWIM4`;
+- router `CAYJMEPRBHXSNTHMUISCJEDD4QGPG4RFOIBAOQOVG6YYU4V6R4JQ7EKF` (R1);
+- pin `CCQLSZ4XRFOPJYNIVMPCWKFFESVNE2U4IZPUMTYZZKBDES7UUWB3GDFF`.
+
+The session key was installed with `installSession`: token rule 1 (spending_limit 300 + recipient_guard [router]) and session rule 2 (pin {router → R1, swap}).
+
+**Part 1: full revocation.** `planSessionRevoke(account, 2, [1])` gives two owner-signed calls, the session rule first:
+- `remove session rule 2`: SUCCESS `4960a2ad6441048b907d148903ccd5648f85a4ff60db9055b525bc5fb0b7a551`;
+- `remove token rule 1`: SUCCESS `b2136411a974278a42e75eb8db13c43201dd819f3e8508824fc5e22aca49c568`.
+
+| # | Check | Expected | Observed |
+|---|---|---|---|
+| P1.0 | installed, `codepin check` | 1 session rule; OK | session rules [2]; OK |
+| P1.1 | control: session swap 100 before revoke | SUCCESS | SUCCESS `009caccb…6989a9cc59` |
+| P1.2 | control: direct IN transfer to the router through token rule 1, before revoke | SUCCESS (the token rule is live authority) | SUCCESS `07a1cf3d…b5e464e1a8` |
+| P1.3 | ledger snapshot after revoke: session rules | [] | [] |
+| P1.4 | `orphanTokenRules(snapshot, [key])` | [] | [] |
+| P1.5 | rules naming the key as a signer | [] | [] |
+| P1.6 | rules left on the account | [0] (Default, owner only) | [0] |
+| P1.7 | key: `execute(router, swap)` naming the old rules 2, 1 | rejected | rejected in simulation, `#3000` ContextRuleNotFound |
+| P1.8 | key: `execute(router, swap)` naming Default 0 | rejected | `#3002` UnvalidatedContext |
+| P1.9 | key: `IN.transfer` to the router naming old token rule 1 | rejected | `#3000` |
+| P1.10 | key: `IN.transfer` to the router naming Default 0 | rejected | `#3002` |
+| P1.11 | key: `IN.transfer` to another address naming Default 0 | rejected | `#3002` |
+| P1.12 | key: `account.remove_context_rule(0)` naming Default 0 | rejected | `#3002` |
+| P1.13 | balances across P1.7–P1.12 | unchanged | IN 890, OUT 200, unchanged |
+
+Attribution of `#3002`:
+- It is the same rejection as D2.11. A key that is not a signer of the named rule fails `get_validated_context_by_id`, before any signer or policy check.
+- Positive control: the owner's calls naming rule 0 succeeded in this same run (both removals).
+
+**Part 2: control, a partial revocation leaves an orphan.** The key was installed again: token rule 3, session rule 4.
+
+| # | Check | Expected | Observed |
+|---|---|---|---|
+| P2.1 | owner removes only session rule 4 | SUCCESS | SUCCESS `ff65ed2d28c311dcd9c7b156a4073bdf59502f87fbffacd7de200df2b7168f4c` |
+| P2.2 | `orphanTokenRules` | [3] | [3] |
+| P2.3 | key: `IN.transfer` to the router through orphan rule 3 | SUCCESS (why revocation must remove token rules) | SUCCESS `038787bb3899768e0bb45fe98126c6cf774cbfc030d38fbade63c2414ae156e6` |
+| P2.4 | owner removes orphan rule 3; `orphanTokenRules` | [] | removed (`1a5897eb72acafa7cf823a5d7cdade07ca8757aac8d9821d291d337dbfd3fb26`); [] |
+| P2.5 | the same transfer again | rejected | `#3000` |
+
+**Result: 19 of 19 checks as expected.** After `planSessionRevoke`:
+- the key has no session rule and no orphan token rule;
+- no rule names it;
+- every attempt tried here was rejected.
+
+The control shows the risk `planSessionRevoke` closes: removing only the session rule leaves token authority, which the key used.
+
+**Scope of this result.** These are the attempts listed above, not a proof that no other call exists. What the result does rest on is the snapshot (P1.5): after the revoke, the account has no rule that names the key, so OZ has no rule under which the key's signature counts.
+
+Raw output: `docs/evidence/revoke-testnet.json`, with every transaction, check and event.

@@ -103,7 +103,7 @@ D ships only if its safety doesn't depend on users configuring it correctly. Con
 2. Checker: done (`checkSession`, `codepin check`). Unit-tested; on testnet it detected `KEY_HAS_TARGET_RULE` and passed the clean configuration (D2.13).
 3. D7: tested (D2.12). Installing the pin last does **not** close the window, because policies on later contexts run after it. D7 stays a limitation; the checker still requires the pin to be last.
 4. Testnet: D4a, D4b and the session-key flow with recipient_guard all done (D2.13).
-5. Extra residual found on testnet: revocation must also remove the key's token rules. Addressed by SDK `planSessionRevoke` and `orphanTokenRules`, unit-tested only.
+5. Extra residual found on testnet: revocation must also remove the key's token rules. Addressed by SDK `planSessionRevoke` and `orphanTokenRules`: unit-tested, and run end to end on testnet (test log D2.17). After a full revoke, no rule names the key and every attempt is rejected. A partial revoke leaves an orphan token rule that `orphanTokenRules` finds and that still moves tokens until removed.
 
 **Timebox:** if 1–4 aren't done and diagnosed by **2026-12-20**, D moves to future work and B ships alone. No scope growth beyond this.
 

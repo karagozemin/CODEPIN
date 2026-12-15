@@ -22,7 +22,7 @@ import { FriendbotError, Net, SimulationError, friendbot, invokeOp } from "../sr
 import { Ops, codesFromSim, type Attempt, type TxRecord } from "../src/ops.js";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal, type OzExternalSigner } from "../src/ozAuth.js";
 import { directCall, guardedCall, i128, sessionExecute } from "../src/calls.js";
-import { KNOWN_WASM, checkSession, installSession, type PlannedCall } from "../src/session.js";
+import { KNOWN_WASM, checkSession, installSession, orphanTokenRules, planSessionRevoke, type PlannedCall } from "../src/session.js";
 import { executableOf, fetchAccountSnapshot } from "../src/chain.js";
 
 const WASM_DIR = new URL("../../target/wasm32v1-none/release/", import.meta.url);
@@ -35,6 +35,7 @@ export const ERRORS: Record<number, string> = {
   4105: "CODEPIN pin: function not allowed",
   4106: "CODEPIN pin: target executable not on the configured list",
   3000: "OZ account: rule not found (revoked)",
+  3016: "OZ account: signer not on the rule",
   3002: "OZ account: no matching rule",
   3221: "OZ spending_limit: limit exceeded",
   3245: "OZ recipient_guard: recipient not allowed",
@@ -265,6 +266,40 @@ export class Playground {
     const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry], "enforce", "session key: execute(router, swap)");
     const after = await this.balances();
     return this.ev("session-swap", a.ok, `Session key swap ${n}: ${a.ok ? "accepted" : "rejected"}. IN ${before.tIn}→${after.tIn}, OUT ${before.tOut}→${after.tOut}.`, a);
+  }
+
+  /** Owner revokes the session key with planSessionRevoke: the session rule, then its token rules. */
+  async revokeSession() {
+    if (this.rules.session === undefined) throw new Error("no session key installed");
+    const calls = planSessionRevoke(this.c.account, this.rules.session, this.rules.token === undefined ? [] : [this.rules.token]);
+    for (const c of calls) {
+      const entry = await this.sign(this.owner, contractFn(c.contract, c.fn, c.args), [0]);
+      const a = await this.ops.attempt(c.contract, c.fn, c.args, [entry], "enforce", `owner: ${c.label}`);
+      if (!a.ok) throw new Error(`${c.label}: #${a.errorCodes.join(", #")}`);
+    }
+    const removed = calls.map((c) => c.label.replace(/^remove /, "")).join(", ");
+    this.rules = {};
+    return this.ev("session-revoke", true, `Owner revoked the session key (${removed}).`);
+  }
+
+  /** Owner removes one rule by id (used for the partial-revocation control). */
+  async ownerRemoveRule(id: number, label: string) {
+    const args = [xdr.ScVal.scvU32(id)];
+    const entry = await this.sign(this.owner, contractFn(this.c.account, "remove_context_rule", args), [0]);
+    return this.ops.attempt(this.c.account, "remove_context_rule", args, [entry], "enforce", `owner: ${label}`);
+  }
+
+  /** The session key signs one call naming `ruleIds`, and the call is simulated and, if valid, sent. */
+  async sessionTry(label: string, contract: string, fn: string, args: xdr.ScVal[], ruleIds: number[], inv?: xdr.SorobanAuthorizedInvocation) {
+    const entry = await this.sign(this.session, inv ?? contractFn(contract, fn, args), ruleIds);
+    return this.ops.attempt(contract, fn, args, [entry], "enforce", `session key: ${label}`);
+  }
+
+  /** Session rules, session keys and orphan token rules as read from the ledger now. */
+  async sessionView(formerKeys: string[] = []) {
+    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [KNOWN_WASM.codepinPin], [KNOWN_WASM.ozRecipientGuardPolicy]);
+    const res = checkSession(snap);
+    return { snapshot: snap, check: res, orphans: orphanTokenRules(snap, formerKeys) };
   }
 
   async sessionSteal() {
