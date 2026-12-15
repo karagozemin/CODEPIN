@@ -10,3 +10,5 @@ pub const COMPAT: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_
 pub const GUARD: &[u8] = include_bytes!("../../target/wasm32v1-none/release/codepin_guard.wasm");
 pub const VAULT: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_vault.wasm");
 pub const DEPUTY: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_deputy.wasm");
+pub const ROUTER_V1: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_router_v1.wasm");
+pub const ROUTER_V2: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_router_v2.wasm");

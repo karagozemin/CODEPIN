@@ -821,6 +821,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fx-router-v1"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "fx-router-v2"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "fx-selfupdate-a"
 version = "0.0.0"
 dependencies = [

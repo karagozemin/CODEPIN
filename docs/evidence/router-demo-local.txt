@@ -1,0 +1,91 @@
+   Compiling codepin-tests v0.0.0 (/Users/eminkaragoz/Desktop/projects/CODEPIN/tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.18s
+     Running tests/router_demo.rs (target/debug/deps/router_demo-6904abe14b98a4a2)
+
+running 4 tests
+test demo_control_v1_enforces_min_out ... [demo setup] router=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V)
+[demo control min_out 201 > 200] Err(Ok(Error(Contract, #1)))
+Writing test snapshot file for test "demo_control_v1_enforces_min_out" to "test_snapshots/demo_control_v1_enforces_min_out.1.json".
+ok
+test demo_control_v1_stock_and_guarded_both_swap ... [demo setup] router=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V)
+[demo control stock v1] Ok(200) balances(in,out)=(900, 200)
+[demo setup] router=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V)
+[demo control guarded v1] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#1067)), Ok(Address(obj#1071)), Ok(Vec(obj#1077)), Ok(Symbol(swap)), Ok(Vec(obj#1089))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK),
+                            Symbol(swap),
+                            Vec(Ok(Address(obj#1097)), Ok(Address(obj#1101)), Ok(Address(obj#1105)), Ok(I128(100)), Ok(I128(190))),
+                        ),
+                    ),
+                    sub_invocations: [
+                        AuthorizedInvocation {
+                            function: Contract(
+                                (
+                                    Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN),
+                                    Symbol(transfer),
+                                    Vec(Ok(Address(obj#1117)), Ok(Address(obj#1121)), Ok(I128(100))),
+                                ),
+                            ),
+                            sub_invocations: [],
+                        },
+                    ],
+                },
+            ],
+        },
+    ),
+]
+[demo control guarded v1] resources: InvocationResources { instructions: 1815848, mem_bytes: 2532870, disk_read_entries: 2, memory_read_entries: 15, write_entries: 5, disk_read_bytes: 184, write_bytes: 968, contract_events_size_bytes: 472, persistent_rent_ledger_bytes: 507910680, persistent_entry_rent_bumps: 4, temporary_rent_ledger_bytes: 72000, temporary_entry_rent_bumps: 1 }
+[demo control guarded v1] Ok(I128(200)) balances(in,out)=(900, 200)
+Writing test snapshot file for test "demo_control_v1_stock_and_guarded_both_swap" to "test_snapshots/demo_control_v1_stock_and_guarded_both_swap.2.json".
+Writing test snapshot file for test "demo_control_v1_stock_and_guarded_both_swap" to "test_snapshots/demo_control_v1_stock_and_guarded_both_swap.1.json".
+ok
+test demo_guarded_signature_fails_after_malicious_upgrade ... [demo setup] router=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V)
+[demo GUARDED after upgrade to v2] Err(Ok(Error(Contract, #1))) balances(in,out)=(1000, 0)
+Writing test snapshot file for test "demo_guarded_signature_fails_after_malicious_upgrade" to "test_snapshots/demo_guarded_signature_fails_after_malicious_upgrade.1.json".
+ok
+test demo_stock_signature_loses_input_after_malicious_upgrade ... [demo setup] router=Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK) R1=17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6 R2=7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879 guard=Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V)
+[demo stock v2] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBRIAA73VOIKPZYM5G3LGPF3NGCFXLR3IW22MKEYJAB3QBOMTUTRCASK),
+                    Symbol(swap),
+                    Vec(Ok(Address(obj#885)), Ok(Address(obj#889)), Ok(Address(obj#893)), Ok(I128(100)), Ok(I128(190))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CACMVW2KK4H5FZDFF2AUCAKQTEJMZZWJUIZF23XMRVYQBSXYLHZ6BKWN),
+                            Symbol(transfer),
+                            Vec(Ok(Address(obj#905)), Ok(Address(obj#909)), Ok(I128(100))),
+                        ),
+                    ),
+                    sub_invocations: [],
+                },
+            ],
+        },
+    ),
+]
+[demo STOCK after upgrade to v2] Ok(0) balances(in,out)=(900, 0)
+Writing test snapshot file for test "demo_stock_signature_loses_input_after_malicious_upgrade" to "test_snapshots/demo_stock_signature_loses_input_after_malicious_upgrade.1.json".
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+

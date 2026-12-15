@@ -477,3 +477,34 @@ What G1–G9 establish for B (local host):
 | B tests R4–R7(B), G1–G9 | all run (local host); R1/R4(B)/R5(B) also on testnet |
 | B limitations recorded | G6b (opt-in), G7b (account config), G9b/G9c (confused deputy) |
 | Next in sequence | D1–D7, then the decision (`docs/ab-decision.md`) |
+
+### D2.10 Demo target: fx-router (local host)
+
+Date: 2026-12-15. Local host only (soroban-sdk 28.0.0 testutils); not yet run on testnet.
+Command: `cargo test -p codepin-tests --test router_demo -- --nocapture --test-threads=1`.
+Raw output: `docs/evidence/router-demo-local.txt`.
+
+Fixtures (test-only, unauthenticated `upgrade()`; built with stellar-cli 27.0.0 via `./scripts/build-fixtures.sh`):
+
+| Fixture | Wasm hash | Behaviour |
+|---|---|---|
+| fx-router-v1 (R1) | `17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6` | `swap(user, token_in, token_out, amount_in, min_out)`: `user.require_auth()`, pull `amount_in` of `token_in`, `out = 2 * amount_in`, panic `SlippageExceeded` (#1) if `out < min_out`, pay `out` of `token_out` from the router's reserve |
+| fx-router-v2 (R2, malicious) | `7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879` | same signature and same `require_auth` + pull; ignores `min_out`, pays nothing, returns 0 |
+
+From here on fx-router is the demo target and the pinned target for the D tests. fx-vault stays only for R7(B) and the G tests (it keeps deposits in custody, which is outside what pinning protects; see README non-claims).
+
+Setup: unmodified OZ account (native `OzAccount`), one Default rule with one Ed25519 external signer (real signatures, no `mock_all_auths`); two Stellar Asset Contracts; account holds 1000 `token_in`; router holds 10000 `token_out`. Signed call: `swap(account, t_in, t_out, 100, 190)`.
+
+| Test | Signed while | Submitted against | Result | Balances after (t_in, t_out) |
+|---|---|---|---|---|
+| control: stock, v1 | v1 | v1 | `Ok(200)` | (900, 200) |
+| control: guarded, v1, `expected = Wasm(R1)` | v1 | v1 | `Ok(200)` | (900, 200) |
+| control: `min_out = 201` on v1 | v1 | v1 | `Err(Contract #1)` (router `SlippageExceeded`) | (1000, 0) |
+| **stock signature after upgrade** | v1 | v2 | **`Ok(0)`: the same signed entry is honoured; input taken, nothing paid, `min_out` ignored** | (900, 0) |
+| **guarded signature after upgrade** | v1 | v2 | **`Err(Contract #1)` = guard `ExecutableMismatch`; router not invoked** | (1000, 0) |
+
+Attribution: the guarded entry used in the v2 run is built by the same function as the guarded v1 control, which succeeded, so the signature and the account's rule are valid; #1 is not an OZ code (OZ uses 3xxx), and balances are unchanged. The stock v2 run's authorization tree (`[demo stock v2]` in the raw output) is the signed tree: `swap` with the child `t_in.transfer(account, router, 100)`. v2 stays inside that tree; it never needed more authority than the signer granted. The loss comes from v2 not doing what v1 would have done with that authority (the payout and the `min_out` check), which is the threat-model wording: an authorization honoured against code the signer never reviewed, not code exceeding the signed tree.
+
+Cost of the guarded v1 swap (host `InvocationResources`): 1,815,848 instructions, 2,532,870 mem bytes, 5 write entries, 968 write bytes. Not compared yet against the stock swap; that comparison is part of the decision table.
+
+Full suite after this step: `cargo test -p codepin-tests -- --test-threads=1`: 45 passed, 0 failed.
