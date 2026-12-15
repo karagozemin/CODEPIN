@@ -879,3 +879,37 @@ The control shows the risk `planSessionRevoke` closes: removing only the session
 **Scope of this result.** These are the attempts listed above, not a proof that no other call exists. What the result does rest on is the snapshot (P1.5): after the revoke, the account has no rule that names the key, so OZ has no rule under which the key's signature counts.
 
 Raw output: `docs/evidence/revoke-testnet.json`, with every transaction, check and event.
+
+### D2.18 Fresh-clone reproduction (judge path)
+
+Date: 2026-12-15. **Local host (macOS arm64) plus P30 testnet** for the demo step.
+
+The repo now has one documented path: `make prereqs`, `make setup`, `make build`, `make test`, `make demo` (root `Makefile`, README "Reproduce").
+- `make build` checks all 16 Wasm against `scripts/wasm-hashes.txt`, using `scripts/check-hashes.sh`.
+- `make prereqs` checks the tools with `scripts/check-prereqs.sh`.
+
+Setup: `git clone https://github.com/karagozemin/CODEPIN.git` into an empty temporary directory, then `make` with a fresh `target/` and `node_modules/`. The cargo registry cache (`~/.cargo`) was shared with this machine, so crate downloads were not exercised.
+
+**Attempt 1: stellar-cli 30.0.1 as the build CLI. FAILED at `make build`.** All 16 hashes differed from the recorded ones.
+
+Diagnosis:
+- **Cause.** stellar-cli writes its own version into each Wasm's `contractmetav0` section as `cliver`. Here that was `30.0.1#f2a7b741…`, where the 27.0.0 build carries `27.0.0#5a7c5fe7…`. The Wasm bytes, and so the hash, therefore depend on the build CLI.
+- **Consequence.** The recorded hashes, and the guard and pin deployed on testnet, come from 27.0.0 (AGENTS.md pin). A judge must build with **stellar-cli 27.0.0** to reproduce them.
+- **What 30.0.1 is still for.** Only the optional CAP-85 CLI script; the demo uses the JS SDK.
+
+`make prereqs` now requires 27.0.0 for the build. Transcript: `docs/evidence/fresh-clone-cli30-attempt.txt`.
+
+**Attempt 2: stellar-cli 27.0.0. PASS, from a new empty directory, clone at `b3a7cd9`.**
+
+| Step | Result |
+|---|---|
+| `make prereqs` | node 24.22.2, rustc 1.95.0 + wasm32v1-none, stellar-cli 27.0.0, python3: all present |
+| `make setup` | `npm ci` ok |
+| `make build` | 16 Wasm built; **all 16 hashes match** the recorded values |
+| `make test` | Rust 58 passed, 0 failed; SDK 23 of 23, tsc clean; guard import check PASS |
+| `make demo` (server) | `GET /` HTTP 200; `/recorded.json` serves D2.14 (7 txs) and D2.13 (11 txs) |
+| `make demo-cli` (testnet scenario) | scenario completed with the same outcomes as D2.14: stock accepted (IN 1000→900, OUT 0), guarded `#1`, session swap ok, steal `#3245`, swap on R2 `#4106` |
+
+**Bug found by this run.** `make demo-cli > file` also captured make's echo of the command, so the file wasn't valid JSON. The fix (`1c01a96`, silenced echo) was pulled into the same clone and the step re-run: valid JSON, same outcomes. The transcript shows both runs.
+
+Full transcript, with local paths redacted: `docs/evidence/fresh-clone-transcript.txt`.

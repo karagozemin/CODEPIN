@@ -1,0 +1,897 @@
+# CODEPIN fresh-clone reproduction
+# date: 2026-12-15T01:48:35Z   host: Darwin arm64
+# directory: empty temporary directory (path redacted)
+
+$ git clone https://github.com/karagozemin/CODEPIN.git
+Cloning into 'CODEPIN'...
+[exit 0]
+
+$ git log --oneline -1
+b3a7cd9 Judge path: build CLI must be stellar-cli 27.0.0 (its version is embedded in each Wasm); keep the 30.0.1 attempt as evidence
+[exit 0]
+
+$ make prereqs
+Prerequisites:
+  ok    node 24.22.2 (>= 22.12)
+  ok    npm 11.19.1
+  ok    rustup (1.29.3)
+  ok    rustc 1.95.0 (from rust-toolchain.toml)
+  ok    target wasm32v1-none
+  ok    stellar-cli 27.0.0 (build)
+  ok    python3 (guard import check)
+All prerequisites present.
+[exit 0]
+
+$ make setup
+Prerequisites:
+  ok    node 24.22.2 (>= 22.12)
+  ok    npm 11.19.1
+  ok    rustup (1.29.3)
+  ok    rustc 1.95.0 (from rust-toolchain.toml)
+  ok    target wasm32v1-none
+  ok    stellar-cli 27.0.0 (build)
+  ok    python3 (guard import check)
+All prerequisites present.
+cd sdk && npm ci
+
+added 48 packages, and audited 49 packages in 1s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[exit 0]
+
+$ make build
+STELLAR=${STELLAR:-stellar} ./scripts/build-fixtures.sh
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=contracts/codepin-guard/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.9
+   Compiling autocfg v1.5.2
+   Compiling libc v0.2.191
+   Compiling schemars v0.8.22
+   Compiling dyn-clone v1.0.20
+   Compiling data-encoding v2.11.1
+   Compiling cfg-if v1.0.5
+   Compiling ethnum v1.5.3
+   Compiling escape-bytes v0.1.1
+   Compiling num-traits v0.2.19
+   Compiling semver v1.0.28
+   Compiling either v1.19.0
+   Compiling hashbrown v0.17.2
+   Compiling thiserror v1.0.69
+   Compiling itertools v0.13.0
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.15.0
+   Compiling prettyplease v0.2.37
+   Compiling fnv v1.0.7
+   Compiling wasmparser v0.116.1
+   Compiling byteorder v1.5.1
+   Compiling crypto-common v0.1.6
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling heapless v0.8.0
+   Compiling base64 v0.22.1
+   Compiling hash32 v0.3.1
+   Compiling cpufeatures v0.2.17
+   Compiling rustc_version v0.4.1
+   Compiling sha2 v0.10.9
+   Compiling num-integer v0.1.47
+   Compiling stable_deref_trait v1.2.1
+   Compiling static_assertions v1.1.0
+   Compiling heck v0.5.0
+   Compiling num-bigint v0.4.8
+   Compiling darling_core v0.24.1
+   Compiling darling_core v0.20.11
+   Compiling macro-string v0.1.4
+   Compiling cfg_eval v0.1.2
+   Compiling num-derive v0.4.2
+   Compiling thiserror-impl v1.0.69
+   Compiling bytes-lit v0.0.6
+   Compiling visibility v0.1.1
+   Compiling serde_derive v1.0.230
+   Compiling darling_macro v0.20.11
+   Compiling darling v0.20.11
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling crate-git-revision v0.0.9
+   Compiling crate-git-revision v0.0.6
+   Compiling hex v0.4.3
+   Compiling stellar-strkey v0.0.13
+   Compiling stellar-strkey v0.0.16
+   Compiling stellar-xdr v28.0.0
+   Compiling soroban-env-common v28.0.2
+   Compiling soroban-sdk v28.0.0
+   Compiling serde_with v3.25.0
+   Compiling soroban-spec v28.0.0
+   Compiling soroban-spec-rust v28.0.0
+   Compiling soroban-env-macros v28.0.2
+   Compiling soroban-env-guest v28.0.2
+   Compiling soroban-sdk-macros v28.0.0
+   Compiling codepin-guard v0.0.0 (<tmp>/fresh/CODEPIN/contracts/codepin-guard)
+    Finished `release` profile [optimized] target(s) in 16.26s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/codepin_guard.wasm (2108 bytes optimized (original size was 2365 bytes))
+    Wasm Hash: 08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364
+    Wasm Size: 2108 bytes optimized (original size was 2365 bytes)
+    Exported Functions: 1 found
+      • call
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=contracts/codepin-pin/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling serde_core v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling escape-bytes v0.1.1
+   Compiling num-traits v0.2.19
+   Compiling ethnum v1.5.3
+   Compiling static_assertions v1.1.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling serde v1.0.230
+   Compiling data-encoding v2.11.1
+   Compiling ryu v1.0.23
+   Compiling stellar-xdr v28.0.0
+   Compiling hash32 v0.3.1
+   Compiling heapless v0.8.0
+   Compiling stellar-strkey v0.0.16
+   Compiling serde-json-core v0.6.0
+   Compiling soroban-env-common v28.0.2
+   Compiling soroban-env-guest v28.0.2
+   Compiling soroban-sdk v28.0.0
+   Compiling stellar-accounts v0.8.0 (https://github.com/OpenZeppelin/stellar-contracts?rev=1f88887cacd8b4788226db406dbee32527293858#1f88887c)
+   Compiling codepin-pin v0.0.0 (<tmp>/fresh/CODEPIN/contracts/codepin-pin)
+    Finished `release` profile [optimized] target(s) in 3.77s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/codepin_pin.wasm (11340 bytes optimized (original size was 12390 bytes))
+    Wasm Hash: 5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef
+    Wasm Size: 11340 bytes optimized (original size was 12390 bytes)
+    Exported Functions: 4 found
+      • config
+      • enforce
+      • install
+      • uninstall
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-target-v1/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-target-v1 v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-target-v1)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-target-v1/src/lib.rs:37:22
+   |
+37 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-target-v1` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_target_v1.wasm (1417 bytes optimized (original size was 1512 bytes))
+    Wasm Hash: 2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7
+    Wasm Size: 1417 bytes optimized (original size was 1512 bytes)
+    Exported Functions: 4 found
+      • act
+      • last
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-target-v2/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-target-v2 v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-target-v2)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-target-v2/src/lib.rs:37:22
+   |
+37 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-target-v2` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_target_v2.wasm (1417 bytes optimized (original size was 1512 bytes))
+    Wasm Hash: f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2
+    Wasm Size: 1417 bytes optimized (original size was 1512 bytes)
+    Exported Functions: 4 found
+      • act
+      • last
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-masquerade/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-masquerade v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-masquerade)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-masquerade/src/lib.rs:28:22
+   |
+28 |         e.deployer().update_current_contract_wasm(pin);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-masquerade/src/lib.rs:47:22
+   |
+47 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `fx-masquerade` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_masquerade.wasm (1687 bytes optimized (original size was 1961 bytes))
+    Wasm Hash: 3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8
+    Wasm Size: 1687 bytes optimized (original size was 1961 bytes)
+    Exported Functions: 5 found
+      • act
+      • last
+      • set_pin
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-selfupdate-a/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-selfupdate-a v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-selfupdate-a)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-selfupdate-a/src/lib.rs:18:22
+   |
+18 |         e.deployer().update_current_contract_wasm(new_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-selfupdate-a` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_selfupdate_a.wasm (2293 bytes optimized (original size was 2559 bytes))
+    Wasm Hash: 30f9c5ab8a6c5ec40e30c92a7cb70ee05de2e2169309ed6570094aee726e3f37
+    Wasm Size: 2293 bytes optimized (original size was 2559 bytes)
+    Exported Functions: 3 found
+      • exec_of
+      • go
+      • id
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-selfupdate-b/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-selfupdate-b v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-selfupdate-b)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-selfupdate-b/src/lib.rs:18:22
+   |
+18 |         e.deployer().update_current_contract_wasm(new_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-selfupdate-b` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_selfupdate_b.wasm (2293 bytes optimized (original size was 2559 bytes))
+    Wasm Hash: e50e0aef7d519c119a65b449fda6c24a9a1431b67042c8909931b13072f201bd
+    Wasm Size: 2293 bytes optimized (original size was 2559 bytes)
+    Exported Functions: 3 found
+      • exec_of
+      • go
+      • id
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-compat/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-compat v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-compat)
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_compat.wasm (2774 bytes optimized (original size was 3143 bytes))
+    Wasm Hash: 1650849cd00e740958def71588d6ac2a20c67ab60e50f1358777ef0aa0ab7bb7
+    Wasm Size: 2774 bytes optimized (original size was 3143 bytes)
+    Exported Functions: 5 found
+      • deploy_ref
+      • exec_of
+      • matches
+      • ping
+      • publish
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-vault/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-vault v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-vault)
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_vault.wasm (1571 bytes optimized (original size was 1806 bytes))
+    Wasm Hash: c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1
+    Wasm Size: 1571 bytes optimized (original size was 1806 bytes)
+    Exported Functions: 2 found
+      • balance
+      • deposit
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-oz-account/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling stellar-contract-utils v0.8.0 (https://github.com/OpenZeppelin/stellar-contracts?rev=1f88887cacd8b4788226db406dbee32527293858#1f88887c)
+   Compiling fx-oz-account v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-oz-account)
+    Finished `release` profile [optimized] target(s) in 0.53s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_account.wasm (47653 bytes optimized (original size was 52869 bytes))
+    Wasm Hash: 0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3
+    Wasm Size: 47653 bytes optimized (original size was 52869 bytes)
+    Exported Functions: 18 found
+      • __check_auth
+      • __constructor
+      • add_context_rule
+      • add_policy
+      • add_signer
+      • auth_digest
+      • batch_add_signer
+      • execute
+      • get_context_rule
+      • get_context_rules_count
+      • get_policy_id
+      • get_signer_id
+      • remove_context_rule
+      • remove_policy
+      • remove_signer
+      • update_context_rule_name
+      • update_context_rule_valid_until
+      • upgrade
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-oz-ed25519-verifier/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-oz-ed25519-verifier v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-oz-ed25519-verifier)
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm (1823 bytes optimized (original size was 2012 bytes))
+    Wasm Hash: 7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d
+    Wasm Size: 1823 bytes optimized (original size was 2012 bytes)
+    Exported Functions: 3 found
+      • batch_canonicalize_key
+      • canonicalize_key
+      • verify
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-deputy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-deputy v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-deputy)
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_deputy.wasm (2069 bytes optimized (original size was 2507 bytes))
+    Wasm Hash: d105bf90a101fbf2028d1942e5c2e510549b23ee22e9c33c2f2f37863879f882
+    Wasm Size: 2069 bytes optimized (original size was 2507 bytes)
+    Exported Functions: 5 found
+      • admin_action
+      • flag
+      • init
+      • poke
+      • sweep
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-router-v1/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-router-v1 v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-router-v1)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-router-v1/src/lib.rs:40:22
+   |
+40 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-router-v1` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_router_v1.wasm (1464 bytes optimized (original size was 1628 bytes))
+    Wasm Hash: 17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6
+    Wasm Size: 1464 bytes optimized (original size was 1628 bytes)
+    Exported Functions: 3 found
+      • swap
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-router-v2/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-router-v2 v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-router-v2)
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-router-v2/src/lib.rs:25:22
+   |
+25 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-router-v2` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_router_v2.wasm (1220 bytes optimized (original size was 1354 bytes))
+    Wasm Hash: 7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879
+    Wasm Size: 1220 bytes optimized (original size was 1354 bytes)
+    Exported Functions: 3 found
+      • swap
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-oz-recipient-guard-policy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-oz-recipient-guard-policy v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-oz-recipient-guard-policy)
+    Finished `release` profile [optimized] target(s) in 0.22s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm (15920 bytes optimized (original size was 17308 bytes))
+    Wasm Hash: 00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9
+    Wasm Size: 15920 bytes optimized (original size was 17308 bytes)
+    Exported Functions: 6 found
+      • add_recipient
+      • enforce
+      • get_recipients
+      • install
+      • remove_recipient
+      • uninstall
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=~/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo rustc --manifest-path=fixtures/fx-oz-spending-limit-policy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling fx-oz-spending-limit-policy v0.0.0 (<tmp>/fresh/CODEPIN/fixtures/fx-oz-spending-limit-policy)
+    Finished `release` profile [optimized] target(s) in 0.23s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm (18208 bytes optimized (original size was 19632 bytes))
+    Wasm Hash: 566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b
+    Wasm Size: 18208 bytes optimized (original size was 19632 bytes)
+    Exported Functions: 6 found
+      • enforce
+      • get_spending_limit_data
+      • get_spent_in_period
+      • install
+      • set_spending_limit
+      • uninstall
+✅ Build Complete
+
+-rw-r--r--@ 1 user  wheel   2108 Dec 15 04:49 target/wasm32v1-none/release/codepin_guard.wasm
+-rw-r--r--@ 1 user  wheel  11340 Dec 15 04:49 target/wasm32v1-none/release/codepin_pin.wasm
+-rw-r--r--@ 1 user  wheel   2774 Dec 15 04:49 target/wasm32v1-none/release/fx_compat.wasm
+-rw-r--r--@ 1 user  wheel   2069 Dec 15 04:49 target/wasm32v1-none/release/fx_deputy.wasm
+-rw-r--r--@ 1 user  wheel   1687 Dec 15 04:49 target/wasm32v1-none/release/fx_masquerade.wasm
+-rw-r--r--@ 1 user  wheel  47653 Dec 15 04:49 target/wasm32v1-none/release/fx_oz_account.wasm
+-rw-r--r--@ 1 user  wheel   1823 Dec 15 04:49 target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm
+-rw-r--r--@ 1 user  wheel  15920 Dec 15 04:49 target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm
+-rw-r--r--@ 1 user  wheel  18208 Dec 15 04:49 target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm
+-rw-r--r--@ 1 user  wheel   1464 Dec 15 04:49 target/wasm32v1-none/release/fx_router_v1.wasm
+-rw-r--r--@ 1 user  wheel   1220 Dec 15 04:49 target/wasm32v1-none/release/fx_router_v2.wasm
+-rw-r--r--@ 1 user  wheel   2293 Dec 15 04:49 target/wasm32v1-none/release/fx_selfupdate_a.wasm
+-rw-r--r--@ 1 user  wheel   2293 Dec 15 04:49 target/wasm32v1-none/release/fx_selfupdate_b.wasm
+-rw-r--r--@ 1 user  wheel   1417 Dec 15 04:49 target/wasm32v1-none/release/fx_target_v1.wasm
+-rw-r--r--@ 1 user  wheel   1417 Dec 15 04:49 target/wasm32v1-none/release/fx_target_v2.wasm
+-rw-r--r--@ 1 user  wheel   1571 Dec 15 04:49 target/wasm32v1-none/release/fx_vault.wasm
+08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364  target/wasm32v1-none/release/codepin_guard.wasm
+5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef  target/wasm32v1-none/release/codepin_pin.wasm
+1650849cd00e740958def71588d6ac2a20c67ab60e50f1358777ef0aa0ab7bb7  target/wasm32v1-none/release/fx_compat.wasm
+d105bf90a101fbf2028d1942e5c2e510549b23ee22e9c33c2f2f37863879f882  target/wasm32v1-none/release/fx_deputy.wasm
+3baed406e3c24de3356c3c7b48e7a25907cd0397ccd1b51b5f02e14a5194e1c8  target/wasm32v1-none/release/fx_masquerade.wasm
+0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3  target/wasm32v1-none/release/fx_oz_account.wasm
+7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d  target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm
+00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9  target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm
+566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b  target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm
+17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6  target/wasm32v1-none/release/fx_router_v1.wasm
+7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879  target/wasm32v1-none/release/fx_router_v2.wasm
+30f9c5ab8a6c5ec40e30c92a7cb70ee05de2e2169309ed6570094aee726e3f37  target/wasm32v1-none/release/fx_selfupdate_a.wasm
+e50e0aef7d519c119a65b449fda6c24a9a1431b67042c8909931b13072f201bd  target/wasm32v1-none/release/fx_selfupdate_b.wasm
+2de81e548f87f38fd48b5d36ada10ab4a2b83ffd18cd3eba943b3a9d6b07a7e7  target/wasm32v1-none/release/fx_target_v1.wasm
+f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2  target/wasm32v1-none/release/fx_target_v2.wasm
+c322b997a6be32cf2a64bdabfcc878bb74cd59829c2f9f1988cffe125719fbb1  target/wasm32v1-none/release/fx_vault.wasm
+./scripts/check-hashes.sh
+codepin_guard.wasm: OK
+codepin_pin.wasm: OK
+fx_compat.wasm: OK
+fx_deputy.wasm: OK
+fx_masquerade.wasm: OK
+fx_oz_account.wasm: OK
+fx_oz_ed25519_verifier.wasm: OK
+fx_oz_recipient_guard_policy.wasm: OK
+fx_oz_spending_limit_policy.wasm: OK
+fx_router_v1.wasm: OK
+fx_router_v2.wasm: OK
+fx_selfupdate_a.wasm: OK
+fx_selfupdate_b.wasm: OK
+fx_target_v1.wasm: OK
+fx_target_v2.wasm: OK
+fx_vault.wasm: OK
+All 16 Wasm hashes match the recorded values.
+[exit 0]
+
+$ make test
+cargo test -p codepin-tests -- --test-threads=1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling zmij v1.0.23
+   Compiling typenum v1.20.1
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling generic-array v0.14.9
+   Compiling subtle v2.6.1
+   Compiling autocfg v1.5.2
+   Compiling const-oid v0.9.6
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling semver v1.0.28
+   Compiling num-traits v0.2.19
+   Compiling zerocopy v0.8.66
+   Compiling schemars v0.8.22
+   Compiling dyn-clone v1.0.20
+   Compiling paste v1.0.15
+   Compiling data-encoding v2.11.1
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling cpufeatures v0.2.17
+   Compiling rustc_version v0.4.1
+   Compiling ethnum v1.5.3
+   Compiling escape-bytes v0.1.1
+   Compiling num-integer v0.1.47
+   Compiling darling_core v0.24.1
+   Compiling ff v0.13.1
+   Compiling ahash v0.8.17
+   Compiling num-bigint v0.4.8
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling equivalent v1.0.3
+   Compiling digest v0.10.7
+   Compiling base16ct v0.2.0
+   Compiling either v1.19.0
+   Compiling sha2 v0.10.9
+   Compiling arrayvec v0.7.9
+   Compiling hashbrown v0.17.2
+   Compiling itertools v0.13.0
+   Compiling indexmap v2.15.0
+   Compiling serde_derive v1.0.230
+   Compiling zeroize_derive v1.5.0
+   Compiling cfg_eval v0.1.2
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling ark-serialize-derive v0.5.0
+   Compiling ark-ff-asm v0.5.0
+   Compiling zeroize v1.9.2
+   Compiling group v0.13.0
+   Compiling allocator-api2 v0.2.22
+   Compiling base64 v0.22.1
+   Compiling enum-ordinalize v4.4.2
+   Compiling ark-ff-macros v0.5.0
+   Compiling libm v0.2.16
+   Compiling once_cell v1.21.4
+   Compiling hashbrown v0.15.5
+   Compiling wasmparser v0.116.1
+   Compiling hybrid-array v0.4.16
+   Compiling darling_macro v0.24.1
+   Compiling thiserror v1.0.69
+   Compiling darling v0.24.1
+   Compiling num-derive v0.4.2
+   Compiling der v0.7.10
+   Compiling educe v0.6.0
+   Compiling sec1 v0.7.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling signature v2.2.0
+   Compiling crypto-bigint v0.5.5
+   Compiling hmac v0.12.1
+   Compiling rand_chacha v0.3.1
+   Compiling rfc6979 v0.4.0
+   Compiling rand v0.8.8
+   Compiling thiserror-impl v1.0.69
+   Compiling serde_with_macros v3.25.0
+   Compiling derive_arbitrary v1.3.2
+   Compiling ark-std v0.5.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling ark-serialize v0.5.0
+   Compiling elliptic-curve v0.13.8
+   Compiling downcast-rs v1.2.1
+   Compiling indexmap-nostd v0.4.0
+   Compiling static_assertions v1.1.0
+   Compiling ecdsa v0.16.9
+   Compiling wasmi_core v0.13.0
+   Compiling wasmparser-nostd v0.100.2
+   Compiling arbitrary v1.3.2
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling crate-git-revision v0.0.9
+   Compiling crate-git-revision v0.0.6
+   Compiling stellar-strkey v0.0.13
+   Compiling hex v0.4.3
+   Compiling stellar-xdr v28.0.0
+   Compiling ark-ff v0.5.0
+   Compiling serde_with v3.25.0
+   Compiling soroban-env-common v28.0.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling smallvec v1.16.6
+   Compiling wasmi_arena v0.4.1
+   Compiling fnv v1.0.7
+   Compiling prettyplease v0.2.37
+   Compiling spin v0.9.9
+   Compiling soroban-wasmi v0.31.1-soroban.20.0.1
+   Compiling darling_core v0.20.11
+   Compiling digest v0.11.3
+   Compiling primeorder v0.13.6
+   Compiling ed25519 v2.2.3
+   Compiling keccak v0.1.6
+   Compiling soroban-env-host v28.0.2
+   Compiling byteorder v1.5.1
+   Compiling heapless v0.8.0
+   Compiling hash32 v0.3.1
+   Compiling sha3 v0.10.9
+   Compiling p256 v0.13.2
+   Compiling ed25519-dalek v2.2.0
+   Compiling darling_macro v0.20.11
+   Compiling stellar-strkey v0.0.16
+   Compiling k256 v0.13.4
+   Compiling soroban-builtin-sdk-macros v28.0.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling hex-literal v0.4.1
+   Compiling dtor-proc-macro v0.0.6
+   Compiling darling v0.20.11
+   Compiling soroban-sdk v28.0.0
+   Compiling dtor v0.1.1
+   Compiling macro-string v0.1.4
+   Compiling heck v0.5.0
+   Compiling ctor-proc-macro v0.0.6
+   Compiling bytes-lit v0.0.6
+   Compiling visibility v0.1.1
+   Compiling ryu v1.0.23
+   Compiling serde-json-core v0.6.0
+   Compiling ctor v0.5.0
+   Compiling ark-poly v0.5.0
+   Compiling ark-ec v0.5.0
+   Compiling ark-bn254 v0.5.0
+   Compiling ark-bls12-381 v0.5.0
+   Compiling soroban-spec v28.0.0
+   Compiling soroban-spec-rust v28.0.0
+   Compiling soroban-env-macros v28.0.2
+   Compiling soroban-sdk-macros v28.0.0
+   Compiling soroban-ledger-snapshot v28.0.0
+   Compiling stellar-accounts v0.8.0 (https://github.com/OpenZeppelin/stellar-contracts?rev=1f88887cacd8b4788226db406dbee32527293858#1f88887c)
+   Compiling codepin-tests v0.0.0 (<tmp>/fresh/CODEPIN/tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.80s
+     Running unittests src/lib.rs (target/debug/deps/codepin_tests-c898c23d21302112)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/b_guard.rs (target/debug/deps/b_guard-cd3a7d85421e2289)
+
+running 13 tests
+test g4_each_mutation_invalidates_authorization ... ok
+test g5_earlier_separate_tx_reset_runs_h ... ok
+test g5_reset_earlier_in_same_tx_runs_h ... ok
+test g6a_guard_bound_entry_cannot_authorize_direct_call ... ok
+test g6b_delegate_can_sign_independent_direct_authorization ... ok
+test guard_rejects_top_level_guard_address_and_self_target ... ok
+test r4b_r6b_control_guarded_call_on_pinned_code ... ok
+test r4b_stale_signature_rejected_after_upgrade ... ok
+test r5b_masquerade_rejected_before_vm_runs ... ok
+test r6b_negative_tree_without_target_child_rejected ... ok
+test r7b_negative_different_token_amount_rejected ... ok
+test r7b_negative_missing_token_node_rejected ... ok
+test r7b_nested_token_transfer_with_signed_grandchild ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/b_guard_g.rs (target/debug/deps/b_guard_g-d56fa2e044d571cf)
+
+running 14 tests
+test g1_spending_limit_enforced_on_guarded_transfer ... ok
+test g2_nested_token_context_still_enforced_under_guard ... ok
+test g3_recipient_guard_enforced_on_guarded_transfer ... ok
+test g7a_account_level_signer_sets_on_unmodified_account ... ok
+test g7b_policy_accepting_empty_signers_is_not_overridden_by_guard ... ok
+test g7c_guard_level_requires_the_named_accounts_authorization ... ok
+test g8_cap85_repointed_back_to_h_in_same_tx_runs_h ... ok
+test g8_cap85_repointed_earlier_in_same_tx_rejected ... ok
+test g8_cap85_repointed_in_earlier_tx_rejected ... ok
+test g8_cap85_unchanged_reference_succeeds ... ok
+test g9b_guard_address_nested_in_vec_argument_is_not_detected ... ok
+test g9c_contract_storing_guard_as_admin_is_administrable_by_anyone ... ok
+test g9d2_guard_authority_does_not_extend_past_its_direct_callee ... ok
+test g9d_assets_sent_to_guard_cannot_be_moved_via_top_level_from ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/c_compat.rs (target/debug/deps/c_compat-59be13802b6a1323)
+
+running 2 tests
+test c1_executable_reports_wasm_hash_and_accepts_executable_arg ... ok
+test c2_external_ref_resolves_and_follows_owner_updates ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/d_pin.rs (target/debug/deps/d_pin-2464ef0f748372e1)
+
+running 12 tests
+test d1_pin_rejects_every_non_execute_self_call ... ok
+test d2_no_target_rule_direct_calls_fail ... ok
+test d3_target_fn_and_stellar_asset_rejections ... ok
+test d4_changed_executable_rejected_before_invocation ... ok
+test d5_pin_never_weakens_signer_requirements ... ok
+test d6_cost_with_and_without_pin ... ok
+test d6_nested_token_transfer_under_execute ... ok
+test d6_spending_limit_runs_on_nested_transfer ... ok
+test d6_token_rule_also_covers_direct_transfers ... ok
+test d7_policy_after_pin_can_change_target_before_invoke ... ok
+test d7b_pin_last_on_its_rule_does_not_close_the_window ... ok
+test d_flow_session_key_swaps_on_pinned_router_end_to_end ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.25s
+
+     Running tests/r1_premise.rs (target/debug/deps/r1_premise-8e88c562f9389b34)
+
+running 6 tests
+test r1_control_signature_valid_on_original_code ... ok
+test r1_negative_different_args_rejected ... ok
+test r1_negative_replay_rejected ... ok
+test r1_negative_tampered_signature_rejected ... ok
+test r1_negative_wrong_key_rejected ... ok
+test r1_premise_stale_signature_honored_after_upgrade ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/r2_masquerade.rs (target/debug/deps/r2_masquerade-04fe1d3be34df9eb)
+
+running 4 tests
+test r2_control_pin_passes_on_pinned_code ... ok
+test r2_control_pin_rejects_honest_upgrade ... ok
+test r2_diag_pre_invocation_state_is_h_m ... ok
+test r2_masquerade_vs_callee_side_pin ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/r3_frame.rs (target/debug/deps/r3_frame-fc1573e530992b7e)
+
+running 1 test
+test r3_frame_keeps_old_code_after_self_update ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/router_demo.rs (target/debug/deps/router_demo-6904abe14b98a4a2)
+
+running 4 tests
+test demo_control_v1_enforces_min_out ... ok
+test demo_control_v1_stock_and_guarded_both_swap ... ok
+test demo_guarded_signature_fails_after_malicious_upgrade ... ok
+test demo_stock_signature_loses_input_after_malicious_upgrade ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/x_sdk_session_vectors.rs (target/debug/deps/x_sdk_session_vectors-a4e5db2360691834)
+
+running 1 test
+test write_session_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/x_sdk_vectors.rs (target/debug/deps/x_sdk_vectors-1af2203dcf1ff836)
+
+running 1 test
+test write_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cd sdk && npx tsc --noEmit -p . && npm test
+
+> @codepin/sdk@0.0.0 test
+> node --import tsx --test test/*.test.ts
+
+✔ signature payload matches Rust host encoding (0.933959ms)
+✔ OZ AuthDigestPreimage digest matches Rust (0.391375ms)
+✔ AuthPayload ScVal matches Rust, including host map ordering of signers (10.255084ms)
+✔ recorded run: every tx hash and contract ID appears in docs/evidence (0.886ms)
+✔ friendbot: 429 is retried, then a FriendbotError names the rate limit (22.599ms)
+✔ friendbot: recovers after a 429; 400 (already funded) counts as success (6.070958ms)
+✔ friendbot: other 4xx is not retried (0.808125ms)
+✔ installer: token rule args match Rust byte for byte, recipient guard included (3.027292ms)
+✔ installer: session rule args match Rust; pin is the only policy; installed last (0.420709ms)
+✔ installer refuses rule names over OZ's 20-byte limit (0.179417ms)
+✔ installSession stops at the first failure; the pin rule is never submitted after a failed token rule (0.355792ms)
+✔ installSession returns token rules then the session rule (0.258958ms)
+✔ installer refuses a token rule without recipient_guard (0.063792ms)
+✔ installer refuses a token rule on a pinned target, and a target equal to the account (0.064333ms)
+✔ checker: installer-shaped config passes (0.189292ms)
+✔ checker: key with a rule for a pinned target fails (D2) (0.071792ms)
+✔ checker: key on a Default rule, or on an unpinned self rule, fails (0.097167ms)
+✔ checker: token rule without recipient_guard fails; a look-alike policy by address does not count (0.083958ms)
+✔ checker: recipient_guard allowing a non-target fails (0.054167ms)
+✔ checker: pin not last on its rule fails (0.041583ms)
+✔ checker: rules of other keys are not session concerns (0.038834ms)
+✔ revoke removes the session rule first, then the token rules (0.063916ms)
+✔ orphanTokenRules finds a revoked key's leftover token rule (0.0935ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436.995459
+python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
+	  "$(ls -d ${CARGO_HOME:-$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
+v.3   vec_len 
+a.0   require_auth 
+x.7   get_current_contract_address 
+a.6   get_address_executable 
+x.0   obj_cmp 
+d._   call 
+b.m   symbol_index_in_linear_memory 
+b.8   bytes_len 
+v.1   vec_get 
+x.5   fail_with_error 
+RESULT: PASS (no executable-changing imports)
+[exit 0]
+
+# demo: start the playground server, fetch the page and the recorded run, stop it
+
+$ curl -s -o /dev/null -w GET / -> HTTP %{http_code}, %{size_download} bytes\n http://127.0.0.1:5199/
+GET / -> HTTP 200, 16481 bytes
+[exit 0]
+
+$ bash -c curl -s http://127.0.0.1:5199/recorded.json | node -e "let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const d=JSON.parse(s);console.log(\"recorded runs:\",d.runs.map(r=>r.id+\" (\"+r.steps.filter(x=>x.tx).length+\" txs)\").join(\", \"))})"
+recorded runs: D2.14 (7 txs), D2.13 (11 txs)
+[exit 0]
+cat: demo.pid: No such file or directory
+cat: demo.pid: No such file or directory
+
+> @codepin/sdk@0.0.0 playground
+> tsx playground/server.ts
+
+# demo-cli: one full B + D scenario on testnet
+
+$ bash -c make demo-cli > ../demo-cli.json 2> ../demo-cli.err; rc=$?; node -e "const d=JSON.parse(require(\"fs\").readFileSync(\"../demo-cli.json\",\"utf8\"));for(const e of d.events)console.log((e.ok?\"ok  \":\"rej \")+e.step.padEnd(16)+e.summary.slice(0,110))"; exit $rc
+<anonymous_script>:1
+cd sdk && npx tsx playground/run-scenario.ts
+^
+
+SyntaxError: Unexpected token 'c', "cd sdk && "... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at [eval]:1:14
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.22.2
+[exit 0]
+
+# done
+
+# Fix found by this run: 'make demo-cli > file' also captured make's echo of the command, so the JSON did not parse
+# (the scenario itself completed, see [pg] lines in demo-cli.err). Fixed in the Makefile; pulled into this clone and re-run:
+
+$ git pull --ff-only
+[exit 0]
+1c01a96 Makefile: demo-cli prints only JSON on stdout
+
+$ make demo-cli > ../demo-cli.json
+[exit 0]
+ok   setup           Fresh OZ account CCB5…H4KZ with 1000 IN; router CDLS…HFKA on R1 (swap pays 2× input, checks min_out)
+ok   sign            Owner signed swap(100 IN, min_out 190) twice while the router runs R1: a stock entry, and a guarded 
+ok   upgrade         Router replaced with malicious R2: same interface, ignores min_out, keeps the input.
+ok   submit-stock    Stock signature accepted. IN 1000→900, OUT 0→0.
+rej  submit-guarded  CODEPIN-guarded signature rejected; nothing moved. IN 900→900, OUT 0→0.  #1
+ok   upgrade         Router restored to R1.
+ok   session-install Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; 
+ok   check           codepin check: OK
+ok   session-swap    Session key swap 100: accepted. IN 900→800, OUT 0→200.
+rej  session-steal   Session key tries a direct IN transfer to another address: rejected.  #3245
+ok   upgrade         Router replaced with malicious R2: same interface, ignores min_out, keeps the input.
+rej  session-swap    Session key swap 50: rejected. IN 800→800, OUT 200→200.  #4106
+
+# done

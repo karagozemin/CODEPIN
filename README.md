@@ -72,16 +72,38 @@ Doc comments (`///`) in contracts become part of the contract spec, so they chan
 
 ## Reproduce
 
+**Prerequisites**
+
+| Tool | Version | Why |
+|---|---|---|
+| Node.js | 22.12 or newer | TypeScript SDK, tests, playground |
+| Rust | 1.95.0 with target `wasm32v1-none` | pinned in `rust-toolchain.toml`; rustup installs it on first use |
+| stellar-cli | **27.0.0** | builds the Wasm. The CLI writes its own version into every Wasm (`contractmetav0` `cliver`), so only 27.0.0 reproduces the recorded hashes and the contracts deployed on testnet (test log D2.18). |
+| python3 | any 3.x | guard import check |
+| stellar-cli (optional) | 30.0.1 or newer | only for `scripts/c3-testnet.sh` (CAP-85 CLI operations) |
+
+**One path from a fresh clone**
+
 ```bash
-./scripts/build-fixtures.sh                          # builds all Wasm, prints sha256
-cargo test -p codepin-tests -- --test-threads=1      # Rust suite (local host 28.0.2)
-python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
-  ~/.cargo/registry/src/*/soroban-env-common-28.0.2/env.json
-cd sdk && npm ci && npm test                         # TS SDK vectors (must match Rust byte-for-byte)
-CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # testnet R1/R4(B)/R5(B)
-CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # testnet D install, check, flow, D4
+git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
+make prereqs   # checks the tools above
+make setup     # npm ci in sdk/
+make build     # builds all 16 Wasm with stellar-cli, then checks them against scripts/wasm-hashes.txt
+make test      # Rust suite (real Ed25519 signatures, local host), TS SDK suite + typecheck, guard import check
+make demo      # web playground on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
+```
+
+`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. If your default `stellar` is another version, use `make build STELLAR=/path/to/stellar-27.0.0`.
+
+A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`.
+
+**Testnet evidence scripts** (from `sdk/`)
+
+```bash
+CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # R1, R4(B), R5(B)
+CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # D: install, check, flow, D4
+npx tsx scripts/testnet-revoke.ts > out.json                           # planSessionRevoke end to end
 npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
-npm run playground                                   # web playground on http://127.0.0.1:5173 (testnet, fresh world per session)
 ```
 
 ## Future work
