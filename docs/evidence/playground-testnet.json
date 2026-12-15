@@ -1,0 +1,133 @@
+{
+  "payer": "GDCGGZC7DRP2K6LBB55QT2ZVJ5LJ6Z3XMJ36A722I6SPUJD2Z2XUURGX",
+  "contracts": {
+    "verifier": "CD4QR6UCBHPHC6RQXHE6XYEI3BPG53FEY3CPJQYAXNIZSN4C4YURIPYQ",
+    "guard": "CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS",
+    "pin": "CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF",
+    "rg": "CAAO7UXU3L6A4A5HM67GW3W7FJEDWJBDPCTWIP2TG63UXRRQQ5QTF6HP",
+    "sl": "CAAWUSJDQAHQ5I5L7LTG6LM6B5J37HU2JNXFBHYITKXG7DLOQJAZXBJS",
+    "router": "CA7CC4GA7KALIDQCKR6C7HDKMAC7W5FSBREMYERTMDFHGRFUMXX25SBI",
+    "account": "CCU4HUKRESHYE7AZRDL54AIAICQTGCMATFBKLKLNYDHIQ4U2A4XRXTE5",
+    "tIn": "CD56NO3VVOPQTMQDAW6ALMWG6VLSSEOB52PAEEX57Y7VCOHR6UZEQ6H6",
+    "tOut": "CAQOHSGOVCYFDSDWOMOW2U7SOLFFMNLMRRIM6U2HK5OHBMLBMBQZBFZ6"
+  },
+  "wasm": {
+    "account": "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+    "verifier": "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d",
+    "guard": "08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364",
+    "pin": "5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef",
+    "rg": "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
+    "sl": "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879"
+  },
+  "events": [
+    {
+      "at": "2026-12-15T01:11:04.420Z",
+      "step": "setup",
+      "ok": true,
+      "summary": "Fresh OZ account CCU4…XTE5 with 1000 IN; router CA7C…5SBI on R1 (swap pays 2× input, checks min_out)."
+    },
+    {
+      "at": "2026-12-15T01:11:06.071Z",
+      "step": "sign",
+      "ok": true,
+      "summary": "Owner signed swap(100 IN, min_out 190) twice while the router runs R1: a stock entry, and a guarded entry pinned to R1 (17946cea…). The relayer holds both."
+    },
+    {
+      "at": "2026-12-15T01:11:09.167Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input.",
+      "hash": "80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb",
+      "errorCodes": []
+    },
+    {
+      "at": "2026-12-15T01:11:20.258Z",
+      "step": "submit-stock",
+      "ok": true,
+      "summary": "Stock signature accepted. IN 1000→900, OUT 0→0.",
+      "hash": "e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3",
+      "errorCodes": [],
+      "explain": [
+        "held tx (prepared before the upgrade): FAILED tx 856ac91e3ef61e72dd7b1cbcb5628676736b73eb273935720245f421e009deb7",
+        "re-simulated with the same signed entry: SUCCESS"
+      ]
+    },
+    {
+      "at": "2026-12-15T01:11:24.911Z",
+      "step": "submit-guarded",
+      "ok": false,
+      "summary": "CODEPIN-guarded signature rejected; nothing moved. IN 900→900, OUT 0→0.",
+      "errorCodes": [
+        1
+      ],
+      "explain": [
+        "held tx (prepared before the upgrade): FAILED (#1) tx 9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559",
+        "re-simulation rejected (#1)",
+        "#1: CODEPIN guard: target executable differs from the signed hash"
+      ]
+    },
+    {
+      "at": "2026-12-15T01:11:29.500Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router restored to R1.",
+      "hash": "cf69171cc2a13d0b5020943530a32034885833a6bf43999ff7a0a2a4b8bdc89d",
+      "errorCodes": []
+    },
+    {
+      "at": "2026-12-15T01:11:44.089Z",
+      "step": "session-install",
+      "ok": true,
+      "summary": "Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules 1, 2)."
+    },
+    {
+      "at": "2026-12-15T01:11:46.451Z",
+      "step": "check",
+      "ok": true,
+      "summary": "codepin check: OK",
+      "explain": []
+    },
+    {
+      "at": "2026-12-15T01:11:54.512Z",
+      "step": "session-swap",
+      "ok": true,
+      "summary": "Session key swap 100: accepted. IN 900→800, OUT 0→200.",
+      "hash": "627c24491ca292d2d94851acc2318721f2be84a4b8bfc41e787615292bdee1d7",
+      "errorCodes": []
+    },
+    {
+      "at": "2026-12-15T01:11:55.660Z",
+      "step": "session-steal",
+      "ok": false,
+      "summary": "Session key tries a direct IN transfer to another address: rejected.",
+      "errorCodes": [
+        3245
+      ],
+      "explain": [
+        "#3245: OZ recipient_guard: recipient not allowed"
+      ]
+    },
+    {
+      "at": "2026-12-15T01:11:58.900Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input.",
+      "hash": "1f728fa320b50624055aff2a5ddda6fa9e13f3f618cc8222396da1b226b4ef9c",
+      "errorCodes": []
+    },
+    {
+      "at": "2026-12-15T01:12:01.426Z",
+      "step": "session-swap",
+      "ok": false,
+      "summary": "Session key swap 50: rejected. IN 800→800, OUT 200→200.",
+      "errorCodes": [
+        4106
+      ],
+      "explain": [
+        "#4106: CODEPIN pin: target executable not on the configured list"
+      ]
+    }
+  ]
+}

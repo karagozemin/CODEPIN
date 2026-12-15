@@ -723,3 +723,34 @@ The results below come from the third run, which used the fixed SDK.
 **Residual found in this run: revocation must remove token rules too.** The final `codepin check` lists 3 rules: owner rule 0, **token rule 1 (k1)**, and k2's session rule 4. After rule 2 was removed, k1's token rule remained. Under the recipient guard, it still lets k1 transfer t_in to the router (an allowed recipient) up to the spending limit, with no session rule involved.
 - This was not exercised on-chain; it is a configuration observation from the snapshot.
 - SDK fix: `planSessionRevoke` removes the session rule, then the key's token rules, and `orphanTokenRules` detects leftovers. Both are unit-tested only, **not run on testnet**.
+
+### D2.14 Playground scenario on testnet: fx-router demo (B) and a session key (D)
+
+Date: 2026-12-15. **P30 testnet.** Command (from `sdk/`): `npx tsx playground/run-scenario.ts > ../docs/evidence/playground-testnet.json`. This is the same engine (`sdk/playground/engine.ts`) that the web playground drives step by step. Each run creates a fresh world: payer, relayer keys, OZ account, router, tokens.
+
+**Setup diagnosis (first run, not used as a result).** Both held transactions came back `ERROR(send)`. The payer that had prepared them then submitted the router upgrade, so their sequence numbers were stale. This is a setup error, not a security result. The engine now prepares each held transaction with its own relayer key, as in Day 2's R1/R4(B) runs.
+
+**Scenario B, result of the second run.** The owner signs `swap(100 IN, min_out 190)` on the router twice while it runs R1:
+- a stock entry: `router.swap` → [`t_in.transfer`];
+- a guarded entry: `guard.call(…, Wasm(R1), swap, …)` → `router.swap` → [`t_in.transfer`].
+
+Two relayer keys each prepare and hold one transaction. The router is then replaced by malicious R2 (tx `80d14533…b495f62699f34883aaace584681efb`). Each relayer submits its held tx; if that fails, it re-simulates with the same signed entry and submits.
+
+| Signature | Held tx (prepared on R1) | After re-simulation with the same entry | IN, OUT of the account |
+|---|---|---|---|
+| Stock | FAILED on-chain, tx `856ac91e…e009deb7`, no contract error code (as in R1: footprint) | **SUCCESS**, tx `e83e592d…13143e3ce3`: R2 took the input and paid nothing | 1000 → **900**, 0 → **0** |
+| Guarded | FAILED on-chain, tx `9f27c56e…dbc22559`, guard `#1` | rejected in simulation, `#1` | 900 → 900, 0 → 0 |
+
+So on testnet, a stock signature held by a relayer loses its input after a malicious upgrade, while the guarded signature fails and nothing moves. This confirms the local D2.10 result.
+
+**Scenario D, same world, router restored to R1 (tx `cf69171c…85833a6bf`):**
+
+| Step | Result |
+|---|---|
+| Install a session key with the SDK `installSession` (token rule: spending_limit 300 + recipient_guard [router]; session rule: pin {router → R1, swap}) | ok |
+| `codepin check` (ledger snapshot) | OK, no findings |
+| Session swap 100 | SUCCESS, tx `627c2449…2bdee1d7`; IN 900 → 800, OUT 0 → 200 |
+| Session key's direct IN transfer to another address | rejected, `#3245` |
+| Router replaced by R2 (tx `1f728fa3…6b4ef9c`); session swap 50 | rejected, `#4106`; balances unchanged |
+
+Contract IDs and every event are in the raw output.
