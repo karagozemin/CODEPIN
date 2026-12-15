@@ -22,8 +22,9 @@ import { FriendbotError, Net, SimulationError, friendbot, invokeOp } from "../sr
 import { Ops, codesFromSim, type Attempt, type TxRecord } from "../src/ops.js";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal, type OzExternalSigner } from "../src/ozAuth.js";
 import { directCall, guardedCall, i128, sessionExecute } from "../src/calls.js";
-import { KNOWN_WASM, checkSession, installSession, orphanTokenRules, planSessionRevoke, type PlannedCall } from "../src/session.js";
+import { checkSession, installSession, orphanTokenRules, planSessionRevoke, type PlannedCall } from "../src/session.js";
 import { executableOf, fetchAccountSnapshot } from "../src/chain.js";
+import { liveDeployment } from "../src/deployments.js";
 
 const WASM_DIR = new URL("../../target/wasm32v1-none/release/", import.meta.url);
 const wasm = (f: string) => readFileSync(new URL(f, WASM_DIR));
@@ -77,6 +78,8 @@ export class Playground {
   c: Record<string, string> = {};
   h: Record<string, string> = {};
   held: { stock?: Held; guarded?: Held } = {};
+  /** Whether the guard and pin are the published CI-built deployments (else local builds). */
+  deployed = { guard: false, pin: false };
   rules: { token?: number; session?: number } = {};
   owner!: OzExternalSigner;
   session!: OzExternalSigner;
@@ -131,21 +134,25 @@ export class Playground {
     this.h = {
       account: await o.uploadIfMissing(wasm("fx_oz_account.wasm")),
       verifier: await o.uploadIfMissing(wasm("fx_oz_ed25519_verifier.wasm")),
-      guard: await o.uploadIfMissing(wasm("codepin_guard.wasm")),
-      pin: await o.uploadIfMissing(wasm("codepin_pin.wasm")),
       rg: await o.uploadIfMissing(wasm("fx_oz_recipient_guard_policy.wasm")),
       sl: await o.uploadIfMissing(wasm("fx_oz_spending_limit_policy.wasm")),
       r1: await o.uploadIfMissing(wasm("fx_router_v1.wasm")),
       r2: await o.uploadIfMissing(wasm("fx_router_v2.wasm")),
     };
-    if (this.h.pin !== KNOWN_WASM.codepinPin) throw new Error("pin Wasm differs from KNOWN_WASM; rebuild fixtures");
+    // Guard and pin: the published CI-built, attested deployments (deployments/testnet.json)
+    // when they are live on chain; otherwise deploy this checkout's local build.
+    const dGuard = await liveDeployment(this.net, "guard");
+    const dPin = await liveDeployment(this.net, "pin");
+    this.h.guard = dGuard?.wasm ?? (await o.uploadIfMissing(wasm("codepin_guard.wasm")));
+    this.h.pin = dPin?.wasm ?? (await o.uploadIfMissing(wasm("codepin_pin.wasm")));
+    this.deployed = { guard: !!dGuard, pin: !!dPin };
     const verifier = await o.deploy(this.h.verifier, [], "deploy OZ ed25519 verifier");
     this.owner = ed25519Signer(verifier, this.ownerKp);
     this.session = ed25519Signer(verifier, this.sessionKp);
     this.c = {
       verifier,
-      guard: await o.deploy(this.h.guard, [], "deploy CODEPIN guard"),
-      pin: await o.deploy(this.h.pin, [], "deploy CODEPIN pin policy"),
+      guard: dGuard?.id ?? (await o.deploy(this.h.guard, [], "deploy CODEPIN guard (local build)")),
+      pin: dPin?.id ?? (await o.deploy(this.h.pin, [], "deploy CODEPIN pin policy (local build)")),
       rg: await o.deploy(this.h.rg, [], "deploy OZ recipient_guard policy"),
       sl: await o.deploy(this.h.sl, [], "deploy OZ spending_limit policy"),
       router: await o.deploy(this.h.r1, [], "deploy fx-router (R1)"),
@@ -156,7 +163,8 @@ export class Playground {
     this.c.tOut = await o.sac(`OUT${tag}`);
     await o.sourceCall(this.c.tIn, "mint", [Address.fromString(this.c.account).toScVal(), i128(1000)], "mint 1000 IN to the account");
     await o.sourceCall(this.c.tOut, "mint", [Address.fromString(this.c.router).toScVal(), i128(10000)], "mint 10000 OUT to the router");
-    this.ev("setup", true, `Fresh OZ account ${short(this.c.account)} with 1000 IN; router ${short(this.c.router)} on R1 (swap pays 2× input, checks min_out).`);
+    const src = (k: "guard" | "pin") => (this.deployed[k] ? `published CI-built ${k} ${short(this.c[k])}` : `${k} from your local build`);
+    this.ev("setup", true, `Fresh OZ account ${short(this.c.account)} with 1000 IN; router ${short(this.c.router)} on R1 (swap pays 2× input, checks min_out). Uses the ${src("guard")} and the ${src("pin")}.`);
   }
 
   private async sign(signer: OzExternalSigner, inv: xdr.SorobanAuthorizedInvocation, ruleIds: number[]) {
@@ -252,9 +260,14 @@ export class Playground {
     this.ev("session-install", true, `Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules ${r.tokenRules[0]}, ${r.sessionRule}).`);
   }
 
+  /** The checker trusts policies by Wasm hash: give it the builds this world uses. */
+  private checkOpts() {
+    return { pinWasm: [this.h.pin], recipientGuardWasm: [this.h.rg] };
+  }
+
   async check() {
-    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [KNOWN_WASM.codepinPin], [KNOWN_WASM.ozRecipientGuardPolicy]);
-    const res = checkSession(snap);
+    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg]);
+    const res = checkSession(snap, this.checkOpts());
     this.ev("check", res.ok, res.ok ? "codepin check: OK" : `codepin check: ${res.findings.length} finding(s)`, undefined, res.findings.map((f) => `${f.code}: ${f.message}`));
     return res;
   }
@@ -297,9 +310,9 @@ export class Playground {
 
   /** Session rules, session keys and orphan token rules as read from the ledger now. */
   async sessionView(formerKeys: string[] = []) {
-    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [KNOWN_WASM.codepinPin], [KNOWN_WASM.ozRecipientGuardPolicy]);
-    const res = checkSession(snap);
-    return { snapshot: snap, check: res, orphans: orphanTokenRules(snap, formerKeys) };
+    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg]);
+    const res = checkSession(snap, this.checkOpts());
+    return { snapshot: snap, check: res, orphans: orphanTokenRules(snap, formerKeys, this.checkOpts()) };
   }
 
   async sessionSteal() {

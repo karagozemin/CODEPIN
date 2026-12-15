@@ -927,3 +927,53 @@ Result: **4 of 4 contracts and 13 of 13 transactions match.**
 - Both pins (`CBR5N6KE…`, `CACV3JCV…`) run `5d5f144d…40ef`.
 
 Those are the hashes `make build` reproduces (D2.18), so the deployed code is the code in this repo.
+
+### D2.20 CI-built, attested guard and pin (SEP-0055); redeploy and re-run on testnet
+
+Date: 2026-12-15. **CI (GitHub Actions) plus P30 testnet.**
+
+**Why.** stellar-cli writes its own version into each Wasm (D2.18). The published contracts are therefore built in one known place, CI, and verified by attestation instead of by a local rebuild. Judges can build and test locally with any recent CLI; the tests don't depend on hashes.
+
+**CI build.** Workflow `.github/workflows/ci.yml`, job "Build Wasm":
+- ubuntu-24.04, Rust 1.95.0 (`rust-toolchain.toml`);
+- stellar-cli 30.0.1 from the release binary, with its sha256 checked against the GitHub release asset digest `48c70074…658f`;
+- `./scripts/build-fixtures.sh --meta source_repo=github:karagozemin/CODEPIN`;
+- `actions/attest-build-provenance@v4` over all 16 Wasm.
+
+Run `49558804489`, commit `8e435cc`: SUCCESS.
+
+| Wasm | sha256 (CI) | contract meta |
+|---|---|---|
+| `codepin_guard.wasm` | `634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363` | `cliver 30.0.1#f2a7b741…`, `source_repo github:karagozemin/CODEPIN` |
+| `codepin_pin.wasm` | `6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a` | same |
+
+Attestation checks, both PASS:
+- **Full signature verification.** `gh attestation verify <file> --repo karagozemin/CODEPIN` on the downloaded artifact.
+- **Statement contents.** Issuer `token.actions.githubusercontent.com`, predicate SLSA provenance v1, workflow `.github/workflows/ci.yml@refs/heads/main`, source commit `8e435cc`.
+
+**Deploy.** `sdk/scripts/deploy-ci.ts <artifact dir> 49558804489` (evidence `docs/evidence/deploy-ci.json`).
+- **Attestation gate.** Before deploying, the script looks each hash up in GitHub's attestation API and refuses unless an SLSA provenance from this repo's CI, for that run, names that exact digest.
+- **Payer.** A fresh friendbot key. Neither contract has an admin or a constructor.
+- **guard** `CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS`, tx `df47900a…de4177d`.
+- **pin** `CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S`, tx `82d7a919…d544f9a`.
+
+These are recorded in `deployments/testnet.json`.
+- **Who uses them.** The playground and the testnet scripts use them when they are live with the listed hash; otherwise they deploy a local build.
+- **Checker.** It trusts policies by Wasm hash. It is now given the hashes actually in use, and `KNOWN_WASM.codepinPin` / `KNOWN_PIN_WASM` name the CI-built pin, with the CLI 27.0.0 pin kept for older accounts. `codepin check` gained `--pin-wasm`/`--rg-wasm`.
+
+`stellar contract info build --contract-id <id> --network testnet` (stellar-cli 30.0.1) finds the attestation for both contracts from chain data alone: run `49558804489`, commit `8e435cc`. Evidence: `docs/evidence/cli-info-build.txt`.
+
+**Re-runs against the CI-built deployments.** All but the router, tokens and OZ policies (local builds, as before) use the published guard or pin.
+
+| Run | Command | Result |
+|---|---|---|
+| B + D scenario | `npx tsx playground/run-scenario.ts` → `playground-testnet-ci.json` | upgrade to R2 `af474df4…`; stock held tx FAILED (footprint) `3b4473f8…`, re-simulated **SUCCESS** `e1e13fe2…` (IN 1000→900, OUT 0); guarded held tx **FAILED `#1`** `8954f067…`; session swap SUCCESS `52d72d1a…`; steal `#3245`; swap on R2 `#4106` |
+| R4(B), R5(B) | `CODEPIN_ONLY=R4B,R5B npx tsx scripts/testnet-day2.ts` → `day2-testnet-ci.json` | control SUCCESS `61b08ac7…`; R4(B) **FAILED `#1`** `c9df80e2…`; R5(B) **FAILED `#1`** `7e9d3dd7…`, `last` = 0 afterwards |
+| D4, session flow, checker | `npx tsx scripts/testnet-d.ts` → `d-testnet-ci.json` | install `32786446…`, `ead3ae59…`; checker OK, then KEY_HAS_TARGET_RULE with a bad rule; swaps `b37cdb6f…`, `3aabd1d9…`; over limit `#3221`; add_signer `#4102`; direct transfer `#3245`; after revoke `#3000`; owner swap `ed474738…`; **D4a FAILED `#4106`** `5d9d353f…` (balances 800/400 unchanged); **D4b FAILED `#4106`** `c91a668f…` (target still H_m, `last` = 0) |
+| Revocation | `npx tsx scripts/testnet-revoke.ts` → `revoke-testnet-ci.json` | 19 of 19 checks as expected (as D2.17); revoke txs `2467d042…`, `b9392e97…` |
+
+The first R4(B)/R5(B) attempt stopped in setup on a network error ("fetch failed" in `simulateTransaction` during an upload), before any test transaction. That was a setup failure, so it was re-run; the result above is from the re-run.
+
+`npx tsx scripts/verify-onchain.ts` gave **all match** (`docs/evidence/verify-onchain.json`):
+- current: 2 of 2 contracts, each with the listed hash and a CI attestation, and 14 of 14 transactions;
+- historical CLI 27.0.0: 4 of 4 contracts and 9 of 9 transactions.

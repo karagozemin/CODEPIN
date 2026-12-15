@@ -1,0 +1,437 @@
+{
+  "started": "2026-12-15T14:18:56.517Z",
+  "network": "Test SDF Network ; September 2015",
+  "contracts": {
+    "verifier": "CDEE4RXGVSVP27TVBFF3QJY47K4U5TEEFIFUJFMDFBDKMZ6N345XZSET",
+    "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "pin": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+    "rg": "CCOGINQVZMUGBA73RF5AOORYVTOE5NA6TIYSXTVMBF6XHFESPSNEEZ3G",
+    "sl": "CBZ7AQNSNXWZ2XYG6BKGEEPDSA6CV2OPY24AMLJQHTKTECXJ5HFFXGOY",
+    "router": "CBHTOWMNT3WHFNQV322B7BIPRBKAUFDOJAOCL54V2HZK5BRLGRLCY3EP",
+    "account": "CBKJMOLOINUW55RGQ2BCSIMLWZQSDH7Q4SV2WHU6MURZEP3VDLKIG3KA",
+    "tIn": "CBD45IUNDLEV4WY6KCHPSZT5KG7GB3756QCJBS7XP2FP723RZD4NFLRF",
+    "tOut": "CB463CUTUV5YXR7DQKLMHDERT2Q6SWN35GC77GKODGZDSLZYUA262GNP"
+  },
+  "wasm": {
+    "account": "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+    "verifier": "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d",
+    "rg": "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
+    "sl": "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+    "guard": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363",
+    "pin": "6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
+  },
+  "part1_installed": {
+    "rules": {
+      "token": 1,
+      "session": 2
+    },
+    "sessionKeys": [
+      "ext:CDEE4RXGVSVP27TVBFF3QJY47K4U5TEEFIFUJFMDFBDKMZ6N345XZSET:9039153702621989867241c058295dbf9d4b07f27744d7f45c3c8e55e0b9cebc"
+    ],
+    "check_ok": true
+  },
+  "part1_after_revoke_snapshot": {
+    "rules": [
+      {
+        "id": 0,
+        "type": {
+          "kind": "Default"
+        },
+        "signers": 1,
+        "policies": 0
+      }
+    ],
+    "sessionRules": [],
+    "orphans": [],
+    "rulesNamingKey": [],
+    "check_ok": true,
+    "findings": []
+  },
+  "part1_attempts_after_revoke": {
+    "P1.7 swap via execute naming the old rules": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3000
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "P1.8 swap via execute naming the Default rule": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3002
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "P1.9 IN.transfer to router naming the old token rule": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3000
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "P1.10 IN.transfer to router naming the Default rule": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3002
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "P1.11 IN.transfer to another address naming the Default rule": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3002
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "P1.12 admin: remove_context_rule(0) naming the Default rule": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        3002
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    }
+  },
+  "part2_after_partial": {
+    "rules": {
+      "token": 3,
+      "session": 4
+    },
+    "sessionRules": [],
+    "orphans": [
+      3
+    ]
+  },
+  "checks": [
+    {
+      "name": "P1.0 installed: one session rule, checker OK",
+      "expected": "1 session rule; ok",
+      "observed": {
+        "sessionRules": [
+          2
+        ],
+        "ok": true
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.1 control: session swap before revoke",
+      "expected": "SUCCESS",
+      "observed": {
+        "ok": true,
+        "hash": "c11475efcf0939ed69891b28fbda16460c2d3a7349ddd3ad5f841bbca6bafc8c"
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.2 control: direct IN transfer to router through the token rule before revoke",
+      "expected": "SUCCESS (token rule is live authority)",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "99bd307bfcbf5e139d390dae75685a35373176efb8c385a5eb82cd5b03c8780e",
+        "errorCodes": []
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.3 after revoke: no session rule",
+      "expected": "[]",
+      "observed": [],
+      "pass": true
+    },
+    {
+      "name": "P1.4 after revoke: orphanTokenRules",
+      "expected": "[]",
+      "observed": [],
+      "pass": true
+    },
+    {
+      "name": "P1.5 after revoke: no rule names the key at all",
+      "expected": "[]",
+      "observed": [],
+      "pass": true
+    },
+    {
+      "name": "P1.6 after revoke: only the Default rule remains",
+      "expected": "[0]",
+      "observed": [
+        0
+      ],
+      "pass": true
+    },
+    {
+      "name": "P1.7 swap via execute naming the old rules",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3000
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.8 swap via execute naming the Default rule",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3002
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.9 IN.transfer to router naming the old token rule",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3000
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.10 IN.transfer to router naming the Default rule",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3002
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.11 IN.transfer to another address naming the Default rule",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3002
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.12 admin: remove_context_rule(0) naming the Default rule",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3002
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "P1.13 balances unchanged by the post-revoke attempts",
+      "expected": "{\"tIn\":890,\"tOut\":200}",
+      "observed": {
+        "tIn": 890,
+        "tOut": 200
+      },
+      "pass": true
+    },
+    {
+      "name": "P2.1 control: remove only the session rule",
+      "expected": "SUCCESS",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "9b3cdd2f51d03b6f2a16f320e0a9d31d537587d36716d0bd011e52b5704f6cfb",
+        "errorCodes": []
+      },
+      "pass": true
+    },
+    {
+      "name": "P2.2 orphanTokenRules finds the leftover token rule",
+      "expected": "[3]",
+      "observed": [
+        3
+      ],
+      "pass": true
+    },
+    {
+      "name": "P2.3 the key still moves IN to the router through the orphan",
+      "expected": "SUCCESS (why revoke must remove token rules)",
+      "observed": {
+        "ok": true,
+        "stage": "submitted",
+        "status": "SUCCESS",
+        "hash": "1df322992e1ce5a57ec1e497bb361a4d9f8da831b153a58ff415accdffa7ecb6",
+        "errorCodes": []
+      },
+      "pass": true
+    },
+    {
+      "name": "P2.4 orphan removed; orphanTokenRules empty",
+      "expected": "[]",
+      "observed": {
+        "removed": true,
+        "orphans": []
+      },
+      "pass": true
+    },
+    {
+      "name": "P2.5 the same transfer after removing the orphan",
+      "expected": "rejected",
+      "observed": {
+        "ok": false,
+        "stage": "simulation",
+        "errorCodes": [
+          3000
+        ]
+      },
+      "pass": true
+    }
+  ],
+  "txs": [
+    {
+      "label": "deploy OZ ed25519 verifier",
+      "hash": "1b3cff2204fa9a88f2fd33d2ddccd8254dfc73e437240c530b1026d18f08b2d7",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ recipient_guard policy",
+      "hash": "b2a63c975033a439eb4c3573da10300cd21844a6cc99997327a46d4b6c5fc461",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ spending_limit policy",
+      "hash": "ec83149c018f03c87e0098470ba771a1f3e72e27526671fc4df4a44e752ff0e5",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy fx-router (R1)",
+      "hash": "a7733573a9f007a86209dab381f7c7b8e5d5732f705ef448d192ba357b2b351d",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ smart account (owner key)",
+      "hash": "7c350d66ec9d89ec71273a64b5a3e036baae5d1befa4f21e092b882eaf04abf9",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract INPUU7",
+      "hash": "65aeade505f9d6f9dc43a3e955e7bd960508e0837210e415555eb05fc9d3bf0d",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract OUTPUU7",
+      "hash": "23f142b140191a157c5c430bde92326765fec629328614472f53f5c90c18ece8",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 1000 IN to the account",
+      "hash": "2055e3bfee1165ee366aec8e0e6638f584211a3beff9dacc12ed99db1ef57c13",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 10000 OUT to the router",
+      "hash": "996bd44fcf8529d07a8983b54f02a66fbdc61c3b119a42cbc73f6d604f5657a0",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: add_context_rule (token rule CBD45IUNDLEV4WY6KCHPSZT5KG7GB3756QCJBS7XP2FP723RZD4NFLRF)",
+      "hash": "aaf66e0b2efbc5fe5903e405031d5efc55c901cddf95b780875c4e09900af201",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: add_context_rule (session rule (pin))",
+      "hash": "1fd5744fa00599730936e513c95196025f37e3d3d0410afd8c2bfe85283e9ecf",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "session key: execute(router, swap)",
+      "hash": "c11475efcf0939ed69891b28fbda16460c2d3a7349ddd3ad5f841bbca6bafc8c",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "session key: IN.transfer(account → router, 10) via token rule",
+      "hash": "99bd307bfcbf5e139d390dae75685a35373176efb8c385a5eb82cd5b03c8780e",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: remove session rule 2",
+      "hash": "2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: remove token rule 1",
+      "hash": "b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: add_context_rule (token rule CBD45IUNDLEV4WY6KCHPSZT5KG7GB3756QCJBS7XP2FP723RZD4NFLRF)",
+      "hash": "763bb1817e21649faa0951653f93da5f0e833520c7141c47114d17bb0990706b",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: add_context_rule (session rule (pin))",
+      "hash": "4145abe47a1f8a41cb473c5e4dd199c25682f41270f0aed3f6d5e7e74abb8b69",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: remove session rule 4 only (control)",
+      "hash": "9b3cdd2f51d03b6f2a16f320e0a9d31d537587d36716d0bd011e52b5704f6cfb",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "session key: IN.transfer → router [orphan token rule]",
+      "hash": "1df322992e1ce5a57ec1e497bb361a4d9f8da831b153a58ff415accdffa7ecb6",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "owner: remove orphan token rule 3",
+      "hash": "7100cb07d47f4ac51a94a0b39bce9ad4c4119cbe8dee0ef9532bcb505381bb63",
+      "status": "SUCCESS"
+    }
+  ],
+  "events": [
+    {
+      "step": "setup",
+      "ok": true,
+      "summary": "Fresh OZ account CBKJ…G3KA with 1000 IN; router CBHT…Y3EP on R1 (swap pays 2× input, checks min_out). Uses the published CI-built guard CCOO…YKNS and the published CI-built pin CAGQ…UV3S."
+    },
+    {
+      "step": "session-install",
+      "ok": true,
+      "summary": "Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules 1, 2)."
+    },
+    {
+      "step": "session-swap",
+      "ok": true,
+      "summary": "Session key swap 100: accepted. IN 1000→900, OUT 0→200.",
+      "errorCodes": []
+    },
+    {
+      "step": "session-revoke",
+      "ok": true,
+      "summary": "Owner revoked the session key (session rule 2, token rule 1)."
+    },
+    {
+      "step": "session-install",
+      "ok": true,
+      "summary": "Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules 3, 4)."
+    }
+  ],
+  "finished": "2026-12-15T14:22:54.212Z"
+}

@@ -1,0 +1,243 @@
+{
+  "payer": "GBEJKZR5HMTUI4Q6XX57JU45LXVGGUA7HCJG5LLHYXW7THTOKTXHH3DC",
+  "contracts": {
+    "verifier": "CAS65BS6UUVH2DD74QKDBUTARJ4J3TE6OAWYNJ5QVM46XHO4YD3TK2JD",
+    "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "pin": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+    "rg": "CCE7GOCOJVS6OSLNEDCXT6JZSA4WUALDWUC5CWPSRA2TSRKRTAOYVZCT",
+    "sl": "CD2WLQ5A5GTXTUAV2MWNY57PFLTCZWECYGMY5PYH35FUPKSFWRHHMEB4",
+    "router": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM",
+    "account": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
+    "tIn": "CCHUN6E2T5XFB7HR5JDPZKC26Q7QZRYGF4Y4RLGZKPIABXIISMB4ETAN",
+    "tOut": "CBJUAJFXBONVFIKAVLFKQVADW3C6KABKJN7SVJ7ZA5QP36LLZOFZAC3S"
+  },
+  "wasm": {
+    "account": "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+    "verifier": "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d",
+    "rg": "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
+    "sl": "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+    "guard": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363",
+    "pin": "6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
+  },
+  "events": [
+    {
+      "at": "2026-12-15T14:12:54.913Z",
+      "step": "setup",
+      "ok": true,
+      "summary": "Fresh OZ account CC2K…5ECH with 1000 IN; router CAZ2…42IM on R1 (swap pays 2× input, checks min_out). Uses the published CI-built guard CCOO…YKNS and the published CI-built pin CAGQ…UV3S.",
+      "txs": [
+        {
+          "label": "deploy OZ ed25519 verifier",
+          "hash": "be22fab44422238bec76a38861fea407fa22d2b72b9524d7ce8840e001c97ba9",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "deploy OZ recipient_guard policy",
+          "hash": "b4e9c7fffd0fa9260c4769ea867f3713028f04eefc7408d565ffd2bfa747228d",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "deploy OZ spending_limit policy",
+          "hash": "45fcdecd17068718291c87df54ad0905dcbdaa71ab4037ea30cd444574be492a",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "deploy fx-router (R1)",
+          "hash": "a6ee27f0dfa968142f9748a8e3bf38202e3b97f86f8064bd1013a0e6ca696560",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "deploy OZ smart account (owner key)",
+          "hash": "6879db325459bdfc18859a9dbe6d0947a1b865283d6d04cc6485bd97d5c559de",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "create asset contract INDSDT",
+          "hash": "994083bdb1b2fe91bddf4fc3f204968d3b9773b2531dc21c89e64787d190fa05",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "create asset contract OUTDSDT",
+          "hash": "194245b4ea5b3990298e52f1b434c8db6f0e1c02d56b69623d9af92d8fbb124b",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "mint 1000 IN to the account",
+          "hash": "ffcfacc9f665f5471450be8ea22181601075f7cc6658ad423eb12b164acc36ba",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "mint 10000 OUT to the router",
+          "hash": "0d2759b1acb86575716050b8375a1effad18f53b8d9a00e72ca51335f2dbadd8",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:12:57.193Z",
+      "step": "sign",
+      "ok": true,
+      "summary": "Owner signed swap(100 IN, min_out 190) twice while the router runs R1: a stock entry, and a guarded entry pinned to R1 (17946cea…). The relayer holds both.",
+      "txs": []
+    },
+    {
+      "at": "2026-12-15T14:12:59.015Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input.",
+      "hash": "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab",
+      "errorCodes": [],
+      "txs": [
+        {
+          "label": "router.upgrade(R2)",
+          "hash": "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:09.754Z",
+      "step": "submit-stock",
+      "ok": true,
+      "summary": "Stock signature accepted. IN 1000→900, OUT 0→0.",
+      "hash": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+      "errorCodes": [],
+      "explain": [
+        "held tx (prepared before the upgrade): FAILED tx 3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+        "re-simulated with the same signed entry: SUCCESS"
+      ],
+      "txs": [
+        {
+          "label": "relayer submits the held tx (prepared before the upgrade)",
+          "hash": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+          "status": "FAILED"
+        },
+        {
+          "label": "relayer re-simulates with the same signed entry and submits",
+          "hash": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:15.691Z",
+      "step": "submit-guarded",
+      "ok": false,
+      "summary": "CODEPIN-guarded signature rejected; nothing moved. IN 900→900, OUT 0→0.",
+      "errorCodes": [
+        1
+      ],
+      "explain": [
+        "held tx (prepared before the upgrade): FAILED (#1) tx 8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
+        "re-simulation rejected (#1)",
+        "#1: CODEPIN guard: target executable differs from the signed hash"
+      ],
+      "txs": [
+        {
+          "label": "relayer submits the held tx (prepared before the upgrade)",
+          "hash": "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:19.917Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router restored to R1.",
+      "hash": "7345b1b5189ac6d422f8cda8a1dbae02bf804f5340a60e1776cb427c87005308",
+      "errorCodes": [],
+      "txs": [
+        {
+          "label": "router.upgrade(R1)",
+          "hash": "7345b1b5189ac6d422f8cda8a1dbae02bf804f5340a60e1776cb427c87005308",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:29.416Z",
+      "step": "session-install",
+      "ok": true,
+      "summary": "Owner installed a session key: may swap on the router only while it runs R1; IN spending limit 300; IN transfers only to the router (rules 1, 2).",
+      "txs": [
+        {
+          "label": "owner: add_context_rule (token rule CCHUN6E2T5XFB7HR5JDPZKC26Q7QZRYGF4Y4RLGZKPIABXIISMB4ETAN)",
+          "hash": "f0b3ab65cbe3d0df0a08d3224a7c97444bfedbb3da70ec6e52c4a1c460ba7882",
+          "status": "SUCCESS"
+        },
+        {
+          "label": "owner: add_context_rule (session rule (pin))",
+          "hash": "90a1e783031ff17c9aac3bfb75bb92afbc4a04e555665b7870f0b88cc6d5529f",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:31.618Z",
+      "step": "check",
+      "ok": true,
+      "summary": "codepin check: OK",
+      "explain": [],
+      "txs": []
+    },
+    {
+      "at": "2026-12-15T14:13:39.794Z",
+      "step": "session-swap",
+      "ok": true,
+      "summary": "Session key swap 100: accepted. IN 900→800, OUT 0→200.",
+      "hash": "52d72d1a7b0b33fd33e8f3683529a8f62511896eac28bc7dfa01195152126e6c",
+      "errorCodes": [],
+      "txs": [
+        {
+          "label": "session key: execute(router, swap)",
+          "hash": "52d72d1a7b0b33fd33e8f3683529a8f62511896eac28bc7dfa01195152126e6c",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:40.558Z",
+      "step": "session-steal",
+      "ok": false,
+      "summary": "Session key tries a direct IN transfer to another address: rejected.",
+      "errorCodes": [
+        3245
+      ],
+      "explain": [
+        "#3245: OZ recipient_guard: recipient not allowed"
+      ],
+      "txs": []
+    },
+    {
+      "at": "2026-12-15T14:13:43.878Z",
+      "step": "upgrade",
+      "ok": true,
+      "summary": "Router replaced with malicious R2: same interface, ignores min_out, keeps the input.",
+      "hash": "7dcd2a9bc130fdbaf296182fdebfc7c6ef5b3287ca00445c4f1709d277098774",
+      "errorCodes": [],
+      "txs": [
+        {
+          "label": "router.upgrade(R2)",
+          "hash": "7dcd2a9bc130fdbaf296182fdebfc7c6ef5b3287ca00445c4f1709d277098774",
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T14:13:46.090Z",
+      "step": "session-swap",
+      "ok": false,
+      "summary": "Session key swap 50: rejected. IN 800→800, OUT 200→200.",
+      "errorCodes": [
+        4106
+      ],
+      "explain": [
+        "#4106: CODEPIN pin: target executable not on the configured list"
+      ],
+      "txs": []
+    }
+  ]
+}

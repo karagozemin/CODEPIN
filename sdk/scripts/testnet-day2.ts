@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { Address, Keypair, Networks, Operation, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal } from "../src/ozAuth.js";
 import { Net, SimulationError, field, friendbot, invokeOp, simResources } from "../src/net.js";
+import { liveDeployment } from "../src/deployments.js";
 
 const W = new URL("../../target/wasm32v1-none/release/", import.meta.url);
 const net = new Net("https://soroban-testnet.stellar.org", Networks.TESTNET);
@@ -108,18 +109,20 @@ async function main() {
   const H1 = await upload("fx_target_v1.wasm");
   const H2 = await upload("fx_target_v2.wasm");
   const HM = await upload("fx_masquerade.wasm");
-  const HG = await upload("codepin_guard.wasm");
+  // The published CI-built, attested guard if it is live; else this checkout's build.
+  const dGuard = await liveDeployment(net, "guard");
+  const HG = dGuard?.wasm ?? (await upload("codepin_guard.wasm"));
   const HA = await upload("fx_oz_account.wasm");
   const HV = await upload("fx_oz_ed25519_verifier.wasm");
   const verifier = await deploy(HV);
-  const guard = await deploy(HG);
+  const guard = dGuard ? { id: dGuard.id, hash: dGuard.wasm } : await deploy(HG);
   const signer = ed25519Signer(verifier.id, owner);
   const account = await deploy(HA, [
     xdr.ScVal.scvString("owner"),
     xdr.ScVal.scvVec([signerScVal(signer)]),
     xdr.ScVal.scvMap([]),
   ]);
-  log.setup = { H: H1, H2, H_m: HM, H_guard: HG, H_oz_account: HA, H_oz_verifier: HV, verifier, guard, account };
+  log.setup = { H: H1, H2, H_m: HM, H_guard: HG, H_oz_account: HA, H_oz_verifier: HV, verifier, guard, guard_source: dGuard ? "published CI-built deployment" : "local build", account };
   const ACC = account.id;
 
   const actArgs = [addr(ACC), i128(100)];

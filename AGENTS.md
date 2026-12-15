@@ -13,12 +13,12 @@ Guidance for humans and coding agents working in this repo.
 
 - OpenZeppelin `stellar-contracts` at `1f88887cacd8b4788226db406dbee32527293858`, and `soroban-sdk = 28.0.0` (required by that OZ revision).
 - Rust 1.95.0, `wasm32v1-none`.
-- Build Wasm with `stellar contract build`. Plain `cargo build` is refused by SDK 28. Use stellar-cli 27.0.0 so the recorded fixture hashes stay stable. Send CAP-85 operations with stellar-cli ≥ 30.
+- Build Wasm with `stellar contract build`. Plain `cargo build` is refused by SDK 28. Published Wasm (deployed guard and pin) is built only by CI (`.github/workflows/ci.yml`, stellar-cli 30.0.1, SEP-0055 `source_repo` meta, GitHub build attestation); deploy only attested Wasm (`sdk/scripts/deploy-ci.ts`). The CLI version is embedded in each Wasm, so the Day 1–2 hashes in `docs/test-log.md` reproduce only with stellar-cli 27.0.0 (`make check-hashes-cli27`); changed 2026-12-15, see test log D2.20. Send CAP-85 operations with stellar-cli ≥ 30.
 - `@stellar/stellar-sdk` 17.4.0 (exact) in `sdk/`.
 
 ## Hash stability
 
-The recorded Wasm hashes in `docs/test-log.md` must reproduce. `///` doc comments in contracts go into the contract spec and change the hash, so use `//` in fixtures. After touching any contract, run `./scripts/build-fixtures.sh` and compare its output with the test log.
+The Day 1–2 Wasm hashes in `docs/test-log.md` must still reproduce with stellar-cli 27.0.0. `///` doc comments in contracts go into the contract spec and change the hash, so use `//` in fixtures. After touching any contract, run `./scripts/build-fixtures.sh`; changing the guard or pin needs a new CI build, attestation and deployment.
 
 ## Fixtures are test-only
 

@@ -18,8 +18,9 @@ import { readFileSync } from "node:fs";
 import { Address, Asset, Keypair, Networks, Operation, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal, type OzExternalSigner } from "../src/ozAuth.js";
 import { Net, SimulationError, field, friendbot, invokeOp, simResources, type SendResult } from "../src/net.js";
-import { KNOWN_WASM, checkSession, installSession, type PlannedCall, type SessionPlan } from "../src/session.js";
+import { checkSession, installSession, type PlannedCall, type SessionPlan } from "../src/session.js";
 import { fetchAccountSnapshot, executableOf } from "../src/chain.js";
+import { liveDeployment } from "../src/deployments.js";
 import { i128, sessionExecute } from "../src/calls.js";
 
 const W = new URL("../../target/wasm32v1-none/release/", import.meta.url);
@@ -121,10 +122,13 @@ async function main() {
   };
 
   // ------------------------------------------------------------ setup
+  const dPin = await liveDeployment(net, "pin");
+  log.pin_source = dPin ? { published: dPin } : "local build";
   const H = {
     account: await upload("fx_oz_account.wasm"),
     verifier: await upload("fx_oz_ed25519_verifier.wasm"),
-    pin: await upload("codepin_pin.wasm"),
+    // The published CI-built, attested pin if it is live; else this checkout's build.
+    pin: dPin?.wasm ?? (await upload("codepin_pin.wasm")),
     rg: await upload("fx_oz_recipient_guard_policy.wasm"),
     sl: await upload("fx_oz_spending_limit_policy.wasm"),
     r1: await upload("fx_router_v1.wasm"),
@@ -132,11 +136,8 @@ async function main() {
     t1: await upload("fx_target_v1.wasm"),
     vm: await upload("fx_masquerade.wasm"),
   };
-  if (H.pin !== KNOWN_WASM.codepinPin || H.rg !== KNOWN_WASM.ozRecipientGuardPolicy || H.sl !== KNOWN_WASM.ozSpendingLimitPolicy) {
-    throw new Error("uploaded policy hashes differ from KNOWN_WASM; rebuild with ./scripts/build-fixtures.sh");
-  }
   const verifier = await deploy(H.verifier);
-  const pin = await deploy(H.pin);
+  const pin = dPin?.id ?? (await deploy(H.pin));
   const rg = await deploy(H.rg);
   const sl = await deploy(H.sl);
   const router = await deploy(H.r1);
@@ -196,8 +197,9 @@ async function main() {
   log.install = { plan: json({ ...plan, session: { verifier: k1.verifier, keyData: hex(k1.keyData) } }), steps: json(inst1.steps), token_rule: T, session_rule: S };
 
   const check = async (label: string) => {
-    const snap = await fetchAccountSnapshot(net, relayer, account, [KNOWN_WASM.codepinPin], [KNOWN_WASM.ozRecipientGuardPolicy]);
-    const res = checkSession(snap);
+    // The checker trusts policies by Wasm hash: give it the builds this run uses.
+    const snap = await fetchAccountSnapshot(net, relayer, account, [H.pin], [H.rg]);
+    const res = checkSession(snap, { pinWasm: [H.pin], recipientGuardWasm: [H.rg] });
     say("check", label, res.ok, res.findings.map((f) => f.code));
     return json({ ...res, rules: snap.rules });
   };

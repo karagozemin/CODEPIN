@@ -1,0 +1,34 @@
+$ stellar contract info build --contract-id CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS --network testnet   # stellar-cli 30.0.1, 2026-12-15T14:26:12Z
+⚠️  This command displays information about the GitHub Actions run that attested to have built the wasm, and does not verify the source code. Please review the run, its workflow, and source code.
+ℹ️  Network: Test SDF Network ; September 2015
+🌎 Downloading contract spec: CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS
+ℹ️  Wasm Hash: 634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363
+ℹ️  Source Repo: github:karagozemin/CODEPIN
+ℹ️  Collecting GitHub attestation from https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363
+✅ Attestation found linked to GitHub Actions Workflow Run:
+     Repository: https://github.com/karagozemin/CODEPIN
+     Ref:        refs/heads/main
+     Path:       .github/workflows/ci.yml
+     Git Commit: 8e435cc9d83956f61454326c259765424672c5f7
+     Runner:     github-hosted
+     Run:        https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1
+🌎 View the workflow at https://github.com/karagozemin/CODEPIN/blob/8e435cc9d83956f61454326c259765424672c5f7/.github/workflows/ci.yml
+🌎 View the repo at https://github.com/karagozemin/CODEPIN/tree/8e435cc9d83956f61454326c259765424672c5f7
+
+$ stellar contract info build --contract-id CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S --network testnet   # stellar-cli 30.0.1, 2026-12-15T14:26:14Z
+⚠️  This command displays information about the GitHub Actions run that attested to have built the wasm, and does not verify the source code. Please review the run, its workflow, and source code.
+ℹ️  Network: Test SDF Network ; September 2015
+🌎 Downloading contract spec: CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S
+ℹ️  Wasm Hash: 6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a
+ℹ️  Source Repo: github:karagozemin/CODEPIN
+ℹ️  Collecting GitHub attestation from https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a
+✅ Attestation found linked to GitHub Actions Workflow Run:
+     Repository: https://github.com/karagozemin/CODEPIN
+     Ref:        refs/heads/main
+     Path:       .github/workflows/ci.yml
+     Git Commit: 8e435cc9d83956f61454326c259765424672c5f7
+     Runner:     github-hosted
+     Run:        https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1
+🌎 View the workflow at https://github.com/karagozemin/CODEPIN/blob/8e435cc9d83956f61454326c259765424672c5f7/.github/workflows/ci.yml
+🌎 View the repo at https://github.com/karagozemin/CODEPIN/tree/8e435cc9d83956f61454326c259765424672c5f7
+

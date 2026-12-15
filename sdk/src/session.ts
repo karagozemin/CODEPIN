@@ -21,12 +21,24 @@ const sym = (s: string) => xdr.ScVal.scvSymbol(s);
 const addr = (a: string) => Address.fromString(a).toScVal();
 const bytes = (hex: string) => xdr.ScVal.scvBytes(Buffer.from(hex, "hex"));
 
-/** Wasm hashes of the policy builds this SDK recognises (stellar-cli 27.0.0, rust 1.95.0). */
+/**
+ * Wasm hashes this SDK recognises by default.
+ * - codepinPin: the CI-built, attested pin deployed on testnet (README "Verify on chain").
+ * - OZ policies: the verbatim OZ examples as built for the Day 1–2 records (stellar-cli 27.0.0).
+ * The checker trusts a policy by its Wasm hash. Pass CheckOptions (or `codepin check
+ * --pin-wasm/--rg-wasm`) to recognise other builds, e.g. your own local build.
+ */
 export const KNOWN_WASM = {
-  codepinPin: "5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef",
+  codepinPin: "6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a",
   ozRecipientGuardPolicy: "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
   ozSpendingLimitPolicy: "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
 } as const;
+
+/** Pin builds recognised by default: the CI-built one, and the stellar-cli 27.0.0 build used on Day 1–2. */
+export const KNOWN_PIN_WASM: readonly string[] = [
+  KNOWN_WASM.codepinPin,
+  "5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef",
+];
 
 /** OZ `smart_account::MAX_NAME_SIZE` at 1f88887. */
 export const OZ_MAX_NAME_BYTES = 20;
@@ -256,7 +268,7 @@ export interface CheckResult {
  * Policies are recognised by Wasm hash, not by a caller-supplied address.
  */
 export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckResult {
-  const pinWasm = new Set(o.pinWasm ?? [KNOWN_WASM.codepinPin]);
+  const pinWasm = new Set(o.pinWasm ?? KNOWN_PIN_WASM);
   const rgWasm = new Set(o.recipientGuardWasm ?? [KNOWN_WASM.ozRecipientGuardPolicy]);
   const isPin = (p: string) => pinWasm.has(s.policyWasm[p] ?? "");
   const isRg = (p: string) => rgWasm.has(s.policyWasm[p] ?? "");
@@ -367,8 +379,8 @@ export function planSessionRevoke(account: string, sessionRule: number, tokenRul
 }
 
 /** Token rules of `sessionKeys` that remain after their session rule is gone (orphans). */
-export function orphanTokenRules(s: AccountSnapshot, formerSessionKeys: string[]): number[] {
-  const live = new Set(checkSession(s).sessionKeys);
+export function orphanTokenRules(s: AccountSnapshot, formerSessionKeys: string[], o: CheckOptions = {}): number[] {
+  const live = new Set(checkSession(s, o).sessionKeys);
   const former = new Set(formerSessionKeys.filter((k) => !live.has(k)));
   return s.rules
     .filter((r) => r.type.kind === "CallContract" && r.type.contract !== s.account && r.signers.some((k) => former.has(k)))

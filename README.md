@@ -25,36 +25,64 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
 
 ## Verify on chain
 
-Everything below is on the Stellar **testnet** (Protocol 30). Each contract's current executable and each transaction's outcome were re-checked on 2026-12-15 with `sdk/scripts/verify-onchain.ts`: 4 of 4 contracts and 13 of 13 transactions match (`docs/evidence/verify-onchain.json`). Testnet is reset from time to time; after a reset, stellar.expert's archive and `docs/evidence/` remain the record.
+The guard and the pin are built by CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) with stellar-cli 30.0.1 and Rust 1.95.0, following [SEP-0055](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). Each Wasm carries `source_repo=github:karagozemin/CODEPIN` in its contract meta, and GitHub publishes a signed build-provenance attestation for each one. The testnet contracts below were deployed from those exact Wasm files (test log D2.20).
 
-**Contracts.** Wasm hashes are reproducible with `make build` (stellar-cli 27.0.0).
+**Check that a deployed contract is the attested CI build.**
 
-| Contract | ID | Wasm hash (sha256) |
-|---|---|---|
-| CODEPIN guard (Day 2: R4(B), R5(B)) | [`CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV`](https://stellar.expert/explorer/testnet/contract/CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
-| CODEPIN guard (playground run, D2.14) | [`CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS`](https://stellar.expert/explorer/testnet/contract/CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
-| CODEPIN pin (D on testnet, D2.13) | [`CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6`](https://stellar.expert/explorer/testnet/contract/CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
-| CODEPIN pin (playground run, D2.14) | [`CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF`](https://stellar.expert/explorer/testnet/contract/CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
+1. One command, with stellar-cli 30 or newer: `stellar contract info build --contract-id <C…> --network testnet`. It reads the contract's Wasm hash and `source_repo` from chain, then fetches the GitHub attestation and prints the workflow, commit and run. Output for both contracts: `docs/evidence/cli-info-build.txt`.
+2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance.
+3. Optional, full signature check: download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
 
-**Key transactions.** "Failed" is the intended outcome where CODEPIN rejects.
+`cd sdk && npx tsx scripts/verify-onchain.ts` does step 2 for every row below, and checks each transaction's outcome on Horizon. Its last run (2026-12-15): all rows match (`docs/evidence/verify-onchain.json`). Testnet is reset from time to time; after a reset, stellar.expert's archive and `docs/evidence/` remain the record.
+
+| Contract | ID | Wasm hash (sha256) | Attestation |
+|---|---|---|---|
+| CODEPIN guard (CI-built) | [`CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS`](https://stellar.expert/explorer/testnet/contract/CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS) | `634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363` | [API](https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363) · [CI run](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489) · commit `8e435cc` |
+| CODEPIN pin (CI-built) | [`CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S`](https://stellar.expert/explorer/testnet/contract/CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S) | `6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a` | [API](https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a) · [CI run](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489) · commit `8e435cc` |
+
+**Key transactions** against these deployments. "FAILED" is the intended outcome where CODEPIN rejects.
 
 | What | Tx | On-chain result | Test log |
 |---|---|---|---|
-| R1 premise: signature made for H, re-simulated after the upgrade to H2, honored | [`58919352c69c…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740) | SUCCESS (ledger 6253709) | D2.6 |
-| fx-router: router replaced with malicious R2 | [`80d14533ebb3…`](https://stellar.expert/explorer/testnet/tx/80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb) | SUCCESS (ledger 6254683) | D2.14 |
-| fx-router stock signature: input lost (IN 1000→900, OUT 0) | [`e83e592d2ace…`](https://stellar.expert/explorer/testnet/tx/e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3) | SUCCESS (ledger 6254685) | D2.14 |
-| fx-router guarded signature: rejected by the guard (#1) | [`9f27c56e5d13…`](https://stellar.expert/explorer/testnet/tx/9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559) | FAILED (ledger 6254686) | D2.14 |
-| R4(B): guarded tx after the target's upgrade, rejected (#1) | [`5648b6e1be9e…`](https://stellar.expert/explorer/testnet/tx/5648b6e1be9e369ab192eec955b48a697aaec3c2a025febaeaaae82d15d466dc) | FAILED (ledger 6253714) | D2.6 |
-| R5(B): guarded call to a masquerading target, rejected (#1) | [`36df5b052d7f…`](https://stellar.expert/explorer/testnet/tx/36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429) | FAILED (ledger 6253718) | D2.6 |
-| D4a: session swap after the router's upgrade, rejected by the pin (#4106) | [`88c49745303c…`](https://stellar.expert/explorer/testnet/tx/88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108) | FAILED (ledger 6254597) | D2.13 |
-| D4b: session call to a masquerading target, rejected by the pin (#4106) | [`afb9f1c0e181…`](https://stellar.expert/explorer/testnet/tx/afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735) | FAILED (ledger 6254603) | D2.13 |
-| Session flow: install token rule (spending_limit + recipient_guard) | [`1c4a21362b8e…`](https://stellar.expert/explorer/testnet/tx/1c4a21362b8ef7b4ae1876e7a0107f6b0cd0dcbc7c0a5cf13e39b93b0f467005) | SUCCESS (ledger 6254588) | D2.13 |
-| Session flow: install session rule (pin) | [`6aa5082d30ce…`](https://stellar.expert/explorer/testnet/tx/6aa5082d30ce3b4589837817f6ea48ba2848fc72988eec9e4d521176308f6c1b) | SUCCESS (ledger 6254589) | D2.13 |
-| Session flow: session-key swap on the pinned router | [`e2c629527113…`](https://stellar.expert/explorer/testnet/tx/e2c6295271130476aeaca5624f689dd40926ff6276dabb86635917edb5c05426) | SUCCESS (ledger 6254593) | D2.13 |
-| Revocation: remove session rule (planSessionRevoke) | [`4960a2ad6441…`](https://stellar.expert/explorer/testnet/tx/4960a2ad6441048b907d148903ccd5648f85a4ff60db9055b525bc5fb0b7a551) | SUCCESS (ledger 6255072) | D2.17 |
-| Revocation: remove token rule (planSessionRevoke) | [`b2136411a974…`](https://stellar.expert/explorer/testnet/tx/b2136411a974278a42e75eb8db13c43201dd819f3e8508824fc5e22aca49c568) | SUCCESS (ledger 6255073) | D2.17 |
+| Deploy CODEPIN guard from the CI-built Wasm | [`df47900a0d15…`](https://stellar.expert/explorer/testnet/tx/df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d) | SUCCESS (ledger 6264043) | D2.20 |
+| Deploy CODEPIN pin from the CI-built Wasm | [`82d7a919144e…`](https://stellar.expert/explorer/testnet/tx/82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a) | SUCCESS (ledger 6264045) | D2.20 |
+| fx-router: router replaced with malicious R2 | [`af474df4ddaa…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab) | SUCCESS (ledger 6264065) | D2.20 |
+| fx-router stock signature: input lost (IN 1000→900, OUT 0) | [`e1e13fe23332…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | SUCCESS (ledger 6264067) | D2.20 |
+| fx-router guarded signature: rejected by the guard (#1) | [`8954f0670618…`](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f) | FAILED (ledger 6264068) | D2.20 |
+| R4(B): guarded tx after the target's upgrade, rejected (#1) | [`c9df80e21a9e…`](https://stellar.expert/explorer/testnet/tx/c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d) | FAILED (ledger 6264198) | D2.20 |
+| R5(B): guarded call to a masquerading target, rejected (#1) | [`7e9d3dd78ae1…`](https://stellar.expert/explorer/testnet/tx/7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3) | FAILED (ledger 6264202) | D2.20 |
+| D4a: session swap after the router's upgrade, rejected by the pin (#4106) | [`5d9d353ffea9…`](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d) | FAILED (ledger 6264104) | D2.20 |
+| D4b: session call to a masquerading target, rejected by the pin (#4106) | [`c91a668fcb96…`](https://stellar.expert/explorer/testnet/tx/c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233) | FAILED (ledger 6264110) | D2.20 |
+| Session flow: install token rule (spending_limit + recipient_guard) | [`327864462c7e…`](https://stellar.expert/explorer/testnet/tx/327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee) | SUCCESS (ledger 6264094) | D2.20 |
+| Session flow: install session rule (pin) | [`ead3ae59d08f…`](https://stellar.expert/explorer/testnet/tx/ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08) | SUCCESS (ledger 6264095) | D2.20 |
+| Session flow: session-key swap on the pinned router | [`b37cdb6f7843…`](https://stellar.expert/explorer/testnet/tx/b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2) | SUCCESS (ledger 6264100) | D2.20 |
+| Revocation: remove session rule (planSessionRevoke) | [`2467d042b6c3…`](https://stellar.expert/explorer/testnet/tx/2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278) | SUCCESS (ledger 6264173) | D2.20 |
+| Revocation: remove token rule (planSessionRevoke) | [`b9392e975f84…`](https://stellar.expert/explorer/testnet/tx/b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e) | SUCCESS (ledger 6264174) | D2.20 |
 
-Re-check it yourself: `cd sdk && npx tsx scripts/verify-onchain.ts`.
+<details><summary>Historical: Day 1–2 deployments built locally with stellar-cli 27.0.0</summary>
+
+These came before CI builds. They are not attested, and their hashes reproduce only with stellar-cli 27.0.0 (`make check-hashes-cli27` after building with that CLI; transcript in `docs/evidence/fresh-clone-transcript.txt`, test log D2.18). They are still re-checked by `verify-onchain.ts`.
+
+| Contract | ID | Wasm hash |
+|---|---|---|
+| CODEPIN guard (CLI 27.0.0, Day 2) | [`CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV`](https://stellar.expert/explorer/testnet/contract/CAAOC2PBKLFLKWLRHYADJWSGXQFBOTEQJCMUXWBVUEAO4OID7TT6MDXV) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
+| CODEPIN guard (CLI 27.0.0, D2.14) | [`CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS`](https://stellar.expert/explorer/testnet/contract/CBPSHTOQQLRXYAPQH3ZCR7TARK3HPKAX7EIXTXUTLQKJIY5QIQAKZSLS) | `08f2526656c61da89a4c48722a8bec272f3f0afb4faf65f6d615634fa1146364` |
+| CODEPIN pin (CLI 27.0.0, D2.13) | [`CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6`](https://stellar.expert/explorer/testnet/contract/CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
+| CODEPIN pin (CLI 27.0.0, D2.14) | [`CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF`](https://stellar.expert/explorer/testnet/contract/CACV3JCV6B6TJTDWSDKUAJBQMAVGJAGNYHS23LPIPOORS6KVNLLQHBKF) | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` |
+
+| What | Tx | Result | Test log |
+|---|---|---|---|
+| R1 premise: signature made for H, re-simulated after the upgrade to H2, honored | [`58919352c69c…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740) | SUCCESS | D2.6 |
+| fx-router stock signature: input lost | [`e83e592d2ace…`](https://stellar.expert/explorer/testnet/tx/e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3) | SUCCESS | D2.14 |
+| fx-router guarded signature: rejected (#1) | [`9f27c56e5d13…`](https://stellar.expert/explorer/testnet/tx/9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559) | FAILED | D2.14 |
+| R4(B): rejected (#1) | [`5648b6e1be9e…`](https://stellar.expert/explorer/testnet/tx/5648b6e1be9e369ab192eec955b48a697aaec3c2a025febaeaaae82d15d466dc) | FAILED | D2.6 |
+| R5(B): rejected (#1) | [`36df5b052d7f…`](https://stellar.expert/explorer/testnet/tx/36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429) | FAILED | D2.6 |
+| D4a: rejected by the pin (#4106) | [`88c49745303c…`](https://stellar.expert/explorer/testnet/tx/88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108) | FAILED | D2.13 |
+| D4b: rejected by the pin (#4106) | [`afb9f1c0e181…`](https://stellar.expert/explorer/testnet/tx/afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735) | FAILED | D2.13 |
+| Revocation: remove session rule | [`4960a2ad6441…`](https://stellar.expert/explorer/testnet/tx/4960a2ad6441048b907d148903ccd5648f85a4ff60db9055b525bc5fb0b7a551) | SUCCESS | D2.17 |
+| Revocation: remove token rule | [`b2136411a974…`](https://stellar.expert/explorer/testnet/tx/b2136411a974278a42e75eb8db13c43201dd819f3e8508824fc5e22aca49c568) | SUCCESS | D2.17 |
+
+</details>
 
 ## What CODEPIN does not claim
 
@@ -92,7 +120,7 @@ docs/                     test log, evidence, architecture decision
 
 - **OpenZeppelin `stellar-contracts` at `1f88887`** (v0.9.0-rc.1). Its `smart_account` module is the account model CODEPIN works with.
 - **`soroban-sdk = 28.0.0`, not 30.** OZ `1f88887` depends on soroban-sdk 28, and mixing SDK majors in one contract build isn't supported. SDK-28 contracts deploy and run on the Protocol 30 testnet (checks C1–C3 in the test log), including CAP-85 executable references.
-- **stellar-cli.** 27.0.0 is used to build Wasm, and the fixture hashes in the test log depend on it. **30.0.1 or newer** is needed to send CAP-85 operations on P30, because older CLIs can't decode the P30 XDR.
+- **stellar-cli.** CI builds the published Wasm with **30.0.1**, a checksum-pinned release binary. 30.0.1 or newer is also needed to send CAP-85 operations on P30. The Day 1–2 records were built with 27.0.0, and their hashes reproduce only with that CLI, because the CLI version is written into each Wasm.
 - **Rust 1.95.0** with target `wasm32v1-none` (`rust-toolchain.toml`).
 
 ## ⚠️ Test fixtures are not examples
@@ -111,9 +139,10 @@ Doc comments (`///`) in contracts become part of the contract spec, so they chan
 |---|---|---|
 | Node.js | 22.12 or newer | TypeScript SDK, tests, playground |
 | Rust | 1.95.0 with target `wasm32v1-none` | pinned in `rust-toolchain.toml`; rustup installs it on first use |
-| stellar-cli | **27.0.0** | builds the Wasm. The CLI writes its own version into every Wasm (`contractmetav0` `cliver`), so only 27.0.0 reproduces the recorded hashes and the contracts deployed on testnet (test log D2.18). |
+| stellar-cli | any recent (25.2.0 or newer; CI uses 30.0.1) | builds the Wasm (soroban-sdk 28 refuses plain `cargo build`) |
 | python3 | any 3.x | guard import check |
-| stellar-cli (optional) | 30.0.1 or newer | only for `scripts/c3-testnet.sh` (CAP-85 CLI operations) |
+
+The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes its own version into each Wasm, so a local build has different hashes from the deployed contracts. To check the deployed code, use the CI build attestations (see "Verify on chain"), not a local build.
 
 **One path from a fresh clone**
 
@@ -121,14 +150,14 @@ Doc comments (`///`) in contracts become part of the contract spec, so they chan
 git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
 make prereqs   # checks the tools above
 make setup     # npm ci in sdk/
-make build     # builds all 16 Wasm with stellar-cli, then checks them against scripts/wasm-hashes.txt
+make build     # builds all 16 Wasm with your stellar-cli
 make test      # Rust suite (real Ed25519 signatures, local host), TS SDK suite + typecheck, guard import check
 make demo      # web playground on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
 ```
 
-`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. If your default `stellar` is another version, use `make build STELLAR=/path/to/stellar-27.0.0`.
+`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. To use a specific CLI: `make build STELLAR=/path/to/stellar`.
 
-A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`.
+A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`. It was recorded with stellar-cli 27.0.0, before CI builds, and also checked the historical hashes.
 
 **Testnet evidence scripts** (from `sdk/`)
 
@@ -137,6 +166,7 @@ CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # R1, R4(
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # D: install, check, flow, D4
 npx tsx scripts/testnet-revoke.ts > out.json                           # planSessionRevoke end to end
 npx tsx scripts/verify-onchain.ts > out.json                           # re-checks "Verify on chain"
+npx tsx scripts/deploy-ci.ts <ci-wasm-dir> <run-id> > out.json         # deploys CI-built guard and pin (refuses unattested Wasm)
 npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
 ```
 

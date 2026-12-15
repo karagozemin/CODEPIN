@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * codepin check <account> [--source G...] [--rpc URL] [--passphrase P] [--json]
+ * codepin check <account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--json]
  *
  * Exit 0: no findings. Exit 1: findings (D is not safe on this account).
  * Exit 2: usage or network error. `--source` is any existing account, used
@@ -9,7 +9,7 @@
 import { Keypair, Networks } from "@stellar/stellar-sdk";
 import { Net } from "./net.js";
 import { fetchAccountSnapshot } from "./chain.js";
-import { KNOWN_WASM, checkSession } from "./session.js";
+import { KNOWN_PIN_WASM, KNOWN_WASM, checkSession } from "./session.js";
 
 function arg(name: string, def?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -19,7 +19,7 @@ function arg(name: string, def?: string): string | undefined {
 async function main(): Promise<number> {
   const [cmd, account] = process.argv.slice(2);
   if (cmd !== "check" || !account || !account.startsWith("C")) {
-    console.error("usage: codepin check <C... account> [--source G...] [--rpc URL] [--passphrase P] [--json]");
+    console.error("usage: codepin check <C... account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--json]");
     return 2;
   }
   const source = arg("source", process.env.CODEPIN_SOURCE);
@@ -28,8 +28,12 @@ async function main(): Promise<number> {
     return 2;
   }
   const net = new Net(arg("rpc", "https://soroban-testnet.stellar.org")!, arg("passphrase", Networks.TESTNET)!);
-  const snap = await fetchAccountSnapshot(net, Keypair.fromPublicKey(source), account, [KNOWN_WASM.codepinPin], [KNOWN_WASM.ozRecipientGuardPolicy]);
-  const res = checkSession(snap);
+  // Policies are trusted by Wasm hash. Defaults: the published pin builds and the OZ example build.
+  const list = (v?: string) => v?.split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const pinWasm = list(arg("pin-wasm")) ?? [...KNOWN_PIN_WASM];
+  const rgWasm = list(arg("rg-wasm")) ?? [KNOWN_WASM.ozRecipientGuardPolicy];
+  const snap = await fetchAccountSnapshot(net, Keypair.fromPublicKey(source), account, pinWasm, rgWasm);
+  const res = checkSession(snap, { pinWasm, recipientGuardWasm: rgWasm });
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify({ account, ...res, rules: snap.rules }, null, 2));
   } else {

@@ -1,0 +1,17 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "guard": {
+    "id": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "wasm": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363",
+    "deployTx": "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d",
+    "ciRun": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489",
+    "commit": "8e435cc9d83956f61454326c259765424672c5f7"
+  },
+  "pin": {
+    "id": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+    "wasm": "6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a",
+    "deployTx": "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a",
+    "ciRun": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489",
+    "commit": "8e435cc9d83956f61454326c259765424672c5f7"
+  }
+}
