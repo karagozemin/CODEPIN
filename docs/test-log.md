@@ -1079,3 +1079,11 @@ Date: 2026-12-15. Local host (D8) and one read-only testnet check.
 **Bug found and fixed in the same run.** The first attempt reported `TOKEN_RULE_WITHOUT_RECIPIENT_GUARD` on that account although its token rule has a recipient guard. Cause: the CLI's default trusted only the stellar-cli 27.0.0 build of OZ's recipient_guard (`00f88ab3…`), not the CI-built, attested one (`c1f4e846…`) that the playground deploys. The playground's own check passed because it supplies its actual hashes. The default now recognises both (`KNOWN_RG_WASM`); a unit test covers it.
 
 **Suites.** Rust 59 of 59 (D8 added), SDK 30 of 30, typecheck clean, clippy `-D warnings` and rustfmt clean.
+
+### D2.26 Wording: "spike" removed from the contracts and README
+
+Date: 2026-12-15. Documentation only; no new security result.
+
+- Removed "spike" and "not yet a release candidate" from the guard's and the pin's source comments and Cargo descriptions, and from the README. The README status now reads "submission, testnet only, not audited", and the "What is measured" table cites the current D2.20+ testnet transactions, with local-host tests and earlier runs in a separate column.
+- **Hashes unchanged.** Rebuilt both contracts with stellar-cli 30.0.1 and `--meta source_repo=github:karagozemin/CODEPIN`: guard `634d6cff…4363`, pin `6e1f4a48…e62a`, identical to the deployed, attested Wasm (comments and Cargo descriptions don't enter the Wasm).
+- Earlier test-log entries keep their original wording ("spike"), because they record what was true when they ran.

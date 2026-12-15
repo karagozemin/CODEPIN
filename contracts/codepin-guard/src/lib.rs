@@ -1,4 +1,4 @@
-//! CODEPIN Route Guard: Architecture B spike (Day 2). Not yet a release candidate.
+//! CODEPIN Route Guard (Architecture B): signature-bound executable pinning for one-off authorizations.
 //!
 //! `call(account, target, expected, func, args)`:
 //! 1. `account.require_auth()`: the account's signed tree contains this node,

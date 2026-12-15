@@ -1,6 +1,6 @@
 [package]
 name = "codepin-pin"
-description = "CODEPIN pin policy (Architecture D spike): configuration-bound executable pinning on the OZ account's own execute context."
+description = "CODEPIN pin policy (Architecture D): configuration-bound executable pinning on the OZ account's own execute context."
 edition.workspace = true
 version.workspace = true
 publish.workspace = true

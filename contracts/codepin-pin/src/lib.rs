@@ -1,4 +1,4 @@
-// CODEPIN pin policy: Architecture D spike.
+// CODEPIN pin policy (Architecture D).
 //
 // Installed on an OZ smart account's CallContract(<account itself>) rule, the
 // rule that covers the account's own `execute(target, target_fn, target_args)`
@@ -22,7 +22,7 @@
 // before). In every case it requires at least one authenticated signer.
 //
 // Function arguments are not constrained. StellarAsset targets never match
-// (their executable is not Wasm). Test-spike code; not audited.
+// (their executable is not Wasm). Not audited.
 #![no_std]
 use soroban_sdk::{
     auth::{Context, ContractContext},

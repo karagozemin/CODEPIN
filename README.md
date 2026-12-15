@@ -29,26 +29,27 @@ When you sign a Stellar smart-contract transaction, your signature covers *which
 
 **CODEPIN binds a Soroban authorization to the exact code that will run.**
 
-A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet (R1), and evaluates contracts that put the expected executable hash into what the signer signs.
+A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet, and provides two contracts that bind the expected executable hash to the authorization: the guard for one-off signatures and the pin policy for session keys.
 
 ## Status
 
-- **Work in progress** for Stellar Hacks: Full Orbit. Nothing here is audited.
-- **Architecture decided: B + D** ([`docs/ab-decision.md`](docs/ab-decision.md)). **B**, the Route Guard, handles one-off authorizations. **D**, a pin policy on an unmodified OZ account's own `execute` rule, handles standing session keys. D ships only because its configuration is made safe by the SDK installer and the `codepin check` checker.
+- **Submission for Stellar Hacks: Full Orbit, deployed on testnet only.** Not audited; don't use it on mainnet.
+- **Architecture: B + D** ([`docs/ab-decision.md`](docs/ab-decision.md)). **B**, the Route Guard, handles one-off authorizations. **D**, a pin policy on an unmodified OZ account's own `execute` rule, handles standing session keys. D ships only because its configuration is made safe by the SDK installer and the `codepin check` checker.
 - **[`docs/test-log.md`](docs/test-log.md) is the source of all results.** Every claim in this README links back to it, with commands, contract IDs and transaction hashes. Anything not in the test log is not a result.
 
-## What is measured so far
+## What is measured
 
-All results, commands, contract IDs and transaction hashes are in [`docs/test-log.md`](docs/test-log.md).
+Testnet evidence is against the current CI-built, attested deployments (test log D2.20 and later) unless marked otherwise. Every row also has local-host tests with real signatures (`make test`).
 
-| Claim | Evidence |
-|---|---|
-| A signature made for code H is accepted after an upgrade to H2, if the holder re-simulates | R1: local host, and P30 testnet tx `58919352…f740` |
-| A check made by the callee's account policy during `require_auth` can be passed by malicious code that swaps itself to the pinned hash first | R2 (local host); consistent with an independent host-level test |
-| The Route Guard spike rejects a changed target, and a masquerading target, **before the target runs** | R4(B), R5(B): local host, and testnet txs `5648b6e1…66dc`, `36df5b05…1429` (contract error #1) |
-| Demo: a stock swap signature loses its input after a malicious router upgrade; the guarded signature fails and nothing moves | D2.10 (local host) |
-| D: a session key's pinned swap is rejected after the router is replaced, and a masquerading target is rejected before it runs | D2.11 (local host); testnet txs `88c49745…cd22c108`, `afb9f1c0…9b38c3735` (pin error #4106), D2.13 |
-| D: the pin never weakens a rule's signer requirement | D5 (local host), D2.11 |
+| Claim | Testnet evidence | Local host, and notes |
+|---|---|---|
+| A normal signature is still honoured after the target's code is replaced, if the holder re-simulates | router replaced [`af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab), then the stock swap signature lost 100 IN [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) (D2.20) | R1, router demo. First shown on testnet in D2.6 ([`58919352…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740), before CI builds; uses no CODEPIN contract) |
+| A check made by the callee's account policy during `require_auth` can be passed by malicious code that swaps itself to the pinned hash first | none (host-level behaviour) | R2; consistent with an independent host-level test |
+| The guard rejects a changed target, and a masquerading target, **before the target runs** (error #1) | guarded swap [`8954f067…`](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f), R4(B) [`c9df80e2…`](https://stellar.expert/explorer/testnet/tx/c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d), R5(B) [`7e9d3dd7…`](https://stellar.expert/explorer/testnet/tx/7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3) (D2.20) | R4(B), R5(B), G5, G8 (CAP-85) |
+| D: a session key's swap is rejected after the router is replaced, and a masquerading target is rejected before it runs (error #4106) | D4a [`5d9d353f…`](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d), D4b [`c91a668f…`](https://stellar.expert/explorer/testnet/tx/c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233) (D2.20) | D4 |
+| D: the session flow works with a spending limit and a router-only recipient guard; after revocation the key can do nothing | install [`32786446…`](https://stellar.expert/explorer/testnet/tx/327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee) [`ead3ae59…`](https://stellar.expert/explorer/testnet/tx/ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08), swap [`b37cdb6f…`](https://stellar.expert/explorer/testnet/tx/b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2), revoke [`2467d042…`](https://stellar.expert/explorer/testnet/tx/2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278) [`b9392e97…`](https://stellar.expert/explorer/testnet/tx/b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e) (D2.20) | D flow, D6 |
+| D: the pin never weakens a rule's signer requirement | none | D5 |
+| D: the pin does not constrain arguments; the loss is bounded by the spending limit | `codepin check` warning on a testnet account (D2.25, read-only) | D8 |
 
 ## Verify on chain
 
@@ -133,7 +134,7 @@ These came before CI builds. They are not attested, and their hashes reproduce o
 ## Layout
 
 ```
-contracts/codepin-guard   Route Guard spike (Architecture B): stateless, no admin, no upgrade
+contracts/codepin-guard   Route Guard (Architecture B): stateless, no admin, no upgrade
 contracts/codepin-pin     Pin policy (Architecture D): configuration-bound, on the account's own execute rule
 sdk/                      TypeScript SDK (JS SDK 17.4.0): OZ auth entries; D session installer, revoke plan and
                           `codepin check`; B/D call builders

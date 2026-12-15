@@ -1,6 +1,6 @@
 [package]
 name = "codepin-guard"
-description = "CODEPIN Route Guard (Architecture B spike): signature-bound executable pinning for one-off authorizations."
+description = "CODEPIN Route Guard (Architecture B): signature-bound executable pinning for one-off authorizations."
 edition.workspace = true
 version.workspace = true
 publish.workspace = true

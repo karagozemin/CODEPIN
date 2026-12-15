@@ -1,4 +1,4 @@
-//! Architecture D spike: D1–D7 plus one standing-permission flow, local host.
+//! Architecture D (pin policy): D1–D8 plus one standing-permission flow, local host.
 //! Account: the verbatim OZ example account at 1f88887 (Wasm, stock
 //! `ExecutionEntryPoint::execute`). Pin: contracts/codepin-pin, installed on a
 //! CallContract(<account>) rule. Real Ed25519 signatures, explicit auth trees,

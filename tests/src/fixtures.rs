@@ -81,7 +81,7 @@ pub enum PinKey {
 /// TEST-ONLY callee-side pin policy used by R2: on enforce, requires the
 /// context's target to currently report `Executable::Wasm(pin)`. This is the
 /// minimal shape of a "configuration-bound" pin, used here to test whether
-/// it can be masqueraded. It is not the Architecture C spike.
+/// it can be masqueraded. It is not the (dropped) Architecture C policy.
 #[contract]
 pub struct TestPinPolicy;
 

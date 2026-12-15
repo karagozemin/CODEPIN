@@ -1,4 +1,4 @@
-//! Architecture B spike: R4(B)-R7(B), G4, G5, G6a/b on the local host.
+//! Architecture B (Route Guard): R4(B)-R7(B), G4, G5, G6a/b on the local host.
 //! Real Ed25519 signatures, explicit auth trees, no mock_all_auths.
 use codepin_tests::{
     fixtures::{Admin, Bundler, BundlerClient, OzAccount},
