@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.31)
+## Summary (as of D2.32)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -41,7 +41,7 @@ One row per test or group. The sections named in the last column hold the comman
 | D7, D7b | policies running after the pin can change the target before the call (limitation, also with the pin last) | documented | n/a | D2.11, D2.12 |
 | D8 | the pin doesn't constrain arguments; loss bounded by the spending limit | documented | `codepin check` warning (read-only) | D2.25 |
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
-| smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check` | n/a | CONFIRMED (success path) | D2.30 |
+| smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
@@ -1232,3 +1232,26 @@ Date: 2026-12-15. Testnet. `sdk/scripts/testnet-treasury.ts` with `GAP_SECONDS=1
 
 
 **On-chain re-check.** `npx tsx scripts/verify-onchain.ts` (with the three D2.31 rows added to its list and to the README "Verify on chain" table): all match, 2 of 2 contracts and every listed transaction (`docs/evidence/verify-onchain.json`).
+
+### D2.32 Pin rejection (D4) on the kit-created v0.8.0 account (testnet)
+
+Date: 2026-12-15. Testnet. `examples/smart-account-kit/run.ts`, now with a step 5 (`npm start`). It is a full new run of the example (new account), so steps 1–4 ran again.
+
+| Step | Result | Tx |
+|---|---|---|
+| `kit.createWallet()` | SUCCESS; account `CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P`, executable `wasm:c514d35e…` (stellar-accounts v0.8.0) | `6408487c08d2…` |
+| Guarded swap, passkey via `kit.signAuthEntry` | SUCCESS; IN 1000 → 900, OUT 0 → 200 | `bad6b7e17fc9…` |
+| `installSession` through `kit.rules.add` + `kit.signAndSubmitAdmin` | SUCCESS; token rule 1, session rule 2 | `f07e9e5836fa…`, `a90239e5c5eb…` |
+| Session-key swap through the pin | SUCCESS; IN 900 → 800, OUT 200 → 400 | `208ba19a35ec…` |
+| `codepin check` (CLI) | OK; 1 warning `PINNED_FN_TAKES_ADDRESS` (D8) | n/a |
+| 5a. A session-key swap is signed and prepared on R1 by a separate relayer key, then `router.upgrade(R2)` | upgrade SUCCESS; router runs R2 | `d9475c3da2e5…` |
+| 5b. The held swap is submitted after the upgrade | **FAILED, #4106** | `97d73fdb8a97…` |
+| 5c. A swap signed after the upgrade | rejected in simulation, **#4106** | none sent |
+| Balances across 5b–5c | unchanged: IN 800, OUT 400 | |
+
+**Attribution of 5b** (`docs/evidence/smart-account-kit-d4-diag.txt`). `account.execute` → `__check_auth` with `context_rule_ids [2, 1]`. The session key's `verify` returned `true`. The pin's `enforce` then failed with `Error(Contract, #4106)`, which the account escalated to `Error(Auth, InvalidAction)` at `require_auth`. No call to the router appears.
+
+**Result.** D4 holds on the kit's v0.8.0 account: the pin rejects a changed target before it runs. Not run on v0.8.0: D4b (masquerade) and D1–D3, D5.
+
+Raw output: `docs/evidence/smart-account-kit-testnet-d4.json` (`d4.pass: true`). The earlier D2.30 run stays in `docs/evidence/smart-account-kit-testnet.json`.
+

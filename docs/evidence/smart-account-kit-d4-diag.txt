@@ -1,0 +1,17 @@
+# Diagnostic events of the D2.32 held session swap on the kit-created v0.8.0 account (testnet), decoded from getTransaction; core_metrics lines omitted. Byte strings shortened to 16 hex digits.
+== 97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757 FAILED ledger 6267323
+    "fn_call" "e2c49c9e444f0c4a" "execute" | ["CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6","swap",["CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P","CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFV
+   e2c49c9e "fn_call" "e2c49c9e444f0c4a" "__check_auth" | ["86e087cfd7cb65f4",{"context_rule_ids":[2,1],"signers":{"External,CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4,184,104,133,188,100,153,214,197,41,2
+   e2c49c9e "fn_call" "0159b041b91017c7" "verify" | ["a8831c657ddc8b91","b86885bc6499d6c5","a7effe2d816bb52a"]
+   0159b041 "fn_return" "verify" | true
+   e2c49c9e "fn_call" "0d0d49cd76db67a9" "enforce" | [["Contract",{"args":["CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6","swap",["CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P","CBDMIKZV2KQ
+   0d0d49cd "error" {"type":"contract","code":4106} | ["failing with contract error",4106]
+   0d0d49cd "error" {"type":"contract","code":4106} | "escalating error to VM trap from failed host function call: fail_with_error"
+   0d0d49cd "log" | ["VM call trapped with HostError","enforce",{"type":"contract","code":4106}]
+   e2c49c9e "error" {"type":"contract","code":4106} | ["contract call failed","enforce",[["Contract",{"args":["CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6","swap",["CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQF
+   e2c49c9e "error" {"type":"contract","code":4106} | "escalating error to VM trap from failed host function call: call"
+   e2c49c9e "log" | ["VM call trapped with HostError","__check_auth",{"type":"contract","code":4106}]
+   e2c49c9e "error" {"type":"system","code":6,"value":"scecInvalidAction"} | ["failed account authentication with error","CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P",{"type":"contract","code":4106}]
+   e2c49c9e "error" {"type":"system","code":6,"value":"scecInvalidAction"} | "escalating error to VM trap from failed host function call: require_auth"
+   e2c49c9e "log" | ["VM call trapped with HostError","execute",{"type":"system","code":6,"value":"scecInvalidAction"}]
+    "host_fn_failed" {"type":"system","code":6,"value":"scecInvalidAction"} | null

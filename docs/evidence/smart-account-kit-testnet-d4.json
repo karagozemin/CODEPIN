@@ -1,0 +1,236 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "kit": {
+    "package": "smart-account-kit@0.11.1",
+    "accountWasm": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+    "webauthnVerifier": "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
+    "ed25519Verifier": "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4"
+  },
+  "payer": "GBA3WP5XIR2XMXWTYTSHR3A244KI4D736N6SXRCB323ZVEYV2WOLQI53",
+  "createWallet": {
+    "contractId": "CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P",
+    "success": true,
+    "hash": "6408487c08d2b29c6fe50cee09db912a1c12c2f0fa53473b000d1aa7321a7190"
+  },
+  "accountWasm": "wasm:c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+  "recordingSimulation": {
+    "entries": 1,
+    "sameTreeAsCodepin": true
+  },
+  "guardedSwap": {
+    "ok": true,
+    "stage": "submitted",
+    "status": "SUCCESS",
+    "hash": "bad6b7e17fc90d676f2fedb158bb4ae5f4a87bfb80aa767776f4aa91c6adf99d",
+    "ledger": 6267292,
+    "returnValue": "200",
+    "errorCodes": [],
+    "resources": {
+      "instructions": 7345446,
+      "diskReadBytes": 144,
+      "writeBytes": 968,
+      "minResourceFee": "1636193"
+    },
+    "before": {
+      "IN": 1000,
+      "OUT": 0
+    },
+    "after": {
+      "IN": 900,
+      "OUT": 200
+    }
+  },
+  "installSession": {
+    "tokenRules": [
+      1
+    ],
+    "sessionRule": 2,
+    "steps": [
+      {
+        "label": "token rule CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS",
+        "ok": true,
+        "ruleId": 1,
+        "detail": "f07e9e5836fab61c9e01db5ad5cc7c0a00a1cd7020af4d87e6f41c69d1d2bc37"
+      },
+      {
+        "label": "session rule (pin)",
+        "ok": true,
+        "ruleId": 2,
+        "detail": "a90239e5c5eb3f0cece96a250a6f0636daa61cd98ee3d6a4b289e165aa8d995c"
+      }
+    ],
+    "adminTxs": [
+      {
+        "label": "token rule CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS",
+        "hash": "f07e9e5836fab61c9e01db5ad5cc7c0a00a1cd7020af4d87e6f41c69d1d2bc37",
+        "success": true,
+        "ruleId": 1
+      },
+      {
+        "label": "session rule (pin)",
+        "hash": "a90239e5c5eb3f0cece96a250a6f0636daa61cd98ee3d6a4b289e165aa8d995c",
+        "success": true,
+        "ruleId": 2
+      }
+    ]
+  },
+  "sessionSwap": {
+    "ok": true,
+    "stage": "submitted",
+    "status": "SUCCESS",
+    "hash": "208ba19a35ec908c8d944503eac90bbb9a4c4addf2076938337d5db38f8b5dea",
+    "ledger": 6267310,
+    "returnValue": null,
+    "errorCodes": [],
+    "resources": {
+      "instructions": 6761758,
+      "diskReadBytes": 0,
+      "writeBytes": 1784,
+      "minResourceFee": "3467635"
+    },
+    "before": {
+      "IN": 900,
+      "OUT": 200
+    },
+    "after": {
+      "IN": 800,
+      "OUT": 400
+    }
+  },
+  "check": {
+    "ok": true,
+    "sessionRules": [
+      2
+    ],
+    "sessionKeys": [
+      "ext:CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4:b86885bc6499d6c529eb750b0668fe58e8be771c97e9f510c8ba2302eb147d05"
+    ],
+    "pinnedTargets": [
+      "CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6"
+    ],
+    "findings": [],
+    "warnings": [
+      {
+        "code": "PINNED_FN_TAKES_ADDRESS",
+        "ruleId": 2,
+        "target": "CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6",
+        "fn": "swap",
+        "message": "swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). The loss is bounded only by the token rule's spending limit."
+      }
+    ]
+  },
+  "checkCli": [
+    "account CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P: 3 rules, session rules [2], pinned targets [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6]",
+    "WARN PINNED_FN_TAKES_ADDRESS (rule 2, CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6.swap): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). The loss is bounded only by the token rule's spending limit.",
+    "OK"
+  ],
+  "d4": {
+    "upgrade": {
+      "ok": true,
+      "hash": "d9475c3da2e5c0647c6a526f8baa31e736860f7c68360eef2f1c3542d2c35134",
+      "routerNowR2": true
+    },
+    "held": {
+      "ok": false,
+      "stage": "submitted",
+      "status": "FAILED",
+      "hash": "97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757",
+      "ledger": 6267323,
+      "errorCodes": [
+        4106
+      ]
+    },
+    "freshAfterUpgrade": {
+      "ok": false,
+      "stage": "simulation",
+      "errorCodes": [
+        4106
+      ],
+      "message": "HostError: Error(Auth, InvalidAction)"
+    },
+    "balances": {
+      "before": {
+        "IN": 800,
+        "OUT": 400
+      },
+      "after": {
+        "IN": 800,
+        "OUT": 400
+      }
+    },
+    "pass": true
+  },
+  "contracts": {
+    "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "pin": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+    "router": "CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6",
+    "rg": "CDTH2QJRTZGSOII25FC566FZQJW3ISMZ7CQWNBUH7S64BELWSQFGCZ2R",
+    "sl": "CCGVI6JDNQWNPHHA62NZAHQXVAYNJNR2G2URPXYJR6552YHQOHGF44XW",
+    "tIn": "CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS",
+    "tOut": "CD4HEOFFAQ2GGLX5CRHTHVD52FI6YO4FH3IPEZUWM7QFONQ5V4NRDNX2",
+    "account": "CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P"
+  },
+  "wasm": {
+    "r1": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+    "rg": "00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9",
+    "sl": "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
+    "r2": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879"
+  },
+  "txs": [
+    {
+      "label": "deploy fx-router (R1)",
+      "hash": "0967649d03321a2dfd68e5eff142ff5131f5bd9765ec999625f92ab54b357a68",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ recipient_guard policy",
+      "hash": "cd1552327ecea6a6c48a3e60f2bb780bbf71d97cbdfab37eac8f6b75d7107e82",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy OZ spending_limit policy",
+      "hash": "6a0705d92f1fb62007fde441e353b93ef2172101bcc18898962b7c2abc3c4931",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract INP5XB",
+      "hash": "2af46c584a1bdf0cde05803411eadc3ddd761475ba3a829031a10777857b8d61",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "create asset contract OUTP5XB",
+      "hash": "6981847d560425f5d2c791015a908f0164caa6061419936483537c56fed4ea0b",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 10000 OUT to the router",
+      "hash": "645430e4ebba9290f0e568a2d9e80b4e7c0cb1e2bb32c7adc13a71cc92af1e7c",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "mint 1000 IN to the account",
+      "hash": "ec96d1fca567e347a189a35759881c4bec2b2f247fa98c5b6f04ef02c8f0f12c",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "guarded swap (passkey via kit)",
+      "hash": "bad6b7e17fc90d676f2fedb158bb4ae5f4a87bfb80aa767776f4aa91c6adf99d",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "session-key swap through the pin",
+      "hash": "208ba19a35ec908c8d944503eac90bbb9a4c4addf2076938337d5db38f8b5dea",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "router.upgrade(R2): malicious code (test fixture)",
+      "hash": "d9475c3da2e5c0647c6a526f8baa31e736860f7c68360eef2f1c3542d2c35134",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "session swap prepared on R1, submitted after the upgrade",
+      "hash": "97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757",
+      "status": "FAILED"
+    }
+  ]
+}

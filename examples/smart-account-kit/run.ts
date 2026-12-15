@@ -145,7 +145,7 @@ async function main() {
   out.payer = payer.publicKey();
 
   // Router world (CODEPIN fixtures) and the published, attested guard and pin.
-  const h = { r1: await ops.uploadIfMissing(wasm("fx_router_v1.wasm")), rg: await ops.uploadIfMissing(wasm("fx_oz_recipient_guard_policy.wasm")), sl: await ops.uploadIfMissing(wasm("fx_oz_spending_limit_policy.wasm")) };
+  const h: Record<string, string> = { r1: await ops.uploadIfMissing(wasm("fx_router_v1.wasm")), rg: await ops.uploadIfMissing(wasm("fx_oz_recipient_guard_policy.wasm")), sl: await ops.uploadIfMissing(wasm("fx_oz_spending_limit_policy.wasm")) };
   const guard = await liveDeployment(net, "guard");
   const pin = await liveDeployment(net, "pin");
   if (!guard || !pin) throw new Error("the published guard or pin is not live on testnet (deployments/testnet.json)");
@@ -253,6 +253,45 @@ async function main() {
   out.check = checkSession(snap, { pinWasm: [pin.wasm], recipientGuardWasm: [h.rg] });
   const sdkDir = new URL("../../sdk/", import.meta.url).pathname;
   out.checkCli = execFileSync("npx", ["tsx", "src/cli.ts", "check", c.account, "--source", payer.publicKey(), "--pin-wasm", pin.wasm, "--rg-wasm", h.rg], { cwd: sdkDir, encoding: "utf8" }).trim().split("\n");
+
+  // 5. D4 on the kit's v0.8.0 account: the router is replaced, and the session key's
+  //    swap must be rejected by the pin (#4106) before the router's new code runs.
+  //    a) a swap signed and prepared on R1, held by a relayer, submitted after the upgrade;
+  //    b) a fresh swap signed after the upgrade (rejected in simulation).
+  const relayer = Keypair.random();
+  await friendbot(relayer.publicKey());
+  const relay = new Ops(net, relayer, ops.txLog);
+  const sessionSwapEntry = async () =>
+    signOzAuthEntry({
+      account: c.account,
+      invocation: s.invocation,
+      nonce: randomNonce(),
+      expirationLedger: (await net.latestLedger()) + 1000,
+      networkPassphrase: net.passphrase,
+      ruleIds: [install.sessionRule, ...install.tokenRules],
+      signers: [session],
+    });
+  const heldEntry = await sessionSwapEntry();
+  const held = await net.prepare(relayer, invokeOp(s.contract, s.fn, s.args, [heldEntry]));
+  h.r2 = await ops.uploadIfMissing(wasm("fx_router_v2.wasm"));
+  const up = await ops.sourceCall(c.router, "upgrade", [xdr.ScVal.scvBytes(Buffer.from(h.r2, "hex"))], "router.upgrade(R2): malicious code (test fixture)");
+  const routerNow = ((await executableOf(net, c.router)) ?? "").replace(/^wasm:/, "");
+  const b5 = await balances();
+  const heldRes = await relay.submit(held.tx, undefined, "session swap prepared on R1, submitted after the upgrade");
+  const fresh = await ops.attempt(s.contract, s.fn, s.args, [await sessionSwapEntry()], "enforce", "session swap signed after the upgrade");
+  const a5 = await balances();
+  out.d4 = {
+    upgrade: { ok: up.ok, hash: up.hash, routerNowR2: routerNow === h.r2 },
+    held: heldRes,
+    freshAfterUpgrade: fresh,
+    balances: { before: b5, after: a5 },
+    pass:
+      up.ok && routerNow === h.r2 &&
+      !heldRes.ok && heldRes.status === "FAILED" && heldRes.errorCodes.includes(4106) &&
+      !fresh.ok && fresh.errorCodes.includes(4106) &&
+      a5.IN === b5.IN && a5.OUT === b5.OUT,
+  };
+  say("D4 on v0.8.0:", JSON.stringify({ held: [heldRes.status, heldRes.errorCodes, heldRes.hash], fresh: [fresh.stage, fresh.errorCodes], b5, a5 }));
 
   out.contracts = c;
   out.wasm = h;

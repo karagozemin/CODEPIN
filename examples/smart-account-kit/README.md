@@ -6,6 +6,7 @@ A small example of CODEPIN used from a wallet built on [`smart-account-kit`](htt
 2. **Guarded swap.** The CODEPIN SDK builds the authorization tree (`guardedCall`: guard → router.swap → token.transfer, with the router's Wasm hash in what is signed). The kit's passkey signs it (`kit.signAuthEntry`), and the swap is submitted.
 3. **Session key.** CODEPIN's `installSession` plans the token rule (recipient guard + spending limit) and the session rule (pin). Each rule is created with `kit.rules.add` and signed with the passkey through `kit.signAndSubmitAdmin`.
 4. **The session key swaps through the pin**, then **`codepin check`** runs on the account.
+5. **The router is replaced (D4).** A session-key swap signed and prepared while the router ran R1 is held by a relayer, then submitted after `router.upgrade(R2)`; a second swap is signed after the upgrade. The pin must reject both (#4106) before the router's new code runs.
 
 ## Run
 
@@ -15,7 +16,7 @@ From the repository root, once: `make setup build` (the CODEPIN SDK's dependenci
 cd examples/smart-account-kit && npm ci && npm start > out.json
 ```
 
-It needs testnet access and friendbot. A recorded run is in [`docs/evidence/smart-account-kit-testnet.json`](../../docs/evidence/smart-account-kit-testnet.json) (test log D2.30).
+It needs testnet access and friendbot. Recorded runs: [`docs/evidence/smart-account-kit-testnet-d4.json`](../../docs/evidence/smart-account-kit-testnet-d4.json) (all five steps, test log D2.32) and [`docs/evidence/smart-account-kit-testnet.json`](../../docs/evidence/smart-account-kit-testnet.json) (steps 1–4, D2.30).
 
 ## Where the kit needed a workaround
 
@@ -32,6 +33,21 @@ It needs testnet access and friendbot. A recorded run is in [`docs/evidence/smar
 - **Nested entries.** A recording simulation of the guarded swap returned the same authorization tree that CODEPIN builds, including the nested token transfer (`recordingSimulation.sameTreeAsCodepin: true`).
 - **Mutation checks.** The kit's mutation check doesn't block the guarded call: its root is `guard.call`, not a call on the account.
 
+## The kit already pins its own account code
+
+Before it signs, the kit reads the smart account's current Wasm hash and refuses to sign if that hash isn't in its `acceptedWasmHashes` list (`WalletCodeNotAcceptedError`) or has no known authorization digest scheme (`AuthDigestSchemeError`); see `resolveAuthDigestScheme` in the package's `dist/kit/auth-digest-scheme.js`, 0.11.1. So a wallet built on the kit won't sign for account code it can't map.
+
+CODEPIN applies the same idea to the **target** of the call: the code the signature is for is named by hash, and anything else is refused. Two differences:
+- the kit checks the wallet's own code, off-chain, when it signs;
+- CODEPIN's check runs on-chain, right before the target is called, so it also covers what changes between signing and execution (the guard for one-off signatures, the pin for session keys).
+
 ## Versions
 
-The kit's account runs stellar-accounts **v0.8.0**, while CODEPIN's tests and the pin target OZ `1f88887` (v0.9.0-rc.1). Their interfaces differ only in the account constructor, which v0.8.0 calls without a `name`; the `ContextRule` type and the rule functions are identical. In the recorded run, the pin, recipient_guard and spending_limit policies (built from `1f88887`) installed and enforced on the v0.8.0 account. That run covers the success path only: the pin's rejections were tested on the `1f88887` account, not on v0.8.0.
+The kit's account runs stellar-accounts **v0.8.0**, while CODEPIN's tests and the pin target OZ `1f88887` (v0.9.0-rc.1). Their interfaces differ only in the account constructor, which v0.8.0 calls without a `name`; the `ContextRule` type and the rule functions are identical. In the recorded runs, the pin, recipient_guard and spending_limit policies (built from `1f88887`) installed and enforced on the v0.8.0 account.
+
+**Rejection path on v0.8.0 (D2.32).** After the router was replaced ([`d9475c3d…`](https://stellar.expert/explorer/testnet/tx/d9475c3da2e5c0647c6a526f8baa31e736860f7c68360eef2f1c3542d2c35134)):
+- the held session-key swap failed on chain with the pin's **#4106** ([`97d73fdb…`](https://stellar.expert/explorer/testnet/tx/97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757)). The error comes from the pin's `enforce` inside the account's `__check_auth`, and the router's `swap` was never called ([`docs/evidence/smart-account-kit-d4-diag.txt`](../../docs/evidence/smart-account-kit-d4-diag.txt));
+- a swap signed after the upgrade was rejected in simulation with #4106;
+- balances were unchanged (IN 800, OUT 400).
+
+The masquerade case (D4b) and the other pin rejections (D1–D3, D5) were tested on the `1f88887` account only.

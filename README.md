@@ -226,7 +226,7 @@ make verify-build STELLAR=/path/to/stellar-30.0.1   # optional: deployed guard a
 
 A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`. It was recorded with stellar-cli 27.0.0, before CI builds, and also checked the historical hashes.
 
-**With a wallet kit.** [`examples/smart-account-kit`](examples/smart-account-kit) creates an account with `smart-account-kit` 0.11.1, signs a guarded swap with its passkey, installs a session key through it and runs `codepin check` (testnet; test log D2.30). Its README lists each place the kit needed a workaround.
+**With a wallet kit.** [`examples/smart-account-kit`](examples/smart-account-kit) creates an account with `smart-account-kit` 0.11.1, signs a guarded swap with its passkey, installs a session key through it and runs `codepin check`, then replaces the router and shows the pin rejecting the session key's swap (#4106) on the kit's v0.8.0 account (testnet; test log D2.30, D2.32). Its README lists each place the kit needed a workaround.
 
 **Testnet evidence scripts** (from `sdk/`)
 
