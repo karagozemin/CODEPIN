@@ -98,6 +98,13 @@ D ships only if its safety doesn't depend on users configuring it correctly. Con
 3. **D7.** Test whether installing the pin as the last policy on its rule closes the window. If it does, the installer enforces that. If it doesn't, D7 stays a limitation, and the guard is the stronger path when the window matters.
 4. **Testnet.** Re-run D4 and the session-key flow on testnet, with the recipient guard.
 
+**Status (2026-12-15):**
+1. Installer: done (SDK `installSession`, `planSessionInstall`). Unit-tested, and used on testnet (D2.13).
+2. Checker: done (`checkSession`, `codepin check`). Unit-tested; on testnet it detected `KEY_HAS_TARGET_RULE` and passed the clean configuration (D2.13).
+3. D7: tested (D2.12). Installing the pin last does **not** close the window, because policies on later contexts run after it. D7 stays a limitation; the checker still requires the pin to be last.
+4. Testnet: D4a, D4b and the session-key flow with recipient_guard all done (D2.13).
+5. Extra residual found on testnet: revocation must also remove the key's token rules. Addressed by SDK `planSessionRevoke` and `orphanTokenRules`, unit-tested only.
+
 **Timebox:** if 1–4 aren't done and diagnosed by **2026-12-20**, D moves to future work and B ships alone. No scope growth beyond this.
 
 ### 4.3 D's limitations (shipped with D, stated in the README)
@@ -105,7 +112,7 @@ D ships only if its safety doesn't depend on users configuring it correctly. Con
 1. **D7: a window between the check and the invoke.** Policies that run after the pin on the same authorization can change the target before `execute` invokes it, and the changed code runs (D2.11 D7). B has only host code in that window.
 2. **The token rule allows direct transfers.** The `CallContract(token)` rule a session key needs for nested transfers also lets the key sign direct transfers that never pass the pin. A `recipient_guard` limited to the pinned targets closes this (D2.11, D6 extra case); the installer and checker enforce it (§4.2).
 3. **D2 depends on configuration.** If the owner gives the key any rule covering a pinned target, the key can call the target directly and the pin doesn't apply. The checker detects this; the pin can't prevent it.
-4. **Local-host evidence only so far.** D hasn't run on testnet; §4.2 item 4 covers this.
+4. **Revocation must remove token rules too.** A key's leftover token rule still allows transfers to the pinned targets up to its limit (D2.13). The SDK's revoke plan removes them, but an owner who removes only the session rule leaves that path open.
 
 D is configuration-bound. It checks the account's configuration when the authorization runs, not something the signer signed. It never claims to stop an upgrade, only to refuse authorizing a call while the target's code isn't on the configured list.
 

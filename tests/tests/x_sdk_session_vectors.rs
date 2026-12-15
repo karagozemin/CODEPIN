@@ -41,7 +41,7 @@ fn write_session_vectors() {
     ];
     let token_args: std::vec::Vec<Val> = std::vec![
         ContextRuleType::CallContract(a(TOKEN)).into_val(&e),
-        String::from_str(&e, "codepin-session-token").into_val(&e),
+        String::from_str(&e, "cp-session-t").into_val(&e),
         Option::<u32>::None.into_val(&e),
         vec![&e, signer.clone()].into_val(&e),
         token_policies.into_val(&e),
@@ -54,7 +54,7 @@ fn write_session_vectors() {
     let session_policies: Map<Address, Val> = map![&e, (a(PIN), cfg.into_val(&e))];
     let session_args: std::vec::Vec<Val> = std::vec![
         ContextRuleType::CallContract(a(ACCOUNT)).into_val(&e),
-        String::from_str(&e, "codepin-session").into_val(&e),
+        String::from_str(&e, "cp-session").into_val(&e),
         Option::<u32>::None.into_val(&e),
         vec![&e, signer].into_val(&e),
         session_policies.into_val(&e),

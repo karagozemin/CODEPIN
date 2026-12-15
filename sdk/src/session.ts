@@ -28,6 +28,9 @@ export const KNOWN_WASM = {
   ozSpendingLimitPolicy: "566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b",
 } as const;
 
+/** OZ `smart_account::MAX_NAME_SIZE` at 1f88887. */
+export const OZ_MAX_NAME_BYTES = 20;
+
 export interface PinTarget {
   contract: string;
   wasmHashes: string[];
@@ -134,7 +137,12 @@ export function planSessionInstall(p: SessionPlan): PlannedCall[] {
     if (tokens.has(r.token)) throw new PlanError(`duplicate token rule ${r.token}`);
     tokens.add(r.token);
   }
-  const name = p.name ?? "codepin-session";
+  const name = p.name ?? "cp-session";
+  const tokenName = `${name}-t`;
+  // OZ rejects rule names over MAX_NAME_SIZE = 20 bytes (#3015 NameTooLong).
+  for (const n of [name, tokenName]) {
+    if (Buffer.byteLength(n, "utf8") > OZ_MAX_NAME_BYTES) throw new PlanError(`rule name "${n}" exceeds ${OZ_MAX_NAME_BYTES} bytes`);
+  }
   // Recipients in host address order, so the encoding doesn't depend on input order.
   const recipients = xdr.ScVal.scvVec(
     [...targets]
@@ -156,7 +164,7 @@ export function planSessionInstall(p: SessionPlan): PlannedCall[] {
       label: `token rule ${r.token}`,
       contract: p.account,
       fn: "add_context_rule",
-      args: addContextRuleArgs(xdr.ScVal.scvVec([sym("CallContract"), addr(r.token)]), `${name}-token`, p.validUntil, p.session, policies),
+      args: addContextRuleArgs(xdr.ScVal.scvVec([sym("CallContract"), addr(r.token)]), tokenName, p.validUntil, p.session, policies),
     };
   });
   // The pin is the only policy on the session rule, hence the last. Its
@@ -296,4 +304,73 @@ export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckRes
     pinnedTargets: [...targets],
     findings,
   };
+}
+
+// ---------------------------------------------------------------- install
+
+export interface InstallStep {
+  label: string;
+  ok: boolean;
+  ruleId?: number;
+  detail: unknown;
+}
+
+export class InstallError extends Error {
+  constructor(
+    message: string,
+    readonly steps: InstallStep[],
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Runs the planned calls in order and stops at the first failure. Token rules
+ * (with their recipient guards) come first and the pin rule last, so a failed
+ * install can leave guarded token rules behind, never a pin whose key has an
+ * unguarded token rule. `submit` signs with the owner and submits one call; it
+ * returns the created rule id, or throws.
+ */
+export async function installSession(
+  plan: SessionPlan,
+  submit: (call: PlannedCall) => Promise<{ ruleId: number; detail?: unknown }>,
+): Promise<{ tokenRules: number[]; sessionRule: number; steps: InstallStep[] }> {
+  const calls = planSessionInstall(plan);
+  const steps: InstallStep[] = [];
+  for (const c of calls) {
+    try {
+      const r = await submit(c);
+      if (!Number.isInteger(r.ruleId)) throw new Error("no rule id returned");
+      steps.push({ label: c.label, ok: true, ruleId: r.ruleId, detail: r.detail });
+    } catch (e) {
+      steps.push({ label: c.label, ok: false, detail: String((e as Error)?.message ?? e) });
+      throw new InstallError(`install stopped at "${c.label}"; created rules: [${steps.filter((x) => x.ok).map((x) => x.ruleId).join(", ")}]`, steps);
+    }
+  }
+  const ids = steps.map((x) => x.ruleId!);
+  return { tokenRules: ids.slice(0, -1), sessionRule: ids[ids.length - 1], steps };
+}
+
+/**
+ * Revocation must remove the key's token rules too: a token rule left behind
+ * still lets the key transfer to the recipient-guard allowlist (the pinned
+ * targets) up to its limit, with no session rule involved (test log D2.13).
+ * Order: the session rule first (stops pinned execution), then the token rules.
+ */
+export function planSessionRevoke(account: string, sessionRule: number, tokenRules: number[]) {
+  return [sessionRule, ...tokenRules].map((id) => ({
+    label: id === sessionRule ? `remove session rule ${id}` : `remove token rule ${id}`,
+    contract: account,
+    fn: "remove_context_rule" as const,
+    args: [xdr.ScVal.scvU32(id)],
+  }));
+}
+
+/** Token rules of `sessionKeys` that remain after their session rule is gone (orphans). */
+export function orphanTokenRules(s: AccountSnapshot, formerSessionKeys: string[]): number[] {
+  const live = new Set(checkSession(s).sessionKeys);
+  const former = new Set(formerSessionKeys.filter((k) => !live.has(k)));
+  return s.rules
+    .filter((r) => r.type.kind === "CallContract" && r.type.contract !== s.account && r.signers.some((k) => former.has(k)))
+    .map((r) => r.id);
 }

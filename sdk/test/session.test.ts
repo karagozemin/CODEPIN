@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Keypair } from "@stellar/stellar-sdk";
-import { KNOWN_WASM, PlanError, checkSession, planSessionInstall, type AccountSnapshot, type SessionPlan } from "../src/session.js";
+import { InstallError, KNOWN_WASM, orphanTokenRules, planSessionRevoke, PlanError, checkSession, installSession, planSessionInstall, type AccountSnapshot, type SessionPlan } from "../src/session.js";
 
 const v = JSON.parse(readFileSync(new URL("./session-vectors.json", import.meta.url), "utf8"));
 const key = Keypair.fromRawEd25519Seed(Buffer.alloc(32, v.session_key_seed_byte));
@@ -31,6 +31,32 @@ test("installer: session rule args match Rust; pin is the only policy; installed
   const calls = planSessionInstall(plan());
   assert.equal(calls[1].label, "session rule (pin)");
   assert.deepEqual(calls[1].args.map((a) => a.toXDR("base64")), v.session_rule_args_b64);
+});
+
+test("installer refuses rule names over OZ's 20-byte limit", () => {
+  const p = plan();
+  p.name = "x".repeat(19); // token rule name gets "-t": 21 bytes
+  assert.throws(() => planSessionInstall(p), /exceeds 20 bytes/);
+});
+
+test("installSession stops at the first failure; the pin rule is never submitted after a failed token rule", async () => {
+  const submitted: string[] = [];
+  await assert.rejects(
+    installSession(plan(), async (c) => {
+      submitted.push(c.label);
+      if (c.label.startsWith("token rule")) throw new Error("simulated #3015");
+      return { ruleId: 9 };
+    }),
+    InstallError,
+  );
+  assert.deepEqual(submitted, [`token rule ${v.token}`]);
+});
+
+test("installSession returns token rules then the session rule", async () => {
+  let id = 4;
+  const r = await installSession(plan(), async () => ({ ruleId: id++ }));
+  assert.deepEqual(r.tokenRules, [4]);
+  assert.equal(r.sessionRule, 5);
 });
 
 test("installer refuses a token rule without recipient_guard", () => {
@@ -112,4 +138,16 @@ test("checker: rules of other keys are not session concerns", () => {
   const s = snap();
   s.rules.push({ id: 5, type: { kind: "CallContract", contract: "ROUTER" }, signers: [OWNER], policies: [] });
   assert.equal(checkSession(s).ok, true);
+});
+
+test("revoke removes the session rule first, then the token rules", () => {
+  const calls = planSessionRevoke("CACC", 2, [1]);
+  assert.deepEqual(calls.map((c) => c.label), ["remove session rule 2", "remove token rule 1"]);
+});
+
+test("orphanTokenRules finds a revoked key's leftover token rule", () => {
+  const s = snap();
+  s.rules = s.rules.filter((r) => r.id !== 2); // session rule removed, token rule 1 left
+  assert.deepEqual(orphanTokenRules(s, [K]), [1]);
+  assert.deepEqual(orphanTokenRules(snap(), [K]), []);
 });

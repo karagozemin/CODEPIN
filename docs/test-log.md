@@ -653,3 +653,73 @@ Diagnosis: `do_check_auth` enforces policies context by context. The `execute` c
 Consequence: D7 stays a recorded limitation. Requiring "pin last" closes only the same-rule part of the window. The checker still requires it, but it isn't a fix. When the window matters, the guard (B) is the stronger path: only host code runs between its check and the invoke.
 
 **Session-key flow, re-run with recipient_guard** (`d_flow_session_key_swaps_on_pinned_router_end_to_end`). The token rule now carries `spending_limit` 300 **and** `recipient_guard` (recipients = [router]), installed by the owner's real signatures. Steps 1–7 give the same results as D2.11. Added step 5b: k1 signs a direct `t_in.transfer(account, thief, 50)`, which never touches the pin. Result: **rejected `#3245` `RecipientNotAllowed`; thief balance 0.**
+
+### D2.13 Architecture D on testnet: SDK installer, `codepin check`, session-key flow with recipient_guard, D4
+
+Date: 2026-12-15. **P30 testnet.** Command: `CODEPIN_ADMIN_SECRET="$(stellar keys show <alias>)" npx tsx scripts/testnet-d.ts > ../docs/evidence/d-testnet.json` (run from `sdk/`).
+Raw output: `docs/evidence/d-testnet.json` (every tx hash, ledger, simulated resources and diagnostics); CLI output in `docs/evidence/d-testnet-cli-check.txt`.
+Real Ed25519 signatures. The owner signs each configuration call; session keys sign their own calls. A fresh relayer key pays and submits.
+
+**Diagnosis of two earlier attempts (not used as results):**
+1. **First attempt.** The SDK's token-rule call was rejected in simulation with OZ `#3015` `NameTooLong`: the default name `codepin-session-token` is 21 bytes, and OZ's `MAX_NAME_SIZE` is 20. The script's own helper swallowed the failure and went on to install the pin rule. That is exactly the ordering the installer exists to prevent.
+   Fixes, both in the SDK:
+   - `planSessionInstall` validates names against OZ's limit (defaults are now `cp-session` and `cp-session-t`);
+   - new `installSession` stops at the first failed call; it is unit-tested to never submit the pin rule after a failed token rule.
+2. **Second attempt.** It ran fully, but simulation rejections were recorded only as the top-level `Error(Auth, InvalidAction)`. The script now also reads the diagnostic events the RPC returns with a failed simulation.
+
+The results below come from the third run, which used the fixed SDK.
+
+**Deployments** (all Wasm verbatim or as built by `./scripts/build-fixtures.sh`; hashes checked against the SDK's `KNOWN_WASM` before use):
+
+| Contract | ID | Wasm |
+|---|---|---|
+| OZ account (owner on Default rule 0) | `CDCNKQ5DMUAW7SDUYLJACWHR45EHZYVRX7RRVDQUZOCW3GR6AE6KGWGF` | `0f9489e1…` |
+| codepin-pin | `CBR5N6KERHYUKFAYPOCCBAWPOZAJZAPL7L2KAR55NHXOHPQDYQPA6IY6` | `5d5f144d…` |
+| OZ recipient-guard policy example | `CBEC32BG3JPPC5GOGKEYQCQF2QCYM5N4RPA5WDQXHPK663PWN3KS2E72` | `00f88ab3…` |
+| OZ spending-limit policy example | `CCUG4JTS3GTCZANK7YPT2ZOQ5OBM3I5V23ZIEQ34RR6C6G2SCRNMOQSY` | `566bb5e1…` |
+| fx-router (R1) | `CDRWQBC6K7KW53MGWA5QZG67Z2R2F7FF4Q2PFCL2FOFKFNMAT5QFPGEP` | `17946cea…` / R2 `7350268a…` |
+| t_in, t_out (SACs issued by the admin key) | `CCUWPIYHJ7XFMP7V2XCNMLSRNNNKRHT4COMR5ZSJPX4KQ5L7TOS2OA4S`, `CCS6NKQRYNEV73SLVRZ7KXJ4XACBEXWAL22FFVR5P2TU6PBA7PIF2VYY` | — |
+
+**Install with the SDK installer (`installSession`).**
+1. Token rule (id 1): `CallContract(t_in)`, k1, `recipient_guard` [router] + `spending_limit` 300/17280 ledgers. Tx `1c4a2136…f467005`, ledger 6254588.
+2. Session rule (id 2): `CallContract(account)`, k1, pin {router → [R1], [swap]}, the only policy. Tx `6aa5082d…308f6c1b`, ledger 6254589.
+
+**Checker (`checkSession` over `fetchAccountSnapshot`, reading the ledger):**
+
+| State | Result |
+|---|---|
+| after install | **ok**, no findings |
+| owner adds rule 3: `CallContract(router)` for k1 (tx `013bfa0c…e8ad7ef6`) | **fails**: `KEY_HAS_TARGET_RULE` (rule 3) |
+| rule 3 removed (tx `a60a5f70…0504e6bdc4`) | ok |
+| CLI `codepin check <account>` at the end of the run | `OK` (exit 0), 3 rules |
+
+**Session-key flow.**
+
+| Step | Result | Attribution | (t_in, t_out) after |
+|---|---|---|---|
+| k1 swap 100 | SUCCESS, tx `e2c62952…b5c05426`, ledger 6254593 | | (900, 200) |
+| k1 swap 100 | SUCCESS, tx `ee0cd98c…7d797987`, ledger 6254594 | | (800, 400) |
+| k1 swap 150 (cumulative 350 > 300) | rejected in simulation | `#3221` SpendingLimitExceeded | (800, 400) |
+| k1 `add_signer(0, k1)` | rejected in simulation | `#4102` pin NotExecute | |
+| k1 direct `t_in.transfer(account, admin G-address, 50)` | rejected in simulation | `#3245` RecipientNotAllowed | (800, 400) |
+| owner removes session rule 2 | SUCCESS, tx `49502604…e8cb8de`, ledger 6254605 | | |
+| k1 swap 10 after revocation | rejected in simulation | `#3000` ContextRuleNotFound | (800, 400) |
+| owner swap 100 via `execute` (Default rule) | SUCCESS, tx `ab0d2d99…a65d7eb`, ledger 6254606 | | (700, 600) |
+
+**D4a on testnet: router replaced after the transaction was prepared.**
+1. A k1 swap of 50 was prepared (simulated, assembled and signed) while the router ran R1.
+2. The admin upgraded the router to R2 (tx `5fe59034…78f046e8`).
+3. The prepared tx was then submitted: **FAILED on-chain**, tx `88c49745…cd22c108`, ledger 6254597. Diagnostic error `#4106` (pin `ExecutableNotAllowed`); router executable at submit was `7350268a…` (R2).
+4. Balances (800, 400) before and after.
+5. Re-simulating the same entry is rejected with `#4106`.
+6. The router was restored to R1 afterwards (tx `40081ef2…7cc7a25c`).
+
+**D4b on testnet: masquerade.**
+1. A second session (k2, rule 4, pin {target → [H1], [act]}, no token rules) was installed with `installSession` (tx `9a5adfa5…898542e0abf1`).
+2. A k2 `execute(target, act)` was prepared while the target ran H1.
+3. The target was replaced by fx-masquerade (tx `c035c34d…9ac73e15`), and its `set_pin(H1)` was set (tx `95ea1103…2c58bee2`). Before submit: executable `3baed406…` (H_m), `last() = 0`, `version() = 666` (a constant in H_m's code).
+4. Submit: **FAILED on-chain**, tx `afb9f1c0…9b38c3735`, ledger 6254603, `#4106`. After: executable still H_m, `last() = 0`. The masquerade's `act` never ran: it would have reset the code to H1 and written `last`.
+
+**Residual found in this run: revocation must remove token rules too.** The final `codepin check` lists 3 rules: owner rule 0, **token rule 1 (k1)**, and k2's session rule 4. After rule 2 was removed, k1's token rule remained. Under the recipient guard, it still lets k1 transfer t_in to the router (an allowed recipient) up to the spending limit, with no session rule involved.
+- This was not exercised on-chain; it is a configuration observation from the snapshot.
+- SDK fix: `planSessionRevoke` removes the session rule, then the key's token rules, and `orphanTokenRules` detects leftovers. Both are unit-tested only, **not run on testnet**.

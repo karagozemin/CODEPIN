@@ -7,7 +7,7 @@ A Soroban authorization signature covers the contract address, the function and 
 ## Status
 
 - **Work in progress** for Stellar Hacks: Full Orbit. Nothing here is audited.
-- **The architecture is not yet chosen.** The Route Guard (B) and an account-policy variant (D) are being evaluated; the decision will be recorded in [`docs/ab-decision.md`](docs/ab-decision.md) once the remaining tests are diagnosed.
+- **Architecture decided: B + D** ([`docs/ab-decision.md`](docs/ab-decision.md)). **B**, the Route Guard, handles one-off authorizations. **D**, a pin policy on an unmodified OZ account's own `execute` rule, handles standing session keys. D ships only because its configuration is made safe by the SDK installer and the `codepin check` checker.
 - **[`docs/test-log.md`](docs/test-log.md) is the source of all results.** Every claim in this README links back to it, with commands, contract IDs and transaction hashes. Anything not in the test log is not a result.
 
 ## What is measured so far
@@ -19,6 +19,9 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
 | A signature made for code H is accepted after an upgrade to H2, if the holder re-simulates | R1: local host, and P30 testnet tx `58919352…f740` |
 | A check made by the callee's account policy during `require_auth` can be passed by malicious code that swaps itself to the pinned hash first | R2 (local host); consistent with an independent host-level test |
 | The Route Guard spike rejects a changed target, and a masquerading target, **before the target runs** | R4(B), R5(B): local host, and testnet txs `5648b6e1…66dc`, `36df5b05…1429` (contract error #1) |
+| Demo: a stock swap signature loses its input after a malicious router upgrade; the guarded signature fails and nothing moves | D2.10 (local host) |
+| D: a session key's pinned swap is rejected after the router is replaced, and a masquerading target is rejected before it runs | D2.11 (local host); testnet txs `88c49745…cd22c108`, `afb9f1c0…9b38c3735` (pin error #4106), D2.13 |
+| D: the pin never weakens a rule's signer requirement | D5 (local host), D2.11 |
 
 ## What CODEPIN does not claim
 
@@ -29,12 +32,22 @@ All results, commands, contract IDs and transaction hashes are in [`docs/test-lo
 - It does not protect contract state or configuration.
 - Anything given to the guard's address (assets, allowances, roles) can be used by anyone. The guard must hold nothing.
 - New code still can't exceed the signed authorization tree. CODEPIN never claims that it can.
+- **D is configuration-bound, not signature-bound.** It checks the account's configuration when the authorization runs, not something the signer signed.
+- **D does not close the window between its check and the call (D7).** Other policies that run later in the same authorization can change the target before it's invoked. The guard has only host code in that window, so it is the stronger path when that matters.
+- **D depends on configuration that the SDK makes safe but can't enforce on-chain.**
+  - The session key must have no rule covering a pinned target.
+  - Its token rules need a recipient guard limited to the pinned targets.
+  - Revoking a key must remove its token rules as well.
+
+  `codepin check` detects the first two; `planSessionRevoke` handles the third.
 
 ## Layout
 
 ```
 contracts/codepin-guard   Route Guard spike (Architecture B): stateless, no admin, no upgrade
-sdk/                      TypeScript SDK (P0). Module 1: OZ smart-account auth entries (JS SDK 17.4.0)
+contracts/codepin-pin     Pin policy (Architecture D): configuration-bound, on the account's own execute rule
+sdk/                      TypeScript SDK (JS SDK 17.4.0): OZ auth entries; D session installer, revoke plan and
+                          `codepin check`; B/D call builders
 tests/                    Rust tests: real Ed25519 signatures, explicit auth trees, no mock_all_auths
 fixtures/                 Test-only contracts (see warning below)
 scripts/                  build, testnet and Wasm-import checks
@@ -65,6 +78,8 @@ python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guar
   ~/.cargo/registry/src/*/soroban-env-common-28.0.2/env.json
 cd sdk && npm ci && npm test                         # TS SDK vectors (must match Rust byte-for-byte)
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # testnet R1/R4(B)/R5(B)
+CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # testnet D install, check, flow, D4
+npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
 ```
 
 ## Future work
