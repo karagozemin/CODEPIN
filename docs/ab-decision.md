@@ -4,7 +4,7 @@
 
 **Sequence (gated, not dated):**
 1. ~~Remaining B tests: G1–G3, G7, G8, G9(b)–(d).~~ Done (test log D2.8).
-2. D1–D7.
+2. ~~D1–D7.~~ Done on the local host (test log D2.11).
 3. The decision, recorded here.
 4. Build.
 
@@ -18,7 +18,7 @@ Measured results live in `docs/test-log.md`; this file cites them by test ID and
 | **A** | Custom OZ account with `execute_pinned`; owner/multisig only | Fallback. Can't be selected without its original R7 technical and market-fit gate. Spike not run. |
 | **B** | Independent, stateless, non-upgradeable Route Guard (`contracts/codepin-guard`) | Spike run. R4(B) and R5(B) confirmed locally and on testnet; R6(B), R7(B), G1–G9 locally (test log D2.4, D2.8). Existing OZ policies stay effective under the guard; recorded limitations: opt-in routing (G6b), account configuration not overridden (G7b), confused deputy (G9b/G9c). |
 | ~~C~~ | Callee-side `codepin_pin` policy on `CallContract(target)` rules, plus B | **Dropped (Day 2).** R2 shows a callee-side pin is bypassed by a target that swaps itself to the pinned hash before `require_auth`. That is consistent with an independent host-level test (test log D2.3). |
-| **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Added Day 2, in place of C's policy half. Spike runs after the remaining B tests (sequence step 2). |
+| **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Spike run on the local host (test log D2.11): D1–D5 pass, D6 diagnosed, one standing-permission flow works end to end. Recorded limitations: policies after the pin can change the target before the invoke (D7); the token rule needed for nested transfers also allows direct transfers unless it carries a recipient guard (D6); D2 depends on the owner never adding a target rule. Not run on testnet. |
 
 **Shipping rule.** Ship one execution mechanism plus at most one policy. D ships alongside B only if all of these hold:
 - D1–D5 pass;
@@ -33,6 +33,12 @@ Otherwise B ships alone, provided B's own criteria hold. The scope doesn't grow.
 - **Callee-side pins are bypassable (R2).** Confirmed on the local host; consistent with the independent host probe on host v28.0.2 and v30.0.1.
 - **B rejects before invocation (R4(B), R5(B)).** On-chain failures with guard error #1; the masquerading code never ran. Testnet txs `5648b6e1…66dc` and `36df5b05…1429`.
 - **B is opt-in (G6b).** A signer can always sign a direct entry that skips the guard. This is a limitation, not a defect.
+- **Demo premise on fx-router (D2.10, local).** A stock signature made while the router ran v1, submitted after an upgrade to v2: input taken, nothing paid. The same swap signed through the guard fails with #1, and nothing moves.
+- **D's check runs before the target's frame (D4, local).** A router upgraded to R2 and the masquerade fixture are both rejected with `#4106` before their code runs. A reset done earlier in the transaction passes, and the pinned code then really runs (same as G5).
+- **D doesn't weaken signers (D5, local).** Every signer set rejected without the pin is rejected with it.
+- **D's nested auth (D6, local).** A signed `token.transfer` child directly under `execute`, plus a token rule for the key, is required. `spending_limit` on that rule runs. That token rule also allows direct transfers unless a `recipient_guard` limits recipients to the pinned targets.
+- **D's window (D7, local).** A policy ordered after the pin can upgrade the target before the invoke, and the upgraded code runs. B has only host code in that window.
+- **Cost (local).** The pin adds 593,145 instructions (+19.7%) to an `execute` swap.
 
 ## 3. Market fit
 
@@ -68,8 +74,8 @@ Demo and tests use **immediate operations**. The primary demo target is `fx-rout
 ### 3.3 Open market-fit questions for the decision
 
 - Is there at least one realistic **pending-authorization** flow where opt-in protection (B) is valuable on its own? Candidates: multisig treasury payouts collected over days; a relayer-held entry for a sponsored transaction.
-- Does D make a **standing-permission** flow (a session key limited to pinned targets) work end to end with an unmodified OZ account?
+- Does D make a **standing-permission** flow (a session key limited to pinned targets) work end to end with an unmodified OZ account? *Measured (local host, D2.11):* yes, for a session key swapping on one pinned router under a spending limit. That includes install by real owner signatures, rejection after an upgrade, rejection of admin self-calls, and revocation. Whether anyone needs this flow is still a market question, not a test result.
 
 ## 4. Decision
 
-*Not yet made.* To be filled after D1–D7 are diagnosed (or D is dropped), from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.
+*Not yet made.* D1–D7 are diagnosed (D2.11). By the shipping rule in §1, D's three conditions are met on the local host. Applying the rule (B alone, or B plus D) is the next step in the sequence. To be filled from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.

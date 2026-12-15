@@ -287,3 +287,50 @@ impl Repointer {
         e.invoke_contract::<Val>(&guard, &soroban_sdk::Symbol::new(&e, "call"), call_args)
     }
 }
+
+/// TEST-ONLY for D7: a policy that, inside the account's `__check_auth`,
+/// upgrades a configured target (via the target's own unauthenticated test
+/// `upgrade`). Models any policy or verifier that runs after the pin check and
+/// can change the target before `execute` invokes it. Never use.
+#[contract]
+pub struct MutatorPolicy;
+
+#[contracttype]
+pub enum MutatorKey {
+    Cfg(Address),
+}
+
+#[contractimpl]
+impl Policy for MutatorPolicy {
+    type AccountParams = (Address, BytesN<32>);
+    fn enforce(e: &Env, _c: Context, _s: Vec<Signer>, _r: ContextRule, account: Address) {
+        let (target, h): (Address, BytesN<32>) = e.storage().persistent().get(&MutatorKey::Cfg(account)).unwrap();
+        e.invoke_contract::<()>(&target, &soroban_sdk::Symbol::new(e, "upgrade"), soroban_sdk::vec![e, soroban_sdk::IntoVal::into_val(&h, e)]);
+    }
+    fn install(e: &Env, p: (Address, BytesN<32>), _r: ContextRule, account: Address) {
+        account.require_auth();
+        e.storage().persistent().set(&MutatorKey::Cfg(account), &p);
+    }
+    fn uninstall(e: &Env, _r: ContextRule, account: Address) {
+        account.require_auth();
+        e.storage().persistent().remove(&MutatorKey::Cfg(account));
+    }
+}
+
+/// TEST-ONLY for D4: in ONE transaction, resets a target via its unauthenticated
+/// test `upgrade`, then calls the OZ account's stock `execute`.
+#[contract]
+pub struct ResetThenExecute;
+
+#[contractimpl]
+impl ResetThenExecute {
+    pub fn run(e: Env, vm: Address, h: BytesN<32>, account: Address, func: soroban_sdk::Symbol, args: Vec<Val>) -> Val {
+        use soroban_sdk::IntoVal;
+        e.invoke_contract::<()>(&vm, &soroban_sdk::Symbol::new(&e, "upgrade"), soroban_sdk::vec![&e, h.into_val(&e)]);
+        e.invoke_contract::<Val>(
+            &account,
+            &soroban_sdk::Symbol::new(&e, "execute"),
+            soroban_sdk::vec![&e, vm.into_val(&e), func.into_val(&e), args.into_val(&e)],
+        )
+    }
+}

@@ -508,3 +508,134 @@ Attribution: the guarded entry used in the v2 run is built by the same function 
 Cost of the guarded v1 swap (host `InvocationResources`): 1,815,848 instructions, 2,532,870 mem bytes, 5 write entries, 968 write bytes. Not compared yet against the stock swap; that comparison is part of the decision table.
 
 Full suite after this step: `cargo test -p codepin-tests -- --test-threads=1`: 45 passed, 0 failed.
+
+### D2.11 Architecture D spike: D1–D7 and a standing-permission flow (local host)
+
+Date: 2026-12-15. **Local host only** (soroban-env-host 28.0.2 via soroban-sdk 28.0.0 testutils). Nothing in this section has run on testnet.
+Command: `cargo test -p codepin-tests --test d_pin -- --nocapture --test-threads=1` (11 passed, 0 failed).
+Raw output: `docs/evidence/d-pin-local.txt`. Real Ed25519 signatures, explicit authorization trees, no `mock_all_auths` or `mock_auths`.
+
+**Components**
+
+| Component | Wasm hash | Notes |
+|---|---|---|
+| Account: `fx-oz-account` (verbatim OZ `examples/multisig-smart-account/account` at 1f88887) | `0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3` | Unmodified. Stock `ExecutionEntryPoint::execute` (`require_auth` on itself, then `invoke_contract`). Constructor creates the owner's `Default` rule (id 0). |
+| Pin policy: `contracts/codepin-pin` | `5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef` | Installed on a `CallContract(<account>)` rule. Config per (account, rule): `target → (allowed Wasm hashes, allowed fns)`. Errors 4101–4111. |
+| Pinned targets | fx-router v1 `17946cea…3fff6`, fx-target-v1 `2de81e54…a7e7` | fx-masquerade `3baed406…e1c8` for D4. |
+
+Test-only helpers (native, `tests/src/fixtures.rs`): `MutatorPolicy` (D7: upgrades a configured target from inside `enforce`), `ResetThenExecute` (D4d: resets a target, then calls `execute` in the same transaction), `OpenPolicy` (D5), OZ policy wrappers.
+
+Attribution method: the top-level error for every authorization failure is `Error(Context, InvalidAction)`. Each failure is attributed by calling the account's real `__check_auth` with the same signed entry and the same contexts (`check_auth_direct_ctxs`), or, where `__check_auth` accepts, from the host's diagnostic event log (shape D6).
+
+**D1: the pin rejects every self-call except `execute`.** Session key k1 holds a `CallContract(account)` rule with the pin.
+
+| Self-call signed by k1 | Result | Attribution |
+|---|---|---|
+| `add_signer`, `batch_add_signer`, `remove_signer`, `add_policy`, `remove_policy`, `add_context_rule`, `remove_context_rule`, `update_context_rule_name`, `update_context_rule_valid_until`, `upgrade` | all rejected | all `#4102` (pin `NotExecute`) |
+| Control: same rule **without** the pin, `add_signer(owner rule, attacker)` | **succeeds** (`Ok(2)`) | OZ treats a self-call rule as an admin rule; the pin is what blocks it |
+
+**D2: no target rule, so direct target calls fail.**
+
+| Case | Result | Attribution |
+|---|---|---|
+| k1 signs direct `target.act`, naming its self-call rule | rejected | `#3002` OZ `UnvalidatedContext` |
+| k1 signs direct `target.act`, naming the owner rule | rejected | `#3002` |
+| k1 via `execute(target, act)` | succeeds | |
+| Control: owner also gives k1 a `CallContract(target)` rule; target upgraded to H2; k1 signs direct `act` | **succeeds** on H2 (`Ok(2)`) | D2 is a configuration property the owner must keep; the pin can't enforce it |
+
+**D3: target and function allowlist, Stellar Asset targets.**
+
+| Case | Attribution |
+|---|---|
+| Router with code R1 at an address not in the map | `#4104` `TargetNotAllowed` |
+| Allowed router, fn `version` | `#4105` `FnNotAllowed` |
+| Allowed router, fn `upgrade` | `#4105`; router stays on R1 |
+| SAC listed in the map with fn `transfer` | `#4106` `ExecutableNotAllowed` (a SAC's executable is `StellarAsset`, never a Wasm hash) |
+| SAC listed, fn `approve` | `#4105` |
+| SAC not in the map (default config) | `#4104` |
+
+Balances unchanged in every case. So the pin can't be configured to allow `execute(token, transfer)`, the path where the account is the token's direct invoker and token-rule policies never run.
+
+**D4: a changed executable is rejected before invocation.**
+
+| Case | Result |
+|---|---|
+| (a) Router upgraded to malicious R2 before the call | `#4106`; t_in unchanged (1000): v2's `swap` never ran |
+| (b) fx-masquerade (code H_m, would reset itself to H1 inside `act`) configured as H1 | `#4106`; `last() = 0`, executable still H_m: `act` never ran |
+| (c) Control: masquerade reset to H1 in an earlier, separate transaction | succeeds; H1's `act` ran (`last() = 1`) |
+| (d) Masquerade reset to H1 earlier in the same transaction (bundler frame, then `execute`) | succeeds; H1's `act` ran (`last() = 1`) |
+
+(c) and (d) match G5 for the guard: the check reads the executable at the moment it runs, and that is the code that then runs.
+
+**D5: the pin never weakens signer requirements.** Each case was run on a `CallContract(account)` rule without and with the pin, calling `execute(target, act)`.
+
+| Rule | Signers on the entry | Without pin | With pin |
+|---|---|---|---|
+| k1, k2; no policy | k1 | rejected `#3002` | rejected `#4108` `NotAllSigners` |
+| k1, k2; no policy | k1, k2 | succeeds | succeeds |
+| k1, k2; no policy | k1 + outsider | rejected `#3002` | rejected `#3016` `UnauthorizedSigner` |
+| k1, k2, k3; `simple_threshold` 2 | k1 | rejected `#3202` | rejected `#3202` |
+| k1, k2, k3; threshold 2 | k1, k2 | succeeds | succeeds |
+| k1, k2, k3; threshold 2 | k1 + outsider | rejected `#3016` | rejected `#3016` |
+| k1, k2, k3; threshold 2 | none | rejected `#3202` | rejected `#3202` |
+| no signers; no other policy | none | rule creation refused by OZ (`#3004` `NoSignersAndPolicies`) | rejected `#4107` `NoSigners` |
+| k1; `OpenPolicy` (accepts anything) | none | **succeeds** | rejected `#4107` |
+
+Every case rejected without the pin is also rejected with it. The first row is the reason for the pin's all-signers rule: OZ requires every rule signer only on a rule with no policies, so attaching any policy to such a rule would otherwise turn 2-of-2 into "whatever the policy demands". The last row is a strengthening, not a weakening.
+
+**D6 (= R7 for D): nested `t_in.transfer(from = account)` under `execute(router, swap)`.**
+
+| Signed tree under `execute` | Rules named | Result | Diagnosis |
+|---|---|---|---|
+| no child | self rule | rejected | `__check_auth` accepted (verify → pin `enforce` → return). The router's `user.require_auth()` passed by direct-invoker auth. Then `t_in.transfer` → host: "Unauthorized function call for address \<account\>". |
+| child `t_in.transfer(account, router, 100)` | self rule, token rule | **succeeds**; t_in 1000 → 900 | Host-checked tree: `execute` → [`t_in.transfer`]. |
+| child `router.swap` → grandchild `t_in.transfer` | self, router, token rules | rejected | Same host failure at `transfer`: the `swap` node is never consumed because `swap`'s `require_auth` is met by invoker auth, so a `transfer` nested under it never matches. |
+| child `t_in.transfer`, no token rule (self rule named twice) | self rule ×2 | rejected | `#3002`: the transfer context doesn't match the self-call rule. |
+
+So D6 **needs a signed child node**, placed directly under `execute` (not under the target), and a `CallContract(token)` rule for the key.
+
+**Does spending_limit run on the nested transfer?** Yes. With a limit of 150, a swap of 100 succeeds; with a limit of 50, a swap of 100 is rejected with `#3221` `SpendingLimitExceeded` and t_in stays at 1000. The limit runs inside the account's `__check_auth`, after the pin (context 0) and before `execute` invokes the router.
+
+**The token rule also covers direct transfers** (extra case found while diagnosing D6). The `CallContract(token)` rule the key needs isn't reachable only through `execute`:
+- With `spending_limit` 300 and no recipient guard, k1 signs a direct `t_in.transfer(account, thief, 200)` that never touches the pin, and it **succeeds** (thief receives 200).
+- With OZ `recipient_guard` allowing only the router, the same direct transfer is rejected with `#3245` `RecipientNotAllowed`. The pinned swap still succeeds.
+
+So in D, the token rule must carry a recipient guard limited to the pinned targets, or the session key can move tokens without any pin.
+
+**Cost of the pin** (host `InvocationResources`, `execute(router, swap)` with the nested transfer, same tree):
+- without the pin: 3,005,621 instructions, 2,707,026 mem bytes, 15 memory-read entries;
+- with the pin: 3,598,766 instructions, 3,772,686 mem bytes, 19 memory-read entries;
+- the pin adds **+593,145 instructions (+19.7%)** and +1,065,660 mem bytes.
+
+Not comparable to the D2.10 guard figure, which used the native account fixture.
+
+**D7: code that runs between the pin check and the invoke.** The event log of the D6 shapes shows the order inside `execute`:
+1. `require_auth`, then `__check_auth`;
+2. verifier `verify` for each signer;
+3. policy `enforce` for each context in order, then each policy in the rule's order (`add_policy` appends);
+4. `__check_auth` returns, then `invoke_contract(target)`.
+
+Policies that come after the pin (later in the same rule, or on later contexts such as the token rule's `spending_limit`) run after the hash was read.
+
+| Policy order on the self rule | Result |
+|---|---|
+| pin, then `MutatorPolicy` (upgrades the router to R2 inside `enforce`) | **succeeds, and R2 runs**: t_in 1000 → 900, t_out 0. The pin saw R1; the mutator swapped the code before the invoke. |
+| `MutatorPolicy`, then pin | rejected, `#4106`; nothing moved |
+
+Limitation, recorded: D's guarantee holds only if every policy that runs after the pin on the same authorization is trusted not to change the target. In B, only host code runs between the guard's hash check and the invoke; D has no such property. Verifiers run before all policies, so a verifier can't act after the pin within the same `__check_auth`.
+
+**Standing-permission flow, end to end** (`d_flow_session_key_swaps_on_pinned_router_end_to_end`). The owner signs every configuration call with real signatures through the account's own entry points.
+
+| Step | Result |
+|---|---|
+| 1. Owner `add_context_rule(CallContract(account), [k1], {pin: router→R1, swap})` and `add_context_rule(CallContract(t_in), [k1], {spending_limit: 300})` | both succeed |
+| 2. k1 swaps 100, then 100 | succeed; (t_in, t_out) = (800, 400) |
+| 3. k1 swaps 150 (cumulative 350 > 300) | rejected `#3221` |
+| 4. Router upgraded to R2; k1 swaps 50 | rejected `#4106`; balances unchanged |
+| 5. k1 `add_signer(owner rule, attacker)` | rejected `#4102` |
+| 6. Router back to R1; owner `remove_context_rule(session)`; k1 swaps 10 | revocation succeeds; swap rejected |
+| 7. Owner swaps 100 via `execute` on the Default rule | succeeds (700, 600) |
+
+This flow ran without a recipient guard on the token rule. The direct-transfer case above shows that a production configuration needs one.
+
+**Full suite after this step:** 56 passed, 0 failed (`cargo test -p codepin-tests -- --test-threads=1`).
