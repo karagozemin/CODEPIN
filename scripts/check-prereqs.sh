@@ -23,19 +23,15 @@ if command -v rustup >/dev/null; then
     && ok "target wasm32v1-none" || bad "target wasm32v1-none (run: rustup target add wasm32v1-none --toolchain 1.95.0)"
 else bad "rustup (https://rustup.rs)"; fi
 
-# The build CLI must be 27.0.0: stellar-cli writes its own version into each Wasm
-# (contractmetav0 "cliver"), so another version gives different hashes from the
-# recorded ones and from the contracts deployed on testnet (test log D2.18).
+# Any stellar-cli >= 25.2.0 builds and tests the repo (soroban-sdk 28 needs >= 25.2.0).
+# The CLI writes its version into each Wasm, so local hashes differ by CLI version;
+# the deployed contracts are verified against CI build attestations instead.
 STELLAR=${STELLAR:-stellar}
 if command -v "$STELLAR" >/dev/null; then
   sv=$("$STELLAR" --version | head -1 | cut -d' ' -f2)
-  [ "$sv" = "27.0.0" ] && ok "stellar-cli $sv (build)" || bad "stellar-cli 27.0.0 for the build (found $sv at $(command -v "$STELLAR")); set STELLAR=/path/to/27.0.0"
-else bad "stellar-cli 27.0.0 for the build (cargo install --locked stellar-cli@27.0.0)"; fi
-# Optional: stellar-cli >= 30 only for scripts/c3-testnet.sh (CAP-85 CLI operations).
-if [ -n "${STELLAR_OPS:-}" ]; then
-  ov=$("$STELLAR_OPS" --version | head -1 | cut -d' ' -f2)
-  ok "stellar-cli $ov (optional, CAP-85 CLI script; STELLAR_OPS)"
-fi
+  [ "$(printf '%s\n%s\n' 25.2.0 "$sv" | sort -V | head -1)" = 25.2.0 ] \
+    && ok "stellar-cli $sv (>= 25.2.0)" || bad "stellar-cli >= 25.2.0 (found $sv)"
+else bad "stellar-cli >= 25.2.0 (https://github.com/stellar/stellar-cli/releases)"; fi
 command -v python3 >/dev/null && ok "python3 (guard import check)" || bad "python3"
 
 [ $fail = 0 ] && echo "All prerequisites present." || { echo "Install the missing tools above, then run make again."; exit 1; }

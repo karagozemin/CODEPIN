@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STELLAR_CLI_VERSION: 30.0.1
+  # sha256 of stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz (GitHub release asset digest)
+  STELLAR_CLI_SHA256: 48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f
+
+jobs:
+  build:
+    name: Build Wasm (stellar-cli 30.0.1, Rust 1.95.0) and attest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write      # build provenance signing (Sigstore)
+      attestations: write  # publish the attestation to this repository
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust 1.95.0 + wasm32v1-none (from rust-toolchain.toml)
+        run: |
+          rustup toolchain install   # reads rust-toolchain.toml
+          rustc --version
+          rustup target list --installed | grep -x wasm32v1-none
+
+      - name: Install stellar-cli ${{ env.STELLAR_CLI_VERSION }} (checksum-pinned release binary)
+        run: |
+          f=stellar-cli-${STELLAR_CLI_VERSION}-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL -o "$f" "https://github.com/stellar/stellar-cli/releases/download/v${STELLAR_CLI_VERSION}/$f"
+          echo "${STELLAR_CLI_SHA256}  $f" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin" && tar -xzf "$f" -C "$HOME/.local/bin" stellar
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/stellar" --version
+
+      - name: Build all Wasm with SEP-0055 source_repo meta
+        run: ./scripts/build-fixtures.sh --meta source_repo=github:${{ github.repository }}
+
+      - name: Wasm hashes
+        run: |
+          cd target/wasm32v1-none/release
+          sha256sum *.wasm | tee "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wasm
+          path: target/wasm32v1-none/release/*.wasm
+          if-no-files-found: error
+
+      - name: Attest build provenance for each Wasm
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: target/wasm32v1-none/release/*.wasm
