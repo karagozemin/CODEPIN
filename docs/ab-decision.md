@@ -1,12 +1,12 @@
 # CODEPIN architecture decision record
 
-**Status: OPEN.**
+**Status: DECIDED (2026-12-15): B + D, conditional on D being safe by construction (§4).**
 
 **Sequence (gated, not dated):**
 1. ~~Remaining B tests: G1–G3, G7, G8, G9(b)–(d).~~ Done (test log D2.8).
 2. ~~D1–D7.~~ Done on the local host (test log D2.11).
-3. The decision, recorded here.
-4. Build.
+3. ~~The decision, recorded here.~~ Done (§4).
+4. D conditions (§4.2), then build.
 
 Each step moves on as soon as the current one is diagnosed. The only fixed date is **submission: 2026-12-29 23:00 (UTC+3)**. If a step runs long, cut scope instead of extending, and **drop D first**.
 Measured results live in `docs/test-log.md`; this file cites them by test ID and doesn't repeat expectations as results. `§` references point to the unpublished planning document.
@@ -78,4 +78,39 @@ Demo and tests use **immediate operations**. The primary demo target is `fx-rout
 
 ## 4. Decision
 
-*Not yet made.* D1–D7 are diagnosed (D2.11). By the shipping rule in §1, D's three conditions are met on the local host. Applying the rule (B alone, or B plus D) is the next step in the sequence. To be filled from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.
+### 4.1 Selected
+
+**Ship B (Route Guard) and D (pin policy on the account's own `execute` rule).** Architecture A is not selected: its spike was not run and its R7 gate was never measured. C stays dropped (R2).
+
+- **B** is the execution mechanism for one-off authorizations (pending multisig payouts, relayer-held or sponsored entries). Its hash check is signature-bound, and only host code runs between the check and the invoke (R4(B), R5(B), G5).
+- **D** is the one policy, for standing permissions (session keys) on an unmodified OZ account. Its hash check is configuration-bound and runs before the target's frame starts (D4).
+
+Reasons: B qualifies on every test (D2.4, D2.8). D meets its three shipping conditions on the local host: D1–D5 pass, D6 is diagnosed, and the standing-permission flow works end to end (D2.11).
+
+### 4.2 Condition on D: safe by construction
+
+D ships only if its safety doesn't depend on users configuring it correctly. Concretely:
+1. **SDK installer.** One installer call installs the pin and an OZ `recipient_guard` (limited to the pinned targets) on the key's token rule together. It refuses to install the pin without the recipient guard.
+2. **Config checker** (`codepin check <account>`). It fails if:
+   - the key has any rule covering a pinned target (D2);
+   - any token rule of a pinned key lacks a recipient guard;
+   - the pin isn't the last policy on its rule.
+3. **D7.** Test whether installing the pin as the last policy on its rule closes the window. If it does, the installer enforces that. If it doesn't, D7 stays a limitation, and the guard is the stronger path when the window matters.
+4. **Testnet.** Re-run D4 and the session-key flow on testnet, with the recipient guard.
+
+**Timebox:** if 1–4 aren't done and diagnosed by **2026-12-20**, D moves to future work and B ships alone. No scope growth beyond this.
+
+### 4.3 D's limitations (shipped with D, stated in the README)
+
+1. **D7: a window between the check and the invoke.** Policies that run after the pin on the same authorization can change the target before `execute` invokes it, and the changed code runs (D2.11 D7). B has only host code in that window.
+2. **The token rule allows direct transfers.** The `CallContract(token)` rule a session key needs for nested transfers also lets the key sign direct transfers that never pass the pin. A `recipient_guard` limited to the pinned targets closes this (D2.11, D6 extra case); the installer and checker enforce it (§4.2).
+3. **D2 depends on configuration.** If the owner gives the key any rule covering a pinned target, the key can call the target directly and the pin doesn't apply. The checker detects this; the pin can't prevent it.
+4. **Local-host evidence only so far.** D hasn't run on testnet; §4.2 item 4 covers this.
+
+D is configuration-bound. It checks the account's configuration when the authorization runs, not something the signer signed. It never claims to stop an upgrade, only to refuse authorizing a call while the target's code isn't on the configured list.
+
+### 4.4 Rejected
+
+- **A:** not run; it can't be selected without its R7 technical and market-fit gate.
+- **C:** a callee-side pin is bypassable by self-masquerade (R2).
+- **B alone:** remains the fallback if the §4.2 conditions miss the 2026-12-20 timebox.
