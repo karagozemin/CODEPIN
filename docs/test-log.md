@@ -1087,3 +1087,14 @@ Date: 2026-12-15. Documentation only; no new security result.
 - Removed "spike" and "not yet a release candidate" from the guard's and the pin's source comments and Cargo descriptions, and from the README. The README status now reads "submission, testnet only, not audited", and the "What is measured" table cites the current D2.20+ testnet transactions, with local-host tests and earlier runs in a separate column.
 - **Hashes unchanged.** Rebuilt both contracts with stellar-cli 30.0.1 and `--meta source_repo=github:karagozemin/CODEPIN`: guard `634d6cff…4363`, pin `6e1f4a48…e62a`, identical to the deployed, attested Wasm (comments and Cargo descriptions don't enter the Wasm).
 - Earlier test-log entries keep their original wording ("spike"), because they record what was true when they ran.
+
+### D2.27 `make verify-build`: the deployed guard and pin rebuilt from source
+
+Date: 2026-12-15. Local build plus a read-only testnet query.
+
+**What it does.** `scripts/verify-build.sh` (`make verify-build`) refuses any stellar-cli other than 30.0.1, builds `codepin-guard` and `codepin-pin` with `--meta source_repo=github:karagozemin/CODEPIN` (as CI does), reads the deployed contracts' Wasm hashes with `stellar contract info hash --network testnet`, and prints MATCH or MISMATCH (exit 1 on a mismatch).
+
+**Runs.**
+- With the system CLI 27.0.0: refused, exit 2, with the reason and the download link.
+- With stellar-cli 30.0.1 (macOS arm64): guard `634d6cff…4363` MATCH, pin `6e1f4a48…e62a` MATCH, exit 0. Output: `docs/evidence/verify-build.txt`.
+- The same two hashes came out of the from-scratch fresh-clone build in the self-review earlier on 2026-12-15 (macOS arm64, clean `target/`), and of every CI run (Linux x86_64). So the check doesn't depend on GitHub's attestation service.

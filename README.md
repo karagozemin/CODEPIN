@@ -55,7 +55,15 @@ Testnet evidence is against the current CI-built, attested deployments (test log
 
 The guard and the pin are built by CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) with stellar-cli 30.0.1 and Rust 1.95.0, following [SEP-0055](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). Each Wasm carries `source_repo=github:karagozemin/CODEPIN` in its contract meta, and GitHub publishes a signed build-provenance attestation for each one. The testnet contracts below were deployed from those exact Wasm files (test log D2.20).
 
-**Check that a deployed contract is the attested CI build.**
+**First: rebuild the code yourself and compare it with the chain.** This needs no trust in GitHub.
+
+```bash
+make verify-build STELLAR=/path/to/stellar   # stellar-cli 30.0.1 exactly
+```
+
+It builds the guard and the pin as CI does (stellar-cli 30.0.1, Rust 1.95.0, `--meta source_repo=github:karagozemin/CODEPIN`), reads each deployed contract's Wasm hash from testnet with `stellar contract info hash`, and prints MATCH or MISMATCH. Expected output: `docs/evidence/verify-build.txt`. The same hashes came out of a fresh clone on macOS (arm64) and of CI on Linux (x86_64). Any other CLI version builds different hashes, because the CLI writes its version into each Wasm; the script refuses to run with one.
+
+**Then, or instead: check the build attestation.**
 
 1. One command, with stellar-cli 30 or newer: `stellar contract info build --contract-id <C…> --network testnet`. It reads the contract's Wasm hash and `source_repo` from chain, then fetches the GitHub attestation and prints the workflow, commit and run. Output for both contracts: `docs/evidence/cli-info-build.txt`.
 2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance.
@@ -171,7 +179,7 @@ Doc comments (`///`) in contracts become part of the contract spec, so they chan
 | stellar-cli | any recent (25.2.0 or newer; CI uses 30.0.1) | builds the Wasm (soroban-sdk 28 refuses plain `cargo build`) |
 | python3 | any 3.x | guard import check |
 
-The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes its own version into each Wasm, so a local build has different hashes from the deployed contracts. To check the deployed code, use the CI build attestations (see "Verify on chain"), not a local build.
+The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes its own version into each Wasm, so a local build matches the deployed contracts only with stellar-cli 30.0.1 and the CI's `--meta` flag: `make verify-build` does exactly that (see "Verify on chain").
 
 **One path from a fresh clone**
 
@@ -179,9 +187,10 @@ The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes i
 git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
 make prereqs   # checks the tools above
 make setup     # npm ci in sdk/
-make build     # builds all 16 Wasm with your stellar-cli
+make build     # builds all 17 Wasm with your stellar-cli
 make test      # Rust suite (real Ed25519 signatures, local host), TS SDK suite + typecheck, guard import check
 make demo      # web playground on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
+make verify-build STELLAR=/path/to/stellar-30.0.1   # optional: deployed guard and pin == this source
 ```
 
 `make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. To use a specific CLI: `make build STELLAR=/path/to/stellar`.

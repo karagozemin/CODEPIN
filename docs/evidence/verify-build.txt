@@ -1,0 +1,12 @@
+STELLAR=${STELLAR:-stellar} ./scripts/verify-build.sh
+building codepin-guard with stellar-cli 30.0.1 --meta source_repo=github:karagozemin/CODEPIN
+building codepin-pin with stellar-cli 30.0.1 --meta source_repo=github:karagozemin/CODEPIN
+guard CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS
+  local build: 634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363
+  on chain:    634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363
+  MATCH
+pin   CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S
+  local build: 6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a
+  on chain:    6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a
+  MATCH
+OK: the deployed guard and pin are byte-identical to this source built with stellar-cli 30.0.1.
