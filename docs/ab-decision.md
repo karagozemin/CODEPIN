@@ -3,7 +3,7 @@
 **Status: OPEN.**
 
 **Sequence (gated, not dated):**
-1. Remaining B tests: G1–G3, G7, G8, G9(b)–(d).
+1. ~~Remaining B tests: G1–G3, G7, G8, G9(b)–(d).~~ Done (test log D2.8).
 2. D1–D7.
 3. The decision, recorded here.
 4. Build.
@@ -16,7 +16,7 @@ Measured results live in `docs/test-log.md`; this file cites them by test ID and
 | | Mechanism | Status |
 |---|---|---|
 | **A** | Custom OZ account with `execute_pinned`; owner/multisig only | Fallback. Can't be selected without its original R7 technical and market-fit gate. Spike not run. |
-| **B** | Independent, stateless, non-upgradeable Route Guard (`contracts/codepin-guard`) | Spike run on Day 2. R4(B) and R5(B) confirmed locally and on testnet; R6(B), R7(B), G4–G6 locally. |
+| **B** | Independent, stateless, non-upgradeable Route Guard (`contracts/codepin-guard`) | Spike run. R4(B) and R5(B) confirmed locally and on testnet; R6(B), R7(B), G1–G9 locally (test log D2.4, D2.8). Existing OZ policies stay effective under the guard; recorded limitations: opt-in routing (G6b), account configuration not overridden (G7b), confused deputy (G9b/G9c). |
 | ~~C~~ | Callee-side `codepin_pin` policy on `CallContract(target)` rules, plus B | **Dropped (Day 2).** R2 shows a callee-side pin is bypassed by a target that swaps itself to the pinned hash before `require_auth`. That is consistent with an independent host-level test (test log D2.3). |
 | **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Added Day 2, in place of C's policy half. Spike runs after the remaining B tests (sequence step 2). |
 

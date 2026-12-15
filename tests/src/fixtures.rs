@@ -176,3 +176,114 @@ impl Bundler {
         e.invoke_contract::<Val>(&guard, &soroban_sdk::Symbol::new(&e, "call"), call_args)
     }
 }
+
+// ------------------------------------------------------------------ OZ policy contracts
+// Thin wrappers around the OZ policy modules at 1f88887, written like OZ's
+// examples/multisig-smart-account/*-policy contracts. Policy logic is OZ's.
+
+use stellar_accounts::policies::{recipient_guard, simple_threshold, spending_limit};
+
+#[contract]
+pub struct SpendingLimitPolicy;
+
+#[contractimpl]
+impl Policy for SpendingLimitPolicy {
+    type AccountParams = spending_limit::SpendingLimitAccountParams;
+    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+        spending_limit::enforce(e, &context, &signers, &rule, &account)
+    }
+    fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
+        spending_limit::install(e, &p, &rule, &account)
+    }
+    fn uninstall(e: &Env, rule: ContextRule, account: Address) {
+        spending_limit::uninstall(e, &rule, &account)
+    }
+}
+
+#[contract]
+pub struct RecipientGuardPolicy;
+
+#[contractimpl]
+impl Policy for RecipientGuardPolicy {
+    type AccountParams = recipient_guard::RecipientGuardAccountParams;
+    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+        recipient_guard::enforce(e, &context, &signers, &rule, &account)
+    }
+    fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
+        recipient_guard::install(e, &p, &rule, &account)
+    }
+    fn uninstall(e: &Env, rule: ContextRule, account: Address) {
+        recipient_guard::uninstall(e, &rule, &account)
+    }
+}
+
+#[contract]
+pub struct SimpleThresholdPolicy;
+
+#[contractimpl]
+impl Policy for SimpleThresholdPolicy {
+    type AccountParams = simple_threshold::SimpleThresholdAccountParams;
+    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+        simple_threshold::enforce(e, &context, &signers, &rule, &account)
+    }
+    fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
+        simple_threshold::install(e, &p, &rule, &account)
+    }
+    fn uninstall(e: &Env, rule: ContextRule, account: Address) {
+        simple_threshold::uninstall(e, &rule, &account)
+    }
+}
+
+/// TEST-ONLY: a policy that approves everything, including an empty signer
+/// set. OZ permits a rule with policies and no signers; this models a
+/// misconfigured (or deliberately open) account for G7b. Never use.
+#[contract]
+pub struct OpenPolicy;
+
+#[contractimpl]
+impl Policy for OpenPolicy {
+    type AccountParams = Val;
+    fn enforce(_e: &Env, _c: Context, _s: Vec<Signer>, _r: ContextRule, account: Address) {
+        account.require_auth();
+    }
+    fn install(_e: &Env, _p: Val, _r: ContextRule, account: Address) {
+        account.require_auth();
+    }
+    fn uninstall(_e: &Env, _r: ContextRule, account: Address) {
+        account.require_auth();
+    }
+}
+
+/// TEST-ONLY for G8: in ONE transaction, repoints a CAP-85 executable reference
+/// (owner = fx-compat, unauthenticated `publish`) and then makes a guarded call.
+#[contract]
+pub struct Repointer;
+
+#[contractimpl]
+impl Repointer {
+    #[allow(clippy::too_many_arguments)]
+    pub fn repoint_then_call(
+        e: Env,
+        owner: Address,
+        tag: soroban_sdk::String,
+        h: BytesN<32>,
+        guard: Address,
+        account: Address,
+        target: Address,
+        expected: Executable,
+        func: soroban_sdk::Symbol,
+        args: Vec<Val>,
+    ) -> Val {
+        use soroban_sdk::IntoVal;
+        e.invoke_contract::<()>(&owner, &soroban_sdk::Symbol::new(&e, "publish"), soroban_sdk::vec![&e, tag.into_val(&e), h.into_val(&e)]);
+        let call_args: Vec<Val> = soroban_sdk::vec![
+            &e,
+            account.into_val(&e),
+            target.into_val(&e),
+            expected.into_val(&e),
+            func.into_val(&e),
+            args.into_val(&e),
+        ];
+        e.invoke_contract::<Val>(&guard, &soroban_sdk::Symbol::new(&e, "call"), call_args)
+    }
+}

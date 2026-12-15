@@ -412,3 +412,68 @@ Interpretation, and its limits:
 | Architecture D (D1–D7) | NOT RUN (Dec 16 PM slot) |
 | Architecture A spike | NOT RUN |
 | Architecture decision | not made (Dec 17) |
+
+### D2.8 Remaining B tests: G1–G3, G7, G8, G9(b)–(d)
+
+Local host only (`soroban-env-host` 28.0.2). Test file: `tests/tests/b_guard_g.rs`, **14/14 PASS**. Evidence: `docs/evidence/day2-b-guard-g-local.txt`.
+
+Setup:
+- Accounts are the stock OZ account fixture.
+- Policies are OZ's own `spending_limit`, `recipient_guard` and `simple_threshold` modules at 1f88887, in thin contract wrappers (`tests/src/fixtures.rs`) written like OZ's example policy contracts.
+- The token is a Stellar Asset Contract, so the guard's `expected` for it is `Executable::StellarAsset`.
+
+**Attribution method.** Real-path rejections surface as `Error(Auth, InvalidAction)` at the guard's `call` frame. For each failed case, `check_auth_direct_ctxs` calls the account's real `__check_auth` with the same signature and the full context list (one per tree node), and returns the raw contract error. It's used only on failed cases: a successful direct check would itself record spending in `spending_limit`.
+
+Error codes seen (OZ, 1f88887):
+
+| Code | Meaning |
+|---|---|
+| #3221 | `SpendingLimitExceeded` |
+| #3245 | `RecipientNotAllowed` |
+| #3202 | `simple_threshold::NotAllowed` |
+| #3016 | `UnauthorizedSigner` |
+| #1 / #3 | guard `ExecutableMismatch` / `GuardAddressInArgs` |
+
+| ID | Case | Result | Attribution |
+|---|---|---|---|
+| **G1**, positive | Delegate: rules `CallContract(guard)` + `CallContract(token)` with `spending_limit` 100 / 1000 ledgers. Guarded `token.transfer(account → x, 60)` | `Ok`; balances 940 / 60 | — |
+| G1, negative | another 60 (cumulative 120 > 100) | `Err`; recipient still 60 | `#3221 SpendingLimitExceeded` |
+| G1, negative | single 150 | `Err`; unchanged | `#3221` |
+| G2 | plain nested tree `guard.call → vault.deposit → token.transfer`, and its negatives (missing token node, different amount) | covered by **R7(B)** (D2.4) | — |
+| **G2b**, positive | delegate with rules for guard and vault, plus a token rule with `spending_limit` 50; nested deposit 40 | `Ok(40)` | — |
+| G2b, negative | nested deposit 20 (cumulative 60 > 50) | `Err`; vault balance 40 | `#3221`, with 3 contexts. **The token rule's policy runs on the nested `token.transfer` context under the guard**, and the whole tree is rejected at the guard's `require_auth`, before the vault runs. |
+| **G3**, positive | token rule with `recipient_guard` [allowed]; guarded transfer to `allowed` | `Ok`; allowed = 10 | — |
+| G3, negative | transfer to an unlisted recipient | `Err`; balance 0 | `#3245 RecipientNotAllowed` |
+| **G7a** (account level, unmodified OZ account) | Default rule with 3 signers plus `simple_threshold` 2 | | |
+| | 2-of-3 correct | `Ok(1)` | direct check `Ok(())` |
+| | empty signer set | `Err` | `#3202` (threshold policy) |
+| | 1-of-3 | `Err` | `#3202` |
+| | 1 rule signer + 1 outsider | `Err` | `#3016 UnauthorizedSigner` |
+| | outsider only | `Err` | `#3016` |
+| | | the target ran exactly once (the 2-of-3 case) | every rejection comes **from the account**, none from the guard (#1/#3) |
+| **G7b** (account level, documenting) | rule with **no signers** and a test-only `OpenPolicy` that approves everything (OZ permits signer-less rules with policies) | **`Ok(1)` with zero signatures** | **Limitation, as expected:** the guard can't override the account's configuration. "Enforces a minimum signer set" is never claimed for B. |
+| **G7c** (guard level) | (i) no authorization entry | `Err` | `Error(Auth, InvalidAction)` at guard `call` |
+| | (ii) a validly signed entry from a different account B, whose root names account A | `Err`; target `last()` = 0 | same: the guard's only signer guarantee is that the **named** account authorized this exact call |
+| **G8** | CAP-85 child of `fx-compat`'s reference `"fleet"`; unchanged reference, expected `Wasm(H)` | `Ok(1)` | — |
+| | reference repointed to H2 in an **earlier transaction** (fleet-wide; child untouched) | `Err(#1)`; `last()` = 0 | guard `ExecutableMismatch` on the **resolved** hash |
+| | repointed to H2 **earlier in the same transaction** (test-only `Repointer`: `owner.publish(tag, H2)`, then `guard.call`) | `Err(#1)`; `last()` = 0 | diag: trap in `call` with `Error(Contract, #1)` |
+| | starts at H2, repointed **back to H** earlier in the same transaction | `Ok(1)` | the resolved code at invocation really is H (act → 1) |
+| **G9(b)** (documenting) | guard address **nested in a `Vec` argument**; `deputy.poke([guard])` runs `require_auth(guard)` | **`Ok(1)`** | **expected:** the top-level check doesn't see nested addresses, and `require_auth(guard)` passes because the guard is the direct invoker |
+| **G9(c)** (documenting) | a contract that stores the guard as its **admin**; an unrelated account calls `admin_action` through the guard | **`Ok(1)`**; flag = 1 | **expected:** anyone can administer a contract that made the guard its admin |
+| **G9(d)** | 50 tokens sent to the guard (signed direct transfer); a third party's guarded `token.transfer(from = guard, …)` | `Err(#3)`; guard still holds 50 | top-level check `GuardAddressInArgs` |
+| G9(d2), added | deputy with admin = guard calls `token.transfer(from = admin)` (via `sweep`) | `Err`; guard still holds 50, attacker 0 | diag: trap in `sweep` with `Error(Auth, InvalidAction)`. **The guard's implicit authority reaches only its direct callee**: the token's `require_auth(guard)` isn't satisfied when the deputy calls it, and the guard has no `__check_auth`. Assets sent to the guard are therefore stuck unless a direct callee accepts the guard's authority (as in G9(b)/(c)). |
+
+What G1–G9 establish for B (local host):
+- **Existing policies stay effective under the guard.** `spending_limit` (including on a nested context), `recipient_guard` and `simple_threshold` reject exactly as they would without the guard. The rejection happens in the account's `__check_auth` at the guard's `require_auth`, before any target code runs.
+- **Signer guarantees are the account's.** The guard adds only "the named account authorized this exact call". A signer-less open policy (G7b) is not overridden.
+- **CAP-85 resolution works.** Repointing a reference, in an earlier transaction or earlier in the same one, is caught at the guard (G8).
+- **The confused-deputy limits are real and documented (G9).** The top-level argument check blocks the direct cases (G9a, G9d). Nested addresses (G9b) and stored-admin grants (G9c) aren't blocked. The rule stays: the guard must hold nothing and be granted nothing.
+- Not run: any of G1–G9 on testnet; and G9(d)'s "tokens sent by an unrelated transaction" is modelled with a direct signed transfer.
+
+### D2.9 Status after the B tests
+
+| Item | Status |
+|---|---|
+| B tests R4–R7(B), G1–G9 | all run (local host); R1/R4(B)/R5(B) also on testnet |
+| B limitations recorded | G6b (opt-in), G7b (account config), G9b/G9c (confused deputy) |
+| Next in sequence | D1–D7, then the decision (`docs/ab-decision.md`) |

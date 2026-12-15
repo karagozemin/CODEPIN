@@ -1,0 +1,138 @@
+   Compiling codepin-tests v0.0.0 (/Users/eminkaragoz/Desktop/projects/CODEPIN/tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.63s
+     Running tests/b_guard_g.rs (target/debug/deps/b_guard_g-d56fa2e044d571cf)
+
+running 14 tests
+test g1_spending_limit_enforced_on_guarded_transfer ... [G1 within] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#1113)), Ok(Address(obj#1117)), Ok(Vec(obj#1123)), Ok(Symbol(transfer)), Ok(Vec(obj#1133))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CDLDVFKHEZ2RVB3NG4UQA4VPD3TSHV6XMHXMHP2BSGCJ2IIWVTOHGDSG),
+                            Symbol(transfer),
+                            Vec(Ok(Address(obj#1141)), Ok(Address(obj#1145)), Ok(I128(60))),
+                        ),
+                    ),
+                    sub_invocations: [],
+                },
+            ],
+        },
+    ),
+]
+[G1 within limit 60] Ok(Ok(Void)) balances acct=940 to=60
+[G1 over limit, cumulative 120] Err(Ok(Error(Context, InvalidAction)))
+[G1 over] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+[G1 over] attribution: direct __check_auth = Err(Ok(Error(Contract, #3221)))
+[G1 single 150] Err(Ok(Error(Context, InvalidAction)))
+[G1 single 150] attribution: direct __check_auth = Err(Ok(Error(Contract, #3221)))
+Writing test snapshot file for test "g1_spending_limit_enforced_on_guarded_transfer" to "test_snapshots/g1_spending_limit_enforced_on_guarded_transfer.1.json".
+ok
+test g2_nested_token_context_still_enforced_under_guard ... [G2b within] auth tree checked by host: [
+    (
+        Contract(CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4),
+        AuthorizedInvocation {
+            function: Contract(
+                (
+                    Contract(CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V),
+                    Symbol(call),
+                    Vec(Ok(Address(obj#1393)), Ok(Address(obj#1397)), Ok(Vec(obj#1403)), Ok(Symbol(deposit)), Ok(Vec(obj#1413))),
+                ),
+            ),
+            sub_invocations: [
+                AuthorizedInvocation {
+                    function: Contract(
+                        (
+                            Contract(CD5M24KZHINN46ZCECBNWYKINAIJGRO4WTZNGUCISPZIYUZZAWDS6H7Y),
+                            Symbol(deposit),
+                            Vec(Ok(Address(obj#1421)), Ok(Address(obj#1425)), Ok(I128(40))),
+                        ),
+                    ),
+                    sub_invocations: [
+                        AuthorizedInvocation {
+                            function: Contract(
+                                (
+                                    Contract(CDLDVFKHEZ2RVB3NG4UQA4VPD3TSHV6XMHXMHP2BSGCJ2IIWVTOHGDSG),
+                                    Symbol(transfer),
+                                    Vec(Ok(Address(obj#1435)), Ok(Address(obj#1439)), Ok(I128(40))),
+                                ),
+                            ),
+                            sub_invocations: [],
+                        },
+                    ],
+                },
+            ],
+        },
+    ),
+]
+[G2b nested deposit 40, limit 50] Ok(Ok(I128(40)))
+[G2b amount 20] attribution: direct __check_auth (3 contexts) = Err(Ok(Error(Contract, #3221)))
+[G2b nested deposit 20 (cumulative 60 > 50)] Err(Ok(Error(Context, InvalidAction)))
+Writing test snapshot file for test "g2_nested_token_context_still_enforced_under_guard" to "test_snapshots/g2_nested_token_context_still_enforced_under_guard.1.json".
+ok
+test g3_recipient_guard_enforced_on_guarded_transfer ... [G3 listed recipient] Ok(Ok(Void))
+[G3 unlisted recipient] Err(Ok(Error(Context, InvalidAction)))
+[G3 unlisted] attribution: direct __check_auth = Err(Ok(Error(Contract, #3245)))
+Writing test snapshot file for test "g3_recipient_guard_enforced_on_guarded_transfer" to "test_snapshots/g3_recipient_guard_enforced_on_guarded_transfer.1.json".
+ok
+test g7a_account_level_signer_sets_on_unmodified_account ... [G7a 2-of-3 correct] result=Ok(Ok(U32(1))) | direct __check_auth = Ok(())
+[G7a empty signer set] result=Err(Ok(Error(Context, InvalidAction))) | direct __check_auth = Err(Ok(Error(Contract, #3202)))
+[G7a 1-of-3 (insufficient)] result=Err(Ok(Error(Context, InvalidAction))) | direct __check_auth = Err(Ok(Error(Contract, #3202)))
+[G7a 1 rule signer + outsider] result=Err(Ok(Error(Context, InvalidAction))) | direct __check_auth = Err(Ok(Error(Contract, #3016)))
+[G7a outsider only] result=Err(Ok(Error(Context, InvalidAction))) | direct __check_auth = Err(Ok(Error(Contract, #3016)))
+Writing test snapshot file for test "g7a_account_level_signer_sets_on_unmodified_account" to "test_snapshots/g7a_account_level_signer_sets_on_unmodified_account.1.json".
+ok
+test g7b_policy_accepting_empty_signers_is_not_overridden_by_guard ... [G7b zero signers, open policy] Ok(Ok(U32(1)))
+Writing test snapshot file for test "g7b_policy_accepting_empty_signers_is_not_overridden_by_guard" to "test_snapshots/g7b_policy_accepting_empty_signers_is_not_overridden_by_guard.1.json".
+ok
+test g7c_guard_level_requires_the_named_accounts_authorization ... [G7c no entry] Err(Ok(Error(Context, InvalidAction)))
+[G7c no entry] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+[G7c entry for another account] Err(Ok(Error(Context, InvalidAction)))
+[G7c other account] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+Writing test snapshot file for test "g7c_guard_level_requires_the_named_accounts_authorization" to "test_snapshots/g7c_guard_level_requires_the_named_accounts_authorization.1.json".
+ok
+test g8_cap85_repointed_back_to_h_in_same_tx_runs_h ... [G8 setup] ref owner=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) child=Contract(CBAZDHRJ43O4OZUNTULQUW6TPMRZCPBQQ52G7U52MQSYPSEETWL4R3GD) executable=Some(Wasm(BytesN<32>(247, 135, 94, 131, 55, 191, 30, 204, 222, 189, 40, 153, 73, 190, 165, 135, 51, 47, 124, 38, 100, 29, 35, 144, 1, 95, 140, 187, 62, 173, 22, 194)))
+[G8 same tx → H] Ok(Ok(U32(1))) last=1
+Writing test snapshot file for test "g8_cap85_repointed_back_to_h_in_same_tx_runs_h" to "test_snapshots/g8_cap85_repointed_back_to_h_in_same_tx_runs_h.1.json".
+ok
+test g8_cap85_repointed_earlier_in_same_tx_rejected ... [G8 setup] ref owner=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) child=Contract(CBAZDHRJ43O4OZUNTULQUW6TPMRZCPBQQ52G7U52MQSYPSEETWL4R3GD) executable=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+[G8 same tx → H2] Err(Ok(Error(Contract, #1)))
+[G8 same tx] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Contract, #1)]
+Writing test snapshot file for test "g8_cap85_repointed_earlier_in_same_tx_rejected" to "test_snapshots/g8_cap85_repointed_earlier_in_same_tx_rejected.1.json".
+ok
+test g8_cap85_repointed_in_earlier_tx_rejected ... [G8 setup] ref owner=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) child=Contract(CBAZDHRJ43O4OZUNTULQUW6TPMRZCPBQQ52G7U52MQSYPSEETWL4R3GD) executable=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+[G8 earlier tx] child executable now Some(Wasm(BytesN<32>(247, 135, 94, 131, 55, 191, 30, 204, 222, 189, 40, 153, 73, 190, 165, 135, 51, 47, 124, 38, 100, 29, 35, 144, 1, 95, 140, 187, 62, 173, 22, 194)))
+[G8 earlier tx] Err(Ok(Error(Contract, #1)))
+Writing test snapshot file for test "g8_cap85_repointed_in_earlier_tx_rejected" to "test_snapshots/g8_cap85_repointed_in_earlier_tx_rejected.1.json".
+ok
+test g8_cap85_unchanged_reference_succeeds ... [G8 setup] ref owner=Contract(CA36FQITV33RO5SJFPTNLRQBD6ZNAEJG7F7J5KWCV4OP7SQHDMIZCT33) child=Contract(CBAZDHRJ43O4OZUNTULQUW6TPMRZCPBQQ52G7U52MQSYPSEETWL4R3GD) executable=Some(Wasm(BytesN<32>(45, 232, 30, 84, 143, 135, 243, 143, 212, 139, 93, 54, 173, 161, 10, 180, 162, 184, 63, 253, 24, 205, 62, 186, 148, 59, 58, 157, 107, 7, 167, 231)))
+[G8 unchanged ref] Ok(Ok(U32(1)))
+Writing test snapshot file for test "g8_cap85_unchanged_reference_succeeds" to "test_snapshots/g8_cap85_unchanged_reference_succeeds.1.json".
+ok
+test g9b_guard_address_nested_in_vec_argument_is_not_detected ... [G9b guard nested in Vec arg; require_auth(guard) inside target] Ok(Ok(U32(1)))
+Writing test snapshot file for test "g9b_guard_address_nested_in_vec_argument_is_not_detected" to "test_snapshots/g9b_guard_address_nested_in_vec_argument_is_not_detected.1.json".
+ok
+test g9c_contract_storing_guard_as_admin_is_administrable_by_anyone ... [G9c admin = guard; third party calls admin_action] Ok(Ok(U32(1))) flag=1
+Writing test snapshot file for test "g9c_contract_storing_guard_as_admin_is_administrable_by_anyone" to "test_snapshots/g9c_contract_storing_guard_as_admin_is_administrable_by_anyone.1.json".
+ok
+test g9d2_guard_authority_does_not_extend_past_its_direct_callee ... [G9d2 deputy.sweep(token, attacker) with admin = guard] Err(Ok(Error(Context, InvalidAction)))
+[G9d2] diag: [Failed Diagnostic Event (not emitted)] contract:CD5M24KZHINN46ZCECBNWYKINAIJGRO4WTZNGUCISPZIYUZZAWDS6H7Y, topics:[log], data:["VM call trapped with HostError", sweep, Error(Auth, InvalidAction)]
+[G9d2] diag: [Failed Diagnostic Event (not emitted)] contract:CBKMUZNFQIAL775XBB2W2GP5CNHBM5YGH6C3XB7AY6SUVO2IBU3VYK2V, topics:[log], data:["VM call trapped with HostError", call, Error(Auth, InvalidAction)]
+[G9d2] guard balance=50 attacker balance=0
+Writing test snapshot file for test "g9d2_guard_authority_does_not_extend_past_its_direct_callee" to "test_snapshots/g9d2_guard_authority_does_not_extend_past_its_direct_callee.1.json".
+ok
+test g9d_assets_sent_to_guard_cannot_be_moved_via_top_level_from ... [G9d transfer(from = guard) via guard] Err(Ok(Error(Contract, #3)))
+Writing test snapshot file for test "g9d_assets_sent_to_guard_cannot_be_moved_via_top_level_from" to "test_snapshots/g9d_assets_sent_to_guard_cannot_be_moved_via_top_level_from.1.json".
+ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+

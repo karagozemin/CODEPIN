@@ -212,3 +212,16 @@ pub fn signed_entry_n(
 ) -> SorobanAuthorizationEntry {
     signed_entry(e, account, rule_ids, &[key], nonce, inv)
 }
+
+/// [`check_auth_direct`] with several contexts (one per tree node of the account).
+pub fn check_auth_direct_ctxs(
+    e: &Env,
+    account: &Address,
+    entry: &SorobanAuthorizationEntry,
+    ctxs: soroban_sdk::Vec<soroban_sdk::auth::Context>,
+) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+    let SorobanCredentials::Address(c) = &entry.credentials else { panic!("address creds") };
+    let payload = signature_payload(e, c.nonce, &entry.root_invocation);
+    let sig = Val::try_from_val(e, &c.signature).unwrap();
+    e.try_invoke_contract_check_auth::<soroban_sdk::Error>(account, &payload, sig, &ctxs)
+}
