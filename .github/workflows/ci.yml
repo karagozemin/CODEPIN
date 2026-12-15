@@ -120,7 +120,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -141,5 +141,15 @@ jobs:
         with:
           path: _site
 
+      # deploy-pages sometimes can't see a just-uploaded artifact yet ("Fetching artifact
+      # metadata failed"; test log D2.22, D2.23). Retry once after a pause.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5

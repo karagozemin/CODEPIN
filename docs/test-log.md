@@ -1016,3 +1016,21 @@ Date: 2026-12-15. **CI plus a headless browser.**
 - Run `49564942219` (commit `6376038`): build and quality SUCCESS. The first pages attempt FAILED in `deploy-pages` with "Fetching artifact metadata failed … re-run the deployment at a later time", although the upload step had succeeded (51,630 bytes). Diagnosis: a transient Actions API error. `gh run rerun --failed`: SUCCESS.
 - Local check before the push (`cd e2e && npm run offline`, `/recorded.html` from the local server): 3 runs, 33 tx links, 2 attestation links, 0 POST, 0 `/api` calls. Screenshot `offline-3-static-recorded-page.png`.
 - Live check (headless Chrome on https://karagozemin.github.io/CODEPIN/): all 5 files HTTP 200; runs D2.20, D2.14, D2.13; 33 stellar.expert tx links; 2 attestation links; 0 non-GET requests. Screenshot `playground-screenshots/pages-live.png`.
+
+### D2.23 Pages site pre-rendered (readable without JavaScript)
+
+Date: 2026-12-15. **CI plus a non-JS fetch of the live site.**
+
+**Problem.** The D2.22 page filled its runs and deployments with JavaScript. A reader that doesn't run JS, such as `curl` or an AI-assisted reader, saw only "Loading…".
+
+**Change.**
+- `sdk/playground/build-site.ts` fills the template `recorded.html` at build time, using the same renderer as the playground (`recorded-view.js`, now pure functions returning HTML that run in Node and the browser).
+- The published page has no `<script>`. It shows every tx hash in full as link text.
+- `build-site.ts --check` fails if the HTML contains "Loading", an unfilled marker or a `<script>`, or lacks any run heading, any visible tx hash or its stellar.expert link, any contract link, the guard or pin ID, Wasm hash, attestation link or deploy-tx link.
+- The CI "pages" job builds with `--check`. A unit test (`sdk/test/recorded.test.ts`) shows the check passes on the real site and fails on injected "Loading", a removed hash and an injected script. The SDK suite is now 24 of 24.
+
+**Runs.**
+- Run `49570016462` (commit `5c05dd2`): build, quality and the site check passed in CI ("check OK … all 33 tx hashes visible and linked"). `deploy-pages` failed on the first attempt with the same "Fetching artifact metadata failed" as in D2.22, and the re-run succeeded.
+- This happened on both first attempts, so it is a pattern: the deploy can't yet see a just-uploaded artifact. The workflow now retries the deploy once after 30 s.
+- **Live check without JavaScript** (`curl https://karagozemin.github.io/CODEPIN/`): no "Loading", no `<script>`, 33 of 33 tx hashes visible as `<a>` text, 2 attestation links.
+- Local: `cd e2e && npm run offline`, static page 3 runs, 33 tx links, 2 attestation links, 0 POST, 0 `/api` calls.
