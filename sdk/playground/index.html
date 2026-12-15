@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CODEPIN playground (testnet)</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+    --ok: #1f7a4d; --ok-bg: #e6f3ec; --bad: #b3261e; --bad-bg: #fbe9e7; --accent: #2b4acb; --warn: #8a5a00; --warn-bg: #fff4dc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  p.lede { margin: 0 0 24px; color: var(--muted); max-width: 720px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card > p { margin: 0 0 16px; color: var(--muted); max-width: 760px; }
+  .status { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .v { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .badge.r1 { background: var(--ok-bg); color: var(--ok); }
+  .badge.r2 { background: var(--bad-bg); color: var(--bad); }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button .n { display: inline-block; min-width: 20px; color: var(--muted); }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .duo { grid-template-columns: 1fr; } }
+  .side { border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-height: 120px; }
+  .side h3 { margin: 0 0 8px; font-size: 15px; }
+  .side.ok { border-color: #b9dcc8; background: var(--ok-bg); }
+  .side.bad { border-color: #f1c0ba; background: var(--bad-bg); }
+  .side .outcome { font-weight: 600; margin-bottom: 6px; }
+  .side ul, .event ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .busy { display: none; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); margin-bottom: 16px; }
+  .busy.on { display: block; }
+  .event { padding: 10px 0; border-top: 1px solid var(--line); }
+  .event:first-child { border-top: 0; }
+  .event .t { font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  a { color: var(--accent); }
+  code, .mono { font-family: var(--mono); font-size: 13px; }
+  .note { font-size: 13px; color: var(--muted); }
+  .note li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CODEPIN playground</h1>
+  <p class="lede">A Soroban signature covers the contract, function and arguments, but not the contract's code. Here you sign a swap, replace the router with malicious code, and submit. Everything runs on the Stellar <strong>testnet</strong> in a fresh world created just for you.</p>
+
+  <div class="card">
+    <div class="status">
+      <div class="stat"><div class="k">Router code</div><div class="v" id="router">—</div></div>
+      <div class="stat"><div class="k">Your IN</div><div class="v" id="tin">—</div></div>
+      <div class="stat"><div class="k">Your OUT</div><div class="v" id="tout">—</div></div>
+      <div class="stat"><div class="k">Account</div><div class="v mono" id="acct">not created</div></div>
+      <div style="margin-left:auto"><button class="primary" id="b-setup" data-act="setup">Create testnet world</button></div>
+    </div>
+  </div>
+
+  <div class="busy" id="busy">Running on testnet… <span id="elapsed">0</span>s</div>
+
+  <div class="card">
+    <h2>1. A held signature, then a malicious upgrade</h2>
+    <p>You sign <code>swap(100 IN, min_out 190)</code> twice while the router runs honest code R1 (pays 2× and checks <code>min_out</code>). One signature is stock; the other goes through the CODEPIN guard and names R1's Wasm hash. A relayer holds both. The router is then replaced by R2, which keeps your input and pays nothing.</p>
+    <div class="steps">
+      <button data-act="sign"><span class="n">a</span>Sign both</button>
+      <button class="danger" data-act="upgradeR2"><span class="n">b</span>Replace router with R2</button>
+      <button data-act="submitStock"><span class="n">c</span>Relayer submits stock</button>
+      <button data-act="submitGuarded"><span class="n">d</span>Relayer submits guarded</button>
+    </div>
+    <div class="duo">
+      <div class="side" id="side-stock"><h3>Stock signature</h3><div class="note">Not submitted yet.</div></div>
+      <div class="side" id="side-guarded"><h3>CODEPIN-guarded signature</h3><div class="note">Not submitted yet.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. A session key that may only swap on R1</h2>
+    <p>The owner installs a session key with the SDK installer: it may call <code>swap</code> on this router only while the router runs R1, spend at most 300 IN, and send IN only to the router. The check runs before the router's code starts.</p>
+    <div class="steps">
+      <button data-act="upgradeR1"><span class="n">a</span>Restore router to R1</button>
+      <button data-act="installSession"><span class="n">b</span>Install session key</button>
+      <button data-act="check"><span class="n">c</span>codepin check</button>
+      <button data-act="sessionSwap"><span class="n">d</span>Session key swaps 100</button>
+      <button class="danger" data-act="sessionSteal"><span class="n">e</span>Session key tries to send IN elsewhere</button>
+      <button class="danger" data-act="upgradeR2"><span class="n">f</span>Replace router with R2</button>
+      <button data-act="sessionSwap"><span class="n">g</span>Session key swaps again</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Timeline</h2>
+    <div id="events" class="note">Nothing yet.</div>
+  </div>
+
+  <div class="card note">
+    <strong>What this does not show.</strong>
+    <ul>
+      <li>Pinning protects operations that complete inside the transaction (a swap with <code>min_out</code>). It does not protect funds left in a contract's custody, which a later upgrade can still take.</li>
+      <li>The guard is opt-in per signature: a direct signature that skips it is not protected.</li>
+      <li>The session-key pin is configuration-bound, and other policies that run after it can still change the target before the call (D7). The guard is the stronger path when that matters.</li>
+      <li>The router here has an unauthenticated <code>upgrade()</code> so you can play the attacker. It is a test fixture.</li>
+    </ul>
+    Every result is recorded with commands and transaction hashes in <code>docs/test-log.md</code>.
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const tx = (h) => `<a href="https://stellar.expert/explorer/testnet/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 8)}…</a>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let world = sessionStorage.getItem("codepin-world");
+let timer;
+
+async function ensureWorld() {
+  if (world) {
+    const r = await fetch(`/api/world/${world}/state`);
+    if (r.ok) return r.json();
+  }
+  const r = await fetch("/api/world", { method: "POST" });
+  world = (await r.json()).id;
+  sessionStorage.setItem("codepin-world", world);
+  return { ready: false, events: [] };
+}
+
+function setBusy(on) {
+  // Before the world exists only "Create" is enabled; afterwards everything but "Create".
+  document.querySelectorAll("button").forEach((b) => {
+    const isSetup = b.id === "b-setup";
+    b.disabled = on || (isSetup ? !!window.__ready : !window.__ready);
+  });
+  $("busy").classList.toggle("on", on);
+  clearInterval(timer);
+  if (on) {
+    const t0 = Date.now();
+    $("elapsed").textContent = "0";
+    timer = setInterval(() => ($("elapsed").textContent = Math.round((Date.now() - t0) / 1000)), 500);
+  }
+}
+
+function side(id, ev, title) {
+  const el = $(id);
+  if (!ev) return;
+  el.className = "side " + (ev.ok ? "bad" : "ok");
+  const verdict = ev.ok ? "Accepted against code you never signed for." : "Rejected before the malicious code ran.";
+  el.innerHTML = `<h3>${title}</h3><div class="outcome">${verdict}</div><div>${esc(ev.summary)}</div>` +
+    `<ul>${(ev.explain || []).map((x) => `<li>${esc(x).replace(/tx ([0-9a-f]{64})/, (_, h) => "tx " + tx(h))}</li>`).join("")}</ul>` +
+    (ev.hash ? `<div class="note">Final tx ${tx(ev.hash)}</div>` : "");
+}
+
+function render(s) {
+  window.__ready = !!s.ready;
+  if (s.ready) {
+    $("router").innerHTML = `<span class="badge ${s.router === "R1" ? "r1" : "r2"}">${s.router === "R1" ? "R1 honest" : s.router === "R2" ? "R2 malicious" : esc(s.router)}</span>`;
+    $("tin").textContent = s.balances.tIn;
+    $("tout").textContent = s.balances.tOut;
+    $("acct").innerHTML = `<a href="https://stellar.expert/explorer/testnet/contract/${s.contracts.account}" target="_blank" rel="noopener">${s.contracts.account.slice(0, 6)}…${s.contracts.account.slice(-4)}</a>`;
+  }
+  const last = (step) => [...s.events].reverse().find((e) => e.step === step);
+  side("side-stock", last("submit-stock"), "Stock signature");
+  side("side-guarded", last("submit-guarded"), "CODEPIN-guarded signature");
+  $("events").innerHTML = s.events.length
+    ? [...s.events].reverse().map((e) => `<div class="event"><span class="dot ${e.ok ? "ok" : "bad"}"></span>${esc(e.summary)}` +
+        (e.hash ? ` <span class="note">tx ${tx(e.hash)}</span>` : "") +
+        (e.explain && e.explain.length ? `<ul>${e.explain.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+        `<div class="t">${esc(e.step)} · ${new Date(e.at).toLocaleTimeString()}</div></div>`).join("")
+    : "Nothing yet.";
+}
+
+async function act(name) {
+  setBusy(true);
+  try {
+    const r = await fetch(`/api/world/${world}/${name}`, { method: "POST" });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error || r.statusText);
+    render(body);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+document.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => act(b.dataset.act)));
+ensureWorld().then((s) => { render(s); setBusy(false); });
+</script>
+</body>
+</html>

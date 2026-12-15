@@ -11,7 +11,8 @@
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
-    "codepin": "tsx src/cli.ts"
+    "codepin": "tsx src/cli.ts",
+    "playground": "tsx playground/server.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"

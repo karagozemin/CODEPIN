@@ -48,6 +48,7 @@ contracts/codepin-guard   Route Guard spike (Architecture B): stateless, no admi
 contracts/codepin-pin     Pin policy (Architecture D): configuration-bound, on the account's own execute rule
 sdk/                      TypeScript SDK (JS SDK 17.4.0): OZ auth entries; D session installer, revoke plan and
                           `codepin check`; B/D call builders
+sdk/playground/           Testnet playground: stock vs guarded signature on the fx-router demo, plus a D session key
 tests/                    Rust tests: real Ed25519 signatures, explicit auth trees, no mock_all_auths
 fixtures/                 Test-only contracts (see warning below)
 scripts/                  build, testnet and Wasm-import checks
@@ -80,6 +81,7 @@ cd sdk && npm ci && npm test                         # TS SDK vectors (must matc
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # testnet R1/R4(B)/R5(B)
 CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # testnet D install, check, flow, D4
 npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
+npm run playground                                   # web playground on http://127.0.0.1:5173 (testnet, fresh world per session)
 ```
 
 ## Future work
