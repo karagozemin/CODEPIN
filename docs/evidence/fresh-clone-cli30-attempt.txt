@@ -1,0 +1,395 @@
+# Fresh clone built with stellar-cli 30.0.1 (first attempt, kept as evidence; not the judge path)
+# CODEPIN fresh-clone reproduction
+# date: 2026-12-15T01:46:33Z   host: Darwin arm64
+# directory: empty temporary directory (path redacted)
+
+$ git clone https://github.com/karagozemin/CODEPIN.git
+Cloning into 'CODEPIN'...
+[exit 0]
+
+$ git log --oneline -1
+17aa62e Judge path: Makefile (setup, build, test, demo), prerequisite check, recorded Wasm hashes
+[exit 0]
+
+$ make prereqs
+Prerequisites:
+  ok    node 24.22.2 (>= 22.12)
+  ok    npm 11.19.1
+  ok    rustup (1.29.3)
+  ok    rustc 1.95.0 (from rust-toolchain.toml)
+  ok    target wasm32v1-none
+  ok    stellar-cli 30.0.1
+  ok    python3 (guard import check)
+All prerequisites present.
+[exit 0]
+
+$ make setup
+Prerequisites:
+  ok    node 24.22.2 (>= 22.12)
+  ok    npm 11.19.1
+  ok    rustup (1.29.3)
+  ok    rustc 1.95.0 (from rust-toolchain.toml)
+  ok    target wasm32v1-none
+  ok    stellar-cli 30.0.1
+  ok    python3 (guard import check)
+All prerequisites present.
+cd sdk && npm ci
+
+added 48 packages, and audited 49 packages in 1s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[exit 0]
+
+$ make build
+./scripts/build-fixtures.sh
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/codepin-guard/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 18.93s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/codepin_guard.wasm (2108 bytes optimized (original size was 2365 bytes))
+    Wasm Hash: b1047c6bdd715af5aa5c786323792b27cc6ceab53e61026ed78a34ab96ae443d
+    Wasm Size: 2108 bytes optimized (original size was 2365 bytes)
+    Exported Functions: 1 found
+      • call
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/codepin-pin/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 3.74s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/codepin_pin.wasm (11340 bytes optimized (original size was 12390 bytes))
+    Wasm Hash: 514f1d0e1aeb8fcdda3df44de8add50031d319b7d8e9e7be04cec2792c7c3a2f
+    Wasm Size: 11340 bytes optimized (original size was 12390 bytes)
+    Exported Functions: 4 found
+      • config
+      • enforce
+      • install
+      • uninstall
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-target-v1/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-target-v1/src/lib.rs:37:22
+   |
+37 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-target-v1` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_target_v1.wasm (1417 bytes optimized (original size was 1512 bytes))
+    Wasm Hash: 4b60c320b269c6e6780bedd4e0eb01348e3f61e3b3d89bfd43036eef4c4678b2
+    Wasm Size: 1417 bytes optimized (original size was 1512 bytes)
+    Exported Functions: 4 found
+      • act
+      • last
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-target-v2/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-target-v2/src/lib.rs:37:22
+   |
+37 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-target-v2` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_target_v2.wasm (1417 bytes optimized (original size was 1512 bytes))
+    Wasm Hash: f424896fa63ab0edd511e52db6a89ca14fdf0402dd304520658ae5460f627e62
+    Wasm Size: 1417 bytes optimized (original size was 1512 bytes)
+    Exported Functions: 4 found
+      • act
+      • last
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-masquerade/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-masquerade/src/lib.rs:28:22
+   |
+28 |         e.deployer().update_current_contract_wasm(pin);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-masquerade/src/lib.rs:47:22
+   |
+47 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `fx-masquerade` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_masquerade.wasm (1687 bytes optimized (original size was 1961 bytes))
+    Wasm Hash: 4883520a85a1f02689d992caf527f019c6f846d1b61ebc4a66b87980836bddcd
+    Wasm Size: 1687 bytes optimized (original size was 1961 bytes)
+    Exported Functions: 5 found
+      • act
+      • last
+      • set_pin
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-selfupdate-a/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-selfupdate-a/src/lib.rs:18:22
+   |
+18 |         e.deployer().update_current_contract_wasm(new_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-selfupdate-a` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_selfupdate_a.wasm (2293 bytes optimized (original size was 2559 bytes))
+    Wasm Hash: 89269c4d86788f01d2ade4e49a294cef98c119589e348bfff9932967047fa0cd
+    Wasm Size: 2293 bytes optimized (original size was 2559 bytes)
+    Exported Functions: 3 found
+      • exec_of
+      • go
+      • id
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-selfupdate-b/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-selfupdate-b/src/lib.rs:18:22
+   |
+18 |         e.deployer().update_current_contract_wasm(new_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-selfupdate-b` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_selfupdate_b.wasm (2293 bytes optimized (original size was 2559 bytes))
+    Wasm Hash: c29c23fa3305af6b48a622fc703f944e2c89667ea8b795085ed580d7536a4747
+    Wasm Size: 2293 bytes optimized (original size was 2559 bytes)
+    Exported Functions: 3 found
+      • exec_of
+      • go
+      • id
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-compat/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_compat.wasm (2774 bytes optimized (original size was 3143 bytes))
+    Wasm Hash: 3f846ff8e7f46c6eb7570149e325fb86f8a6dfa4363f4e415015e1d6af80d451
+    Wasm Size: 2774 bytes optimized (original size was 3143 bytes)
+    Exported Functions: 5 found
+      • deploy_ref
+      • exec_of
+      • matches
+      • ping
+      • publish
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-vault/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_vault.wasm (1571 bytes optimized (original size was 1806 bytes))
+    Wasm Hash: d2c27eff6770e87dc2bf7e873ab816f555ce187b521567a8f20cd5476f51ada9
+    Wasm Size: 1571 bytes optimized (original size was 1806 bytes)
+    Exported Functions: 2 found
+      • balance
+      • deposit
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-oz-account/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.53s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_account.wasm (47653 bytes optimized (original size was 52869 bytes))
+    Wasm Hash: b78f87f570511cfc6ec8b338a98571e0e64ff291dfcd8e70f043ad5cae4416ba
+    Wasm Size: 47653 bytes optimized (original size was 52869 bytes)
+    Exported Functions: 18 found
+      • __check_auth
+      • __constructor
+      • add_context_rule
+      • add_policy
+      • add_signer
+      • auth_digest
+      • batch_add_signer
+      • execute
+      • get_context_rule
+      • get_context_rules_count
+      • get_policy_id
+      • get_signer_id
+      • remove_context_rule
+      • remove_policy
+      • remove_signer
+      • update_context_rule_name
+      • update_context_rule_valid_until
+      • upgrade
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-oz-ed25519-verifier/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm (1823 bytes optimized (original size was 2012 bytes))
+    Wasm Hash: 4b4c76ae7ed94bab38dfc9f3342d1b152801082374789f4983f1a4832203edde
+    Wasm Size: 1823 bytes optimized (original size was 2012 bytes)
+    Exported Functions: 3 found
+      • batch_canonicalize_key
+      • canonicalize_key
+      • verify
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-deputy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.18s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_deputy.wasm (2069 bytes optimized (original size was 2507 bytes))
+    Wasm Hash: f54d8a035fe782f2e6f65b9724e188cb6dfcfb846658d5944077709e679fe808
+    Wasm Size: 2069 bytes optimized (original size was 2507 bytes)
+    Exported Functions: 5 found
+      • admin_action
+      • flag
+      • init
+      • poke
+      • sweep
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-router-v1/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-router-v1/src/lib.rs:40:22
+   |
+40 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-router-v1` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_router_v1.wasm (1464 bytes optimized (original size was 1628 bytes))
+    Wasm Hash: fff62759efe26c92bc6530e509d73df7ce027f91e06c57585ea9ff16ca666154
+    Wasm Size: 1464 bytes optimized (original size was 1628 bytes)
+    Exported Functions: 3 found
+      • swap
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-router-v2/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+warning: use of deprecated method `soroban_sdk::deploy::Deployer::update_current_contract_wasm`: use update_current_contract
+  --> fixtures/fx-router-v2/src/lib.rs:25:22
+   |
+25 |         e.deployer().update_current_contract_wasm(wasm_hash);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `fx-router-v2` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.16s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_router_v2.wasm (1220 bytes optimized (original size was 1354 bytes))
+    Wasm Hash: 143157cfa5445f5094f0093e0da0fcbc246513a5389f8a6e40cefff0b4554509
+    Wasm Size: 1220 bytes optimized (original size was 1354 bytes)
+    Exported Functions: 3 found
+      • swap
+      • upgrade
+      • version
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-oz-recipient-guard-policy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.23s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm (15920 bytes optimized (original size was 17308 bytes))
+    Wasm Hash: 1318375e628b4dd55d936379fc835c77d9082352a2e8fc7164ba72d49304f66a
+    Wasm Size: 15920 bytes optimized (original size was 17308 bytes)
+    Exported Functions: 6 found
+      • add_recipient
+      • enforce
+      • get_recipients
+      • install
+      • remove_recipient
+      • uninstall
+✅ Build Complete
+
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/Users/eminkaragoz/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=fixtures/fx-oz-spending-limit-policy/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.23s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm (18208 bytes optimized (original size was 19632 bytes))
+    Wasm Hash: 1c1df0ecc2e50e1daeef6a83ce326eef828adcd5d3e2e086c34b11853ede4947
+    Wasm Size: 18208 bytes optimized (original size was 19632 bytes)
+    Exported Functions: 6 found
+      • enforce
+      • get_spending_limit_data
+      • get_spent_in_period
+      • install
+      • set_spending_limit
+      • uninstall
+✅ Build Complete
+
+-rw-r--r--@ 1 eminkaragoz  wheel   2108 Dec 15 04:47 target/wasm32v1-none/release/codepin_guard.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel  11340 Dec 15 04:47 target/wasm32v1-none/release/codepin_pin.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   2774 Dec 15 04:47 target/wasm32v1-none/release/fx_compat.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   2069 Dec 15 04:47 target/wasm32v1-none/release/fx_deputy.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1687 Dec 15 04:47 target/wasm32v1-none/release/fx_masquerade.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel  47653 Dec 15 04:47 target/wasm32v1-none/release/fx_oz_account.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1823 Dec 15 04:47 target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel  15920 Dec 15 04:47 target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel  18208 Dec 15 04:47 target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1464 Dec 15 04:47 target/wasm32v1-none/release/fx_router_v1.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1220 Dec 15 04:47 target/wasm32v1-none/release/fx_router_v2.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   2293 Dec 15 04:47 target/wasm32v1-none/release/fx_selfupdate_a.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   2293 Dec 15 04:47 target/wasm32v1-none/release/fx_selfupdate_b.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1417 Dec 15 04:47 target/wasm32v1-none/release/fx_target_v1.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1417 Dec 15 04:47 target/wasm32v1-none/release/fx_target_v2.wasm
+-rw-r--r--@ 1 eminkaragoz  wheel   1571 Dec 15 04:47 target/wasm32v1-none/release/fx_vault.wasm
+b1047c6bdd715af5aa5c786323792b27cc6ceab53e61026ed78a34ab96ae443d  target/wasm32v1-none/release/codepin_guard.wasm
+514f1d0e1aeb8fcdda3df44de8add50031d319b7d8e9e7be04cec2792c7c3a2f  target/wasm32v1-none/release/codepin_pin.wasm
+3f846ff8e7f46c6eb7570149e325fb86f8a6dfa4363f4e415015e1d6af80d451  target/wasm32v1-none/release/fx_compat.wasm
+f54d8a035fe782f2e6f65b9724e188cb6dfcfb846658d5944077709e679fe808  target/wasm32v1-none/release/fx_deputy.wasm
+4883520a85a1f02689d992caf527f019c6f846d1b61ebc4a66b87980836bddcd  target/wasm32v1-none/release/fx_masquerade.wasm
+b78f87f570511cfc6ec8b338a98571e0e64ff291dfcd8e70f043ad5cae4416ba  target/wasm32v1-none/release/fx_oz_account.wasm
+4b4c76ae7ed94bab38dfc9f3342d1b152801082374789f4983f1a4832203edde  target/wasm32v1-none/release/fx_oz_ed25519_verifier.wasm
+1318375e628b4dd55d936379fc835c77d9082352a2e8fc7164ba72d49304f66a  target/wasm32v1-none/release/fx_oz_recipient_guard_policy.wasm
+1c1df0ecc2e50e1daeef6a83ce326eef828adcd5d3e2e086c34b11853ede4947  target/wasm32v1-none/release/fx_oz_spending_limit_policy.wasm
+fff62759efe26c92bc6530e509d73df7ce027f91e06c57585ea9ff16ca666154  target/wasm32v1-none/release/fx_router_v1.wasm
+143157cfa5445f5094f0093e0da0fcbc246513a5389f8a6e40cefff0b4554509  target/wasm32v1-none/release/fx_router_v2.wasm
+89269c4d86788f01d2ade4e49a294cef98c119589e348bfff9932967047fa0cd  target/wasm32v1-none/release/fx_selfupdate_a.wasm
+c29c23fa3305af6b48a622fc703f944e2c89667ea8b795085ed580d7536a4747  target/wasm32v1-none/release/fx_selfupdate_b.wasm
+4b60c320b269c6e6780bedd4e0eb01348e3f61e3b3d89bfd43036eef4c4678b2  target/wasm32v1-none/release/fx_target_v1.wasm
+f424896fa63ab0edd511e52db6a89ca14fdf0402dd304520658ae5460f627e62  target/wasm32v1-none/release/fx_target_v2.wasm
+d2c27eff6770e87dc2bf7e873ab816f555ce187b521567a8f20cd5476f51ada9  target/wasm32v1-none/release/fx_vault.wasm
+./scripts/check-hashes.sh
+codepin_guard.wasm: FAILED
+codepin_pin.wasm: FAILED
+fx_compat.wasm: FAILED
+fx_deputy.wasm: FAILED
+fx_masquerade.wasm: FAILED
+fx_oz_account.wasm: FAILED
+fx_oz_ed25519_verifier.wasm: FAILED
+fx_oz_recipient_guard_policy.wasm: FAILED
+fx_oz_spending_limit_policy.wasm: FAILED
+fx_router_v1.wasm: FAILED
+fx_router_v2.wasm: FAILED
+fx_selfupdate_a.wasm: FAILED
+fx_selfupdate_b.wasm: FAILED
+fx_target_v1.wasm: FAILED
+fx_target_v2.wasm: FAILED
+fx_vault.wasm: FAILED
+shasum: WARNING: 16 computed checksums did NOT match
+make: *** [build] Error 1
+[exit 2]
+
+# Diagnosis: custom sections of codepin_guard.wasm built by 30.0.1
+contractmetav0: cliver = 30.0.1#f2a7b74175c34585f3b30a1abf42a2d41cbcc390   (the 27.0.0 build carries cliver = 27.0.0#5a7c5fe7…)

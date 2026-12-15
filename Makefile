@@ -1,7 +1,9 @@
 # One path from a fresh clone: make setup -> make build -> make test -> make demo
-# Prerequisites: Node >= 22.12, stellar-cli 30.0.1, Rust 1.95.0 + wasm32v1-none
-# (rust-toolchain.toml pins the toolchain), python3. `make prereqs` checks them.
-# Override the CLI with STELLAR=/path/to/stellar.
+# Prerequisites: Node >= 22.12, Rust 1.95.0 + wasm32v1-none (rust-toolchain.toml
+# pins it), stellar-cli 27.0.0 (the build CLI: its version is embedded in each Wasm,
+# so only 27.0.0 reproduces the recorded hashes), python3. `make prereqs` checks them.
+# Point at a specific CLI with STELLAR=/path/to/stellar. stellar-cli >= 30 is needed
+# only for the optional CAP-85 script scripts/c3-testnet.sh.
 
 .PHONY: all prereqs setup build test test-rust test-sdk demo demo-cli clean
 
@@ -14,7 +16,7 @@ setup: prereqs
 	cd sdk && npm ci
 
 build:
-	./scripts/build-fixtures.sh
+	STELLAR=$${STELLAR:-stellar} ./scripts/build-fixtures.sh
 	./scripts/check-hashes.sh
 
 test: test-rust test-sdk
