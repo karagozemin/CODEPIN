@@ -14,6 +14,7 @@
  * close the window between the pin check and the invoke (D7); policies on
  * later contexts run after the pin. Use the guard (module 3) when that matters.
  */
+import type { AddressArg } from "./spec.js";
 import { Address, xdr } from "@stellar/stellar-sdk";
 import { signerScVal, type OzExternalSigner } from "./ozAuth.js";
 
@@ -38,6 +39,16 @@ export const KNOWN_WASM = {
 export const KNOWN_PIN_WASM: readonly string[] = [
   KNOWN_WASM.codepinPin,
   "5d5f144d20c0d6963d30501ae765f0030726db1095cdcd371556255f67bb40ef",
+];
+
+/**
+ * OZ recipient_guard example builds recognised by default: the CI-built,
+ * attested one (what the playground and the testnet scripts deploy), and the
+ * stellar-cli 27.0.0 build used on Day 1–2.
+ */
+export const KNOWN_RG_WASM: readonly string[] = [
+  "c1f4e846fd2ec2528eb8c2bd8b0e16da1dcf2d64bf383f8da8dc2680f0b7de83",
+  KNOWN_WASM.ozRecipientGuardPolicy,
 ];
 
 /** OZ `smart_account::MAX_NAME_SIZE` at 1f88887. */
@@ -228,6 +239,12 @@ export interface AccountSnapshot {
   pinConfig: Record<number, PinTarget[]>;
   /** recipient_guard allowlist per rule id (from `get_recipients`). */
   recipients: Record<number, string[]>;
+  /**
+   * Address-typed arguments of each pinned function, read from the target's
+   * on-chain spec: `fnAddressArgs[target][fn]`. null: spec or function not found.
+   * Absent: not fetched (no argument warnings are produced).
+   */
+  fnAddressArgs?: Record<string, Record<string, AddressArg[] | null>>;
 }
 
 export type FindingCode =
@@ -245,6 +262,17 @@ export interface Finding {
   message: string;
 }
 
+export type WarningCode = "PINNED_FN_TAKES_ADDRESS" | "PINNED_FN_SPEC_UNAVAILABLE";
+
+/** Not a configuration error: `ok` is unaffected. States what the pin does not constrain. */
+export interface Warning {
+  code: WarningCode;
+  ruleId: number;
+  target: string;
+  fn: string;
+  message: string;
+}
+
 export interface CheckOptions {
   pinWasm?: string[];
   recipientGuardWasm?: string[];
@@ -256,6 +284,7 @@ export interface CheckResult {
   sessionKeys: string[];
   pinnedTargets: string[];
   findings: Finding[];
+  warnings: Warning[];
 }
 
 /**
@@ -269,7 +298,7 @@ export interface CheckResult {
  */
 export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckResult {
   const pinWasm = new Set(o.pinWasm ?? KNOWN_PIN_WASM);
-  const rgWasm = new Set(o.recipientGuardWasm ?? [KNOWN_WASM.ozRecipientGuardPolicy]);
+  const rgWasm = new Set(o.recipientGuardWasm ?? KNOWN_RG_WASM);
   const isPin = (p: string) => pinWasm.has(s.policyWasm[p] ?? "");
   const isRg = (p: string) => rgWasm.has(s.policyWasm[p] ?? "");
   const isSelf = (r: RuleInfo) => r.type.kind === "CallContract" && r.type.contract === s.account;
@@ -309,12 +338,35 @@ export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckRes
       }
     }
   }
+  const warnings: Warning[] = [];
+  if (s.fnAddressArgs) {
+    for (const r of sessionRules) {
+      for (const t of s.pinConfig[r.id] ?? []) {
+        for (const fn of t.fns) {
+          const args = s.fnAddressArgs[t.contract]?.[fn];
+          if (args === null || args === undefined) {
+            warnings.push({ code: "PINNED_FN_SPEC_UNAVAILABLE", ruleId: r.id, target: t.contract, fn, message: `could not read the spec of ${t.contract}.${fn}; its arguments were not inspected` });
+          } else if (args.length > 0) {
+            const list = args.map((a) => `${a.name}: ${a.type}`).join(", ");
+            warnings.push({
+              code: "PINNED_FN_TAKES_ADDRESS",
+              ruleId: r.id,
+              target: t.contract,
+              fn,
+              message: `${fn} takes address arguments (${list}). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). The loss is bounded only by the token rule's spending limit.`,
+            });
+          }
+        }
+      }
+    }
+  }
   return {
     ok: findings.length === 0,
     sessionRules: sessionRules.map((r) => r.id),
     sessionKeys: [...keys],
     pinnedTargets: [...targets],
     findings,
+    warnings,
   };
 }
 

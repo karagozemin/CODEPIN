@@ -13,6 +13,7 @@ pub const VAULT: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_v
 pub const DEPUTY: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_deputy.wasm");
 pub const ROUTER_V1: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_router_v1.wasm");
 pub const ROUTER_V2: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_router_v2.wasm");
+pub const ROUTER_TO: &[u8] = include_bytes!("../../target/wasm32v1-none/release/fx_router_to.wasm");
 pub const PIN: &[u8] = include_bytes!("../../target/wasm32v1-none/release/codepin_pin.wasm");
 pub const OZ_ACCOUNT: &[u8] =
     include_bytes!("../../target/wasm32v1-none/release/fx_oz_account.wasm");

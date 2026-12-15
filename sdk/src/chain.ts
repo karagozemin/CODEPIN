@@ -5,6 +5,7 @@
 import { Address, scValToNative, xdr, type Keypair } from "@stellar/stellar-sdk";
 import { Net, SimulationError, field } from "./net.js";
 import type { AccountSnapshot, PinTarget, RuleInfo, RuleType } from "./session.js";
+import { addressArgs, type AddressArg } from "./spec.js";
 
 type Source = Pick<Keypair, "publicKey">;
 const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
@@ -120,7 +121,21 @@ export async function fetchAccountSnapshot(
       }
     }
   }
-  return { account, rules, policyWasm, pinConfig, recipients };
+  // Address-typed arguments of every pinned function, from the target's on-chain spec.
+  const fnAddressArgs: Record<string, Record<string, AddressArg[] | null>> = {};
+  for (const cfg of Object.values(pinConfig)) {
+    for (const t of cfg) {
+      let wasm: Uint8Array | null = null;
+      try {
+        wasm = await net.server.getContractWasmByContractId(t.contract);
+      } catch {
+        wasm = null;
+      }
+      const per = (fnAddressArgs[t.contract] ??= {});
+      for (const fn of t.fns) per[fn] = wasm ? addressArgs(wasm, fn) : null;
+    }
+  }
+  return { account, rules, policyWasm, pinConfig, recipients, fnAddressArgs };
 }
 
 function pinTargetsFromScVal(v: xdr.ScVal): PinTarget[] {

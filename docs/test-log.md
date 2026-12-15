@@ -1051,3 +1051,31 @@ Date: 2026-12-15. Documentation only; no new security result.
 **Run `49571916382`.** All jobs SUCCESS. The first `deploy-pages` attempt again failed with "Fetching artifact metadata failed", and the automatic retry from D2.23 deployed without manual action.
 
 **Live check without JavaScript** (`curl`): the intro, the glossary and both transactions of the pair are present; no "Loading" and no `<script>`.
+
+### D2.25 D does not constrain arguments (D8); `codepin check` warns
+
+Date: 2026-12-15. Local host (D8) and one read-only testnet check.
+
+**Question.** The pin checks target, function and executable. A session key chooses every argument of the pinned call. What can it do with them?
+
+**Fixture.** `fixtures/fx-router-to`: an honest router whose `swap(user, token_in, token_out, amount_in, min_out, to)` pays the output to a separate `to` address, as many real routers do. No upgrade entry point.
+
+**D8** (`tests/tests/d_pin.rs::d8_pin_does_not_constrain_arguments`, local host, real signatures). Session rule: pin on `fx-router-to`, `swap` only. Token rule: `spending_limit` 300 and `recipient_guard` allowing only the router, as the installer sets it up.
+
+| Step | Result | Balances (account IN, account OUT, attacker OUT) |
+|---|---|---|
+| Session key swaps 100 IN with `min_out = 0` and `to = attacker` | accepted | 900, 0, 200 |
+| Control: swaps 50 IN with `to = account` | accepted | 850, 100, 200 |
+| Swaps 200 IN to the attacker (cumulative 350 > 300) | rejected; attribution `Error(Contract, #3221)` SpendingLimitExceeded | unchanged |
+
+- **Finding.** The pin does not constrain arguments. On a pinned router with a recipient argument, a session key can pay the output to any address and set `min_out` to 0. The recipient guard doesn't help: it sees only the input transfer (account → router), which is allowed; the router's payout needs no authorization from the account.
+- **Bound.** The loss is bounded by the token rule's spending limit.
+- **Not affected:** the demo router `fx-router-v1` always pays `user`, so the D2.11/D2.13/D2.20 flows didn't show this.
+
+**Checker.** `codepin check` now reads each pinned target's on-chain spec (`contractspecv0`, via `getContractWasmByContractId`) and prints a warning, `PINNED_FN_TAKES_ADDRESS`, for each pinned function with address-typed arguments, including inside `Option`, `Vec`, `Map`, tuples and structs. Warnings don't change `ok` or the exit code. The checker can't tell statically which argument will be the account itself, so it lists every address-typed argument. Unit tests: `sdk/test/spec.test.ts` (on the built `fx_router_to`, `fx_router_v1` and `codepin_pin` Wasm).
+
+**Testnet, read-only.** `npx tsx src/cli.ts check CBUR7LSE…NHXF` (a playground session account): exit 0, `OK`, one `PINNED_FN_TAKES_ADDRESS` warning for `swap (user, token_in, token_out)`. Output: `docs/evidence/check-arg-warning-testnet.txt`.
+
+**Bug found and fixed in the same run.** The first attempt reported `TOKEN_RULE_WITHOUT_RECIPIENT_GUARD` on that account although its token rule has a recipient guard. Cause: the CLI's default trusted only the stellar-cli 27.0.0 build of OZ's recipient_guard (`00f88ab3…`), not the CI-built, attested one (`c1f4e846…`) that the playground deploys. The playground's own check passed because it supplies its actual hashes. The default now recognises both (`KNOWN_RG_WASM`); a unit test covers it.
+
+**Suites.** Rust 59 of 59 (D8 added), SDK 30 of 30, typecheck clean, clippy `-D warnings` and rustfmt clean.

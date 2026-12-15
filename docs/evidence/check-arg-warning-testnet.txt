@@ -1,0 +1,3 @@
+account CBUR7LSEVQAJY3RMR2SY5XHXOX75KH3LVMOO6KEVGJ7KMRPXWZEPNHXF: 3 rules, session rules [2], pinned targets [CDAMMVSX2HXBHHHICFAJRTWIMYK5Y6AVFH67OUIWR3YU3K5FE4MGR27H]
+WARN PINNED_FN_TAKES_ADDRESS (rule 2, CDAMMVSX2HXBHHHICFAJRTWIMYK5Y6AVFH67OUIWR3YU3K5FE4MGR27H.swap): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). The loss is bounded only by the token rule's spending limit.
+OK

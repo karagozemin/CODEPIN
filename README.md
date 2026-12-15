@@ -122,6 +122,7 @@ These came before CI builds. They are not attested, and their hashes reproduce o
 - New code still can't exceed the signed authorization tree. CODEPIN never claims that it can.
 - **D is configuration-bound, not signature-bound.** It checks the account's configuration when the authorization runs, not something the signer signed.
 - **D does not close the window between its check and the call (D7).** Other policies that run later in the same authorization can change the target before it's invoked. The guard has only host code in that window, so it is the stronger path when that matters.
+- **D pins target, function and executable, not arguments (D8).** A session key chooses every argument of a pinned call. It can set `min_out` to 0, and on a router with a recipient argument it can pay the output to any address. The token rule's recipient guard doesn't stop that, because it only sees the input transfer to the router. The loss is bounded by the token rule's spending limit. `codepin check` warns for every pinned function that takes address arguments.
 - **D depends on configuration that the SDK makes safe but can't enforce on-chain.**
   - The session key must have no rule covering a pinned target.
   - Its token rules need a recipient guard limited to the pinned targets.

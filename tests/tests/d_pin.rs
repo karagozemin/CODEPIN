@@ -1743,3 +1743,119 @@ fn d_flow_session_key_swaps_on_pinned_router_end_to_end() {
     std::println!("[flow 7 owner swap] {r:?} {:?}", bals());
     assert!(r.is_ok());
 }
+
+// ================================================================== D8
+// What the pin does not constrain: arguments. On a router whose `swap` pays a
+// separate `to` address, a session key can send the output anywhere and set
+// min_out to 0. The pin only checks target, function and executable; the
+// recipient guard on the token rule only sees the input transfer (account ->
+// router), not the router's payout. The loss is bounded by the token rule's
+// spending limit.
+
+#[test]
+fn d8_pin_does_not_constrain_arguments() {
+    let w = dworld();
+    let e = &w.e;
+    let k1 = &w.k[0];
+    let h_rt = e.deployer().upload_contract_wasm(wasm::ROUTER_TO);
+    let rt = e.register(wasm::ROUTER_TO, ());
+    // Fund the new router's OUT reserve from the v1 router's reserve (setup only).
+    e.as_contract(&w.router, || {
+        TokenClient::new(e, &w.t_out).transfer(&w.router, &rt, &5_000);
+    });
+    let attacker = e.register(Admin, ());
+
+    let s_rule = self_rule(
+        &w,
+        &[k1],
+        pin_policy(&w, pcfg(&w, &[(&rt, &[&h_rt], &["swap"])])),
+    );
+    let sl = e.register(SpendingLimitPolicy, ());
+    let rg = e.register(RecipientGuardPolicy, ());
+    let t_rule = add_rule(
+        e,
+        &w.account,
+        ContextRuleType::CallContract(w.t_in.clone()),
+        std::vec![k1.signer.clone()],
+        map![
+            e,
+            (
+                sl,
+                SpendingLimitAccountParams {
+                    spending_limit: 300,
+                    period_ledgers: 17_280
+                }
+                .into_val(e)
+            ),
+            (
+                rg,
+                RecipientGuardAccountParams {
+                    recipients: vec![e, MuxedAddress::from(rt.clone())],
+                }
+                .into_val(e)
+            )
+        ],
+    );
+
+    let swap = |nonce: i64, amount: i128, min_out: i128, to: &Address| {
+        let args = vec![
+            e,
+            w.account.into_val(e),
+            w.t_in.into_val(e),
+            w.t_out.into_val(e),
+            amount.into_val(e),
+            min_out.into_val(e),
+            to.into_val(e),
+        ];
+        let targs = vec![e, w.account.into_val(e), rt.into_val(e), amount.into_val(e)];
+        let entry = sign(
+            &w,
+            &[s_rule, t_rule],
+            &[k1],
+            nonce,
+            exec_inv(
+                &w,
+                &rt,
+                "swap",
+                &args,
+                std::vec![inv_of(&w, &w.t_in, "transfer", &targs, std::vec![])],
+            ),
+        );
+        e.set_auths(std::slice::from_ref(&entry));
+        let r = execute(&w, &rt, "swap", &args);
+        let ctxs = vec![
+            e,
+            exec_ctx(&w, &rt, "swap", &args),
+            contract_ctx(e, &w.t_in, "transfer", targs),
+        ];
+        (r, attr(&w, &entry, ctxs))
+    };
+    let bals = || {
+        (
+            bal(&w, &w.t_in, &w.account),
+            bal(&w, &w.t_out, &w.account),
+            bal(&w, &w.t_out, &attacker),
+        )
+    };
+
+    // 1. Session key swaps 100 IN with min_out 0 and to = attacker: accepted.
+    let (r, _) = swap(1, 100, 0, &attacker);
+    std::println!("[D8 swap 100, min_out 0, to attacker] {r:?} {:?}", bals());
+    assert!(r.is_ok(), "documents: the pin does not constrain arguments");
+    assert_eq!(bals(), (900, 0, 200));
+
+    // 2. Control: the same key, to = account, works as intended.
+    let (r, _) = swap(2, 50, 100, &w.account);
+    std::println!("[D8 control swap 50, to account] {r:?} {:?}", bals());
+    assert!(r.is_ok());
+    assert_eq!(bals(), (850, 100, 200));
+
+    // 3. Bounded by the spending limit: cumulative 100 + 50 + 200 = 350 > 300.
+    let (r, a) = swap(3, 200, 0, &attacker);
+    std::println!(
+        "[D8 swap 200 to attacker, over the limit] {r:?} | attribution {a} {:?}",
+        bals()
+    );
+    assert!(a.contains(&code(3221)), "SpendingLimitExceeded, got {a}");
+    assert_eq!(bals(), (850, 100, 200));
+}

@@ -268,7 +268,7 @@ export class Playground {
   async check() {
     const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg]);
     const res = checkSession(snap, this.checkOpts());
-    this.ev("check", res.ok, res.ok ? "codepin check: OK" : `codepin check: ${res.findings.length} finding(s)`, undefined, res.findings.map((f) => `${f.code}: ${f.message}`));
+    this.ev("check", res.ok, res.ok ? "codepin check: OK" : `codepin check: ${res.findings.length} finding(s)`, undefined, [...res.findings.map((f) => `${f.code}: ${f.message}`), ...res.warnings.map((w) => `warning ${w.code} (${w.fn}): ${w.message}`)]);
     return res;
   }
 
