@@ -4,7 +4,11 @@
 
 A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet (R1), and evaluates contracts that put the expected executable hash into what the signer signs.
 
-Status: **hackathon work in progress (Stellar Hacks: Full Orbit).** The architecture is chosen on Dec 17 from measured results; see `docs/ab-decision.md`. Nothing here is audited.
+## Status
+
+- **Work in progress** for Stellar Hacks: Full Orbit. Nothing here is audited.
+- **The architecture is not yet chosen.** The Route Guard (B) and an account-policy variant (D) are being evaluated; the decision will be recorded in [`docs/ab-decision.md`](docs/ab-decision.md) once the remaining tests are diagnosed.
+- **[`docs/test-log.md`](docs/test-log.md) is the source of all results.** Every claim in this README links back to it, with commands, contract IDs and transaction hashes. Anything not in the test log is not a result.
 
 ## What is measured so far
 
