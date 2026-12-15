@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.29)
+## Summary (as of D2.30)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -41,10 +41,11 @@ One row per test or group. The sections named in the last column hold the comman
 | D7, D7b | policies running after the pin can change the target before the call (limitation, also with the pin last) | documented | n/a | D2.11, D2.12 |
 | D8 | the pin doesn't constrain arguments; loss bounded by the spending limit | documented | `codepin check` warning (read-only) | D2.25 |
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
+| smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check` | n/a | CONFIRMED (success path) | D2.30 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
-Suites at D2.29: Rust 59 of 59, SDK 30 of 30, typecheck, clippy `-D warnings`, rustfmt, guard import check.
+Suites at D2.30: Rust 59 of 59, SDK 30 of 30, typecheck, clippy `-D warnings`, rustfmt, guard import check.
 
 ---
 
@@ -1164,3 +1165,31 @@ Date: 2026-12-15. Local host. Test-code change only; no contract changed.
 - One `d5` line in the output says "panicked". It is an expected panic: the test catches it on purpose (`host_reason`) to read the host's reason, and it was already present before this change.
 
 **Suite.** Rust 59 of 59, rustfmt and clippy `-D warnings` clean.
+
+### D2.30 smart-account-kit integration example (testnet)
+
+Date: 2026-12-15. Testnet. `examples/smart-account-kit/run.ts` with npm `smart-account-kit` 0.11.1 (exact pin) and `@stellar/stellar-sdk` 17.4.0.
+
+| Step | Result | Tx |
+|---|---|---|
+| `kit.createWallet()` (software passkey, kit's stellar-accounts v0.8.0 build `c514d35e…`) | SUCCESS; account `CDL5XAOG5QZFW7UXBMHZODNBA7JESKPGWUM3XYGMWOKGGGPHI6V7TLZH`, executable `wasm:c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1` | `bd204cda2350…` |
+| Recording simulation of the guarded swap | 1 entry; same tree as CODEPIN's `guardedCall`, nested `token.transfer` included | n/a |
+| Guarded swap, signed by the kit's passkey (`kit.signAuthEntry`, rule ids [0, 0, 0]) | SUCCESS; IN 1000 → 900, OUT 0 → 200 | `999b9ac38355…` |
+| `installSession` → `kit.rules.add` + `kit.signAndSubmitAdmin`: token rule (recipient_guard + spending_limit 300) | SUCCESS, rule 1 | `06913a3152fc…` |
+| same: session rule (pin on fx-router R1, `swap`) | SUCCESS, rule 2 | `a0ecdda2ca6e…` |
+| Session-key swap through the pin (signed with the CODEPIN SDK; rule ids [2, 1]) | SUCCESS; IN 900 → 800, OUT 200 → 400 | `eb2ab2436464…` |
+| `codepin check` (CLI, this world's pin and recipient_guard hashes) | OK; 1 warning `PINNED_FN_TAKES_ADDRESS` (D8) | n/a |
+
+Full transcript (all hashes, contract IDs, resources): `docs/evidence/smart-account-kit-testnet.json`.
+
+**Workarounds** (detailed in `examples/smart-account-kit/README.md`):
+- a software passkey through the kit's `webAuthn` option, because Node has no WebAuthn;
+- a funded `deployerSecret` with RPC submission;
+- base64 XDR between the two copies of `@stellar/stellar-sdk`;
+- `kit.signAuthEntry` for the guarded tree, because the high-level signers take `AssembledTransaction`s;
+- CODEPIN's planned `add_context_rule` calls converted to `kit.rules.add`;
+- the session key's `execute` signed with the CODEPIN SDK, because the kit's headless signer refuses `execute`.
+
+**Version note.** The kit's account is stellar-accounts v0.8.0; CODEPIN targets OZ `1f88887`. The two account interfaces (`stellar contract info interface`) differ only in the constructor's `name` argument. In this run the pin and the OZ example policies built from `1f88887` installed and enforced on v0.8.0, on the success path only. The pin's rejections on a v0.8.0 account were **not** tested.
+
+**First attempt.** The first run stopped after `createWallet` (account `CCNAFZU7…6H5B`) on an XDR accessor error in the script itself (SDK 17 exposes `rootInvocation` as a property). It was fixed, and the run above is the second, complete run.

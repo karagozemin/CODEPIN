@@ -1,0 +1,16 @@
+{
+  "name": "codepin-example-smart-account-kit",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "tsx run.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "smart-account-kit": "0.11.1"
+  },
+  "devDependencies": {
+    "tsx": "4.21.0"
+  }
+}

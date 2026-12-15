@@ -163,6 +163,7 @@ contracts/codepin-guard   Route Guard (Architecture B): stateless, no admin, no 
 contracts/codepin-pin     Pin policy (Architecture D): configuration-bound, on the account's own execute rule
 sdk/                      TypeScript SDK (JS SDK 17.4.0): OZ auth entries; D session installer, revoke plan and
                           `codepin check`; B/D call builders
+examples/smart-account-kit A wallet on smart-account-kit 0.11.1 using CODEPIN: guarded swap, session key, codepin check
 sdk/playground/           Testnet playground: stock vs guarded signature on the fx-router demo, plus a D session key
 tests/                    Rust tests: real Ed25519 signatures, explicit auth trees, no mock_all_auths
 fixtures/                 Test-only contracts (see warning below)
@@ -213,6 +214,8 @@ make verify-build STELLAR=/path/to/stellar-30.0.1   # optional: deployed guard a
 `make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. To use a specific CLI: `make build STELLAR=/path/to/stellar`.
 
 A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`. It was recorded with stellar-cli 27.0.0, before CI builds, and also checked the historical hashes.
+
+**With a wallet kit.** [`examples/smart-account-kit`](examples/smart-account-kit) creates an account with `smart-account-kit` 0.11.1, signs a guarded swap with its passkey, installs a session key through it and runs `codepin check` (testnet; test log D2.30). Its README lists each place the kit needed a workaround.
 
 **Testnet evidence scripts** (from `sdk/`)
 
