@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Template: build-site.ts fills the DEPLOYED and RECORDED markers below at build time, so the published page needs no JavaScript. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -14,13 +15,13 @@
   <div class="card" id="deployed">
     <h2>The deployed guard and pin</h2>
     <p>Built by CI with stellar-cli 30.0.1, with a GitHub build attestation over each Wasm (SEP-0055). To check one yourself: <code>stellar contract info build --contract-id &lt;id&gt; --network testnet</code>.</p>
-    <div id="deployed-body" class="note">Loading…</div>
+    <div id="deployed-body" class="note"><!--DEPLOYED--></div>
   </div>
 
   <div class="card on" id="recorded">
     <h2>Recorded runs</h2>
     <p class="note">The colour shows the outcome for the user. Red: the attack succeeded (a stock signature honoured against code the signer never reviewed). Green: CODEPIN or an OZ policy rejected the call as intended. Grey: setup. "FAILED" on a CODEPIN row is the intended rejection.</p>
-    <div id="recorded-body" class="note">Loading…</div>
+    <div id="recorded-body" class="note"><!--RECORDED--></div>
   </div>
 
   <div class="card note">
@@ -34,23 +35,5 @@
     Every result is recorded with commands and transaction hashes in <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md"><code>docs/test-log.md</code></a>. To run the live playground yourself: <code>make setup build demo</code> (see the README).
   </div>
 </main>
-<script src="recorded-view.js"></script>
-<script>
-const REPO = "karagozemin/CODEPIN";
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-fetch("recorded.json").then((r) => r.json())
-  .then((d) => renderRecorded(document.getElementById("recorded-body"), d, { blob: `https://github.com/${REPO}/blob/main/` }))
-  .catch((e) => { document.getElementById("recorded-body").textContent = `Could not load recorded.json: ${e.message}`; });
-fetch("deployments.json").then((r) => r.json()).then((d) => {
-  document.getElementById("deployed-body").innerHTML = `<dl class="ids">` + ["guard", "pin"].map((k) => {
-    const x = d[k];
-    return `<dt>${k}</dt><dd><a href="https://stellar.expert/explorer/testnet/contract/${x.id}" target="_blank" rel="noopener">${esc(x.id)}</a><br>` +
-      `Wasm <code>${esc(x.wasm)}</code><br>` +
-      `<a href="https://api.github.com/repos/${REPO}/attestations/sha256:${x.wasm}" target="_blank" rel="noopener">attestation</a> · ` +
-      `<a href="${esc(x.ciRun)}" target="_blank" rel="noopener">CI run</a> · commit <code>${esc(x.commit.slice(0, 7))}</code> · ` +
-      `<a href="https://stellar.expert/explorer/testnet/tx/${x.deployTx}" target="_blank" rel="noopener">deploy tx</a></dd>`;
-  }).join("") + `</dl>`;
-}).catch((e) => { document.getElementById("deployed-body").textContent = `Could not load deployments.json: ${e.message}`; });
-</script>
 </body>
 </html>

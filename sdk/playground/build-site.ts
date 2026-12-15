@@ -1,0 +1,77 @@
+/**
+ * Builds the static recorded-run site (GitHub Pages) with all evidence pre-rendered
+ * into the HTML: every run, every tx hash with its stellar.expert link, the contract
+ * IDs and the attestation links. No JavaScript is needed to read it.
+ *
+ * Usage (from sdk/):
+ *   npx tsx playground/build-site.ts <out-dir>          build
+ *   npx tsx playground/build-site.ts <out-dir> --check  build, then fail if the HTML says
+ *                                                       "Loading" or lacks any hash/link
+ */
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import "./recorded-view.js"; // defines globalThis.recordedHTML / deployedHTML
+
+const REPO = "karagozemin/CODEPIN";
+const here = (f: string) => new URL(f, import.meta.url);
+const g = globalThis as unknown as {
+  recordedHTML: (d: unknown, o: { blob?: string; fullHash?: boolean }) => string;
+  deployedHTML: (d: unknown, repo: string) => string;
+};
+
+type Recorded = { runs: { id: string; contracts: Record<string, string>; steps: { tx?: string }[] }[] };
+type Deployments = Record<"guard" | "pin", { id: string; wasm: string; deployTx: string }>;
+
+export function renderSite() {
+  const recorded = JSON.parse(readFileSync(here("./recorded.json"), "utf8")) as Recorded;
+  const deployments = JSON.parse(readFileSync(here("../../deployments/testnet.json"), "utf8")) as Deployments;
+  const template = readFileSync(here("./recorded.html"), "utf8");
+  for (const m of ["<!--DEPLOYED-->", "<!--RECORDED-->"]) if (!template.includes(m)) throw new Error(`template lacks ${m}`);
+  const html = template
+    .replace("<!--DEPLOYED-->", g.deployedHTML(deployments, REPO))
+    .replace("<!--RECORDED-->", g.recordedHTML(recorded, { blob: `https://github.com/${REPO}/blob/main/`, fullHash: true }));
+  return { html, recorded, deployments };
+}
+
+/** Everything a reader without JavaScript must find in the HTML. Returns the problems. */
+export function checkSite(html: string, recorded: Recorded, deployments: Deployments): string[] {
+  const problems: string[] = [];
+  if (/Loading/i.test(html)) problems.push('contains "Loading"');
+  if (/<!--(DEPLOYED|RECORDED)-->/.test(html)) problems.push("unfilled template marker");
+  const need = (s: string, what: string) => { if (!html.includes(s)) problems.push(`missing ${what}: ${s}`); };
+  for (const r of recorded.runs) {
+    need(`${r.id}:`, "run heading");
+    for (const id of Object.values(r.contracts)) need(`https://stellar.expert/explorer/testnet/contract/${id}`, "contract link");
+    for (const s of r.steps) if (s.tx) {
+      need(`>${s.tx}</a>`, "visible tx hash");
+      need(`https://stellar.expert/explorer/testnet/tx/${s.tx}`, "tx link");
+    }
+  }
+  for (const k of ["guard", "pin"] as const) {
+    const d = deployments[k];
+    need(d.id, `${k} contract ID`);
+    need(d.wasm, `${k} Wasm hash`);
+    need(`https://api.github.com/repos/${REPO}/attestations/sha256:${d.wasm}`, `${k} attestation link`);
+    need(`https://stellar.expert/explorer/testnet/tx/${d.deployTx}`, `${k} deploy tx link`);
+  }
+  if (/<script/i.test(html)) problems.push("contains a <script>; the static site must not need JavaScript");
+  return problems;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const out = resolve(process.argv[2] ?? "_site");
+  const { html, recorded, deployments } = renderSite();
+  mkdirSync(out, { recursive: true });
+  writeFileSync(`${out}/index.html`, html);
+  copyFileSync(here("./style.css"), `${out}/style.css`);
+  copyFileSync(here("./recorded.json"), `${out}/recorded.json`);
+  copyFileSync(here("../../deployments/testnet.json"), `${out}/deployments.json`);
+  const txs = recorded.runs.flatMap((r) => r.steps.filter((s) => s.tx)).length;
+  console.error(`[site] wrote ${out}/index.html (${html.length} bytes): ${recorded.runs.length} runs, ${txs} txs`);
+  if (process.argv.includes("--check")) {
+    const problems = checkSite(html, recorded, deployments);
+    for (const p of problems) console.error(`[site] FAIL ${p}`);
+    if (problems.length) process.exit(1);
+    console.error(`[site] check OK: no "Loading", no script, all ${txs} tx hashes visible and linked, contract IDs and attestation links present`);
+  }
+}

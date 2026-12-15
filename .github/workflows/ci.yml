@@ -124,13 +124,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Assemble the site (static files only; no keys, no server)
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+
+      - name: Pre-render the site (all evidence in the HTML; no JavaScript needed to read it)
+        working-directory: sdk
         run: |
-          mkdir _site
-          cp sdk/playground/recorded.html _site/index.html
-          cp sdk/playground/recorded.json sdk/playground/recorded-view.js sdk/playground/style.css _site/
-          cp deployments/testnet.json _site/deployments.json
-          ls -l _site
+          npm ci
+          npx tsx playground/build-site.ts ../_site --check
+          ls -l ../_site
 
       - uses: actions/upload-pages-artifact@v5
         with:

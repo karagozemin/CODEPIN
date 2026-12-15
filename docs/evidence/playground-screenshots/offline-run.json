@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-15T14:35:56.978Z",
+  "at": "2026-12-15T14:58:59.272Z",
   "recorded": {
     "runs": [
       "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
-      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
-      "D2.13: Session key under the pin policy (D), installed with the SDK"
+      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
+      "D2.13: Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)"
     ],
     "tx_links": 33,
     "posts_while_viewing": []
@@ -20,8 +20,8 @@
   "static_page": {
     "runs": [
       "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
-      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D)",
-      "D2.13: Session key under the pin policy (D), installed with the SDK"
+      "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
+      "D2.13: Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)"
     ],
     "tx_links": 33,
     "attestation_links": 2,

@@ -61,3 +61,6 @@ table.rec td { border-top: 1px solid #e5e2dc; padding: 6px 8px 6px 0; vertical-a
 table.rec td.o { width: 10px; }
 dl.ids { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; margin: 8px 0 12px; }
 dl.ids dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); }
+td.r { white-space: normal; max-width: 46%; }
+a.tx { font-family: var(--mono); overflow-wrap: anywhere; }
+section.run + section.run { margin-top: 24px; }

@@ -57,3 +57,13 @@ test("friendbot: other 4xx is not retried", async () => {
     assert.equal(hits(), 1);
   });
 });
+
+test("static site: pre-rendered HTML passes the check; the check catches Loading, a missing hash and a script", async () => {
+  const { renderSite, checkSite } = await import("../playground/build-site.js");
+  const { html, recorded, deployments } = renderSite();
+  assert.deepEqual(checkSite(html, recorded, deployments), []);
+  const tx = recorded.runs[0].steps.find((s: { tx?: string }) => s.tx)!.tx!;
+  assert.ok(checkSite(html.replace("</main>", "Loading…</main>"), recorded, deployments).some((p) => p.includes("Loading")));
+  assert.ok(checkSite(html.split(tx).join("0".repeat(64)), recorded, deployments).some((p) => p.includes(tx)));
+  assert.ok(checkSite(html.replace("</body>", "<script></script></body>"), recorded, deployments).some((p) => p.includes("script")));
+});
