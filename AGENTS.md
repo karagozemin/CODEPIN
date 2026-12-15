@@ -1,0 +1,38 @@
+# AGENTS.md
+
+Guidance for humans and coding agents working in this repo.
+
+## Ground rules
+
+- **Evidence over expectation.** Record runtime results only in `docs/test-log.md`. A test is PASS only if it ran and its assertion held. Label local-host results and testnet results separately. Never mark an unexecuted test as passing.
+- **Diagnose before concluding.** When a test fails, check the setup, attribute the error (diagnostic events, `check_auth_direct`), run a control, then classify. A setup failure is not a refutation.
+- **Real signatures only.** Security tests sign real `SorobanAuthorizationEntry` trees with Ed25519 (`tests/src/harness.rs`, `sdk/src/ozAuth.ts`). Do not use `mock_all_auths` or `mock_auths`.
+- **No private names.** Don't name people whose feedback came from private channels. Do not claim endorsement, partnership or adoption by anyone.
+
+## Pins (don't change without recording why)
+
+- OpenZeppelin `stellar-contracts` at `1f88887cacd8b4788226db406dbee32527293858`, and `soroban-sdk = 28.0.0` (required by that OZ revision).
+- Rust 1.95.0, `wasm32v1-none`.
+- Build Wasm with `stellar contract build`. Plain `cargo build` is refused by SDK 28. Use stellar-cli 27.0.0 so the recorded fixture hashes stay stable. Send CAP-85 operations with stellar-cli ≥ 30.
+- `@stellar/stellar-sdk` 17.4.0 (exact) in `sdk/`.
+
+## Hash stability
+
+The recorded Wasm hashes in `docs/test-log.md` must reproduce. `///` doc comments in contracts go into the contract spec and change the hash, so use `//` in fixtures. After touching any contract, run `./scripts/build-fixtures.sh` and compare its output with the test log.
+
+## Fixtures are test-only
+
+`fixtures/*` contain deliberately unsafe code: an unauthenticated `upgrade()`, and a malicious masquerade contract. Never copy them into product code. `fx-oz-*` are verbatim copies of OZ example `contract.rs` files; keep them byte-identical to upstream.
+
+## Commands
+
+```bash
+./scripts/build-fixtures.sh
+cargo test -p codepin-tests -- --test-threads=1
+python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm <env.json>
+cd sdk && npm ci && npm test && npx tsc --noEmit -p .
+```
+
+## Commits
+
+Commit at the end of every work block; the history is evidence of when work happened. Never rewrite pushed history.

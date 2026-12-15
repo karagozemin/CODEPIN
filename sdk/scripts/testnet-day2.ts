@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { Address, Keypair, Networks, Operation, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { contractFn, ed25519Signer, randomNonce, signOzAuthEntry, signerScVal } from "../src/ozAuth.js";
-import { Net, SimulationError, friendbot, invokeOp, simResources } from "../src/net.js";
+import { Net, SimulationError, field, friendbot, invokeOp, simResources } from "../src/net.js";
 
 const W = new URL("../../target/wasm32v1-none/release/", import.meta.url);
 const net = new Net("https://soroban-testnet.stellar.org", Networks.TESTNET);
@@ -62,6 +62,39 @@ async function adminCall(contract: string, fn: string, args: xdr.ScVal[]) {
   return res;
 }
 
+const ONLY = process.env.CODEPIN_ONLY; // e.g. "R5B" to run a single block
+const run = (name: string) => !ONLY || ONLY.split(",").includes(name);
+
+/** Raw ledger state of a fixture target: instance executable + Key::Last entry. */
+async function targetState(id: string) {
+  const c = Address.fromString(id).toScAddress();
+  const key = (k: xdr.ScVal) =>
+    xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: c, key: k, durability: field(xdr.ContractDataDurability, "persistent") }));
+  const inst = key(xdr.ScVal.scvLedgerKeyContractInstance());
+  const last = key(xdr.ScVal.scvVec([sym("Last")]));
+  const r = await net.server.getLedgerEntries(inst, last);
+  const out: Record<string, unknown> = { latest_ledger: r.latestLedger };
+  for (const e of r.entries) {
+    const isInst = e.key.toXDR("base64") === inst.toXDR("base64");
+    const val = field(field(e.val, "contractData"), "val");
+    if (isInst) {
+      const ex = field(field(val, "instance"), "executable");
+      // property-style ({type, wasmHash}) or method-style (switch(), wasmHash()) XDR
+      const kind = ex.type?.name ?? ex.type ?? field(ex, "switch")?.name;
+      const wasm = field(ex, "wasmHash");
+      out.instance = {
+        last_modified_ledger: e.lastModifiedLedgerSeq,
+        executable: String(kind),
+        executable_wasm: wasm ? hex(wasm.value ?? wasm) : null,
+      };
+    } else {
+      out.last_entry = { last_modified_ledger: e.lastModifiedLedgerSeq, value: native(val) };
+    }
+  }
+  if (!out.last_entry) out.last_entry = "absent";
+  return out;
+}
+
 function simErr(e: unknown) {
   if (e instanceof SimulationError) return { simulation_error: e.message.slice(0, 600) };
   throw e;
@@ -100,7 +133,7 @@ async function main() {
     invokeOp(guard.id, "call", [addr(ACC), addr(target), wasmExec(H1), sym("act"), xdr.ScVal.scvVec(actArgs)], [entry]);
 
   // ---- R1: stale direct-auth signature
-  {
+  if (run("R1")) {
     const t = await deploy(H1);
     const entry = await sign(contractFn(t.id, "act", actArgs), [0]);
     const pre = await net.prepare(relayer, invokeOp(t.id, "act", actArgs, [entry])); // prepared on H
@@ -120,7 +153,7 @@ async function main() {
   }
 
   // ---- R4(B) control: guarded call on unchanged target
-  {
+  if (run("R4B")) {
     const t = await deploy(H1);
     const entry = await sign(guardedInv(t.id), [0, 0]);
     const { tx, sim } = await net.prepare(relayer, guardedOp(t.id, entry));
@@ -130,7 +163,7 @@ async function main() {
   }
 
   // ---- R4(B): guarded entry, target upgraded to H2 before submission
-  {
+  if (run("R4B")) {
     const t = await deploy(H1);
     const entry = await sign(guardedInv(t.id), [0, 0]);
     const pre = await net.prepare(relayer, guardedOp(t.id, entry));
@@ -144,18 +177,32 @@ async function main() {
   }
 
   // ---- R5(B): target becomes V_m (masquerade) before submission
-  {
+  if (run("R5B")) {
     const t = await deploy(H1);
     const entry = await sign(guardedInv(t.id), [0, 0]);
     const pre = await net.prepare(relayer, guardedOp(t.id, entry));
     const up = await adminCall(t.id, "upgrade", [xdr.ScVal.scvBytes(Buffer.from(HM, "hex"))]);
     const pin = await adminCall(t.id, "set_pin", [xdr.ScVal.scvBytes(Buffer.from(H1, "hex"))]);
+    // State immediately before submitting the R5 tx. version() is a constant
+    // compiled into V_m's code (666), installed by the upgrade tx above.
+    const before = {
+      last: native(await net.read(relayer, t.id, "last")),
+      version: native(await net.read(relayer, t.id, "version")),
+      ledger_state: await targetState(t.id),
+    };
     const r = await net.send(pre.tx);
+    const after_ledger_state = await targetState(t.id);
     let resim: unknown;
     try { await net.prepare(relayer, guardedOp(t.id, entry)); resim = "UNEXPECTED: simulation succeeded"; } catch (e) { resim = simErr(e); }
     const last = native(await net.read(relayer, t.id, "last"));
     const version = native(await net.read(relayer, t.id, "version"));
-    log.R5B = json({ target: t, upgrade_to_vm: up, set_pin: pin, prepared_before_upgrade_submitted_after: r, resimulation: resim, last_after: last, version_after: version });
+    log.R5B = json({
+      target: t, upgrade_to_vm: up, set_pin: pin,
+      state_before_r5_tx: before,
+      prepared_before_upgrade_submitted_after: r,
+      state_after_r5_tx: { last, version, ledger_state: after_ledger_state },
+      resimulation: resim,
+    });
     say("R5B", r.status, r.resultCode, "last", last, "version", version);
   }
 

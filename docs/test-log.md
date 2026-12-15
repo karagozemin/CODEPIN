@@ -347,7 +347,49 @@ Note: all simulations of pre-signed entries used `authMode: "enforce"`, so the a
 | **R4(B)**: prepared guarded tx submitted after the upgrade | `5648b6e1be9e369ab192eec955b48a697aaec3c2a025febaeaaae82d15d466dc` | 6253714 | **FAILED** | diag: `failing with contract error 1` → `VM call trapped … call, Error(Contract, #1)`. Re-simulation with the same entry: `HostError: Error(Contract, #1)`. `last()` = 0 |
 | R5(B): target `CCE65U25…KQBDLT` upgraded to H_m | `5571ee4c664c7905cb4cab42fbc3aed99e05a43ef0dde0ee93653f81c2ea37d4` | 6253716 | SUCCESS | — |
 | R5(B): `set_pin(H)` on V_m | `5fd4a030b57bc2b76e199fd9e2c005e0c664facddf37b08b60d3a7d1e3b018a8` | 6253717 | SUCCESS | — |
-| **R5(B)**: prepared guarded tx submitted | `36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429` | 6253718 | **FAILED** | diag: `Error(Contract, #1)`. Re-simulation: `Error(Contract, #1)`. `last()` = 0; `version()` = 666, so V_m never ran and never swapped itself |
+| **R5(B)**: prepared guarded tx submitted | `36df5b052d7f4cfd7408b66ae4aad292f204fa231861f724f40ad4cadc841429` | 6253718 | **FAILED** | diag: `Error(Contract, #1)`. Re-simulation: `Error(Contract, #1)`. `last()` = 0 afterwards. State before the tx wasn't recorded in this run; see D2.6b |
+
+#### D2.6b R5(B) state evidence (re-run with before/after capture)
+
+The first R5(B) run recorded only post-transaction reads. Saying "never ran" needs proof that the R5 transaction left the target's state unchanged. So R5(B) was re-run (`CODEPIN_ONLY=R5B`) with reads immediately before and after the R5 transaction:
+- `last()` and `version()` via simulation;
+- the raw ledger entries through RPC `getLedgerEntries`: the target's contract instance and its `Key::Last` persistent entry.
+
+Evidence: `docs/evidence/day2-testnet-r5b-state.json` and `…-diagnostics.txt`.
+
+Two earlier attempts of this re-run are not used:
+- the first stopped on a script bug after its setup transactions, before the R5 transaction;
+- the second completed but didn't capture the executable hash.
+
+Only the complete third run is recorded. Its setup used new contracts.
+
+Target `CCJUANQEGVWSSP3YDCJWGNOOISYDGMB6CSTBU5DY5NLP6CNCVYH4CU6Y`, deployed at H (tx `fb8b808f5e47e93606d195e357ed7f38a1038d70155241ef040839e3926df970`).
+
+| Step | Tx hash | Ledger | Status |
+|---|---|---|---|
+| Upgrade target to H_m (V_m) | `7afc447db1b6fdf95eb2706a54993ad3eaabd1c7a18d02eac05f63a933deb43a` | 6253869 | SUCCESS |
+| `set_pin(H)` on V_m (writes V_m's instance storage) | `1b28b8e82b2e33e87303955dbf45e81604dddad27376ce6246e8c14a2660c5ee` | 6253870 | SUCCESS |
+| **R5(B)**: guarded tx prepared before the upgrade, submitted now | `a6b049b8691029e49716b16893977b3ee30de431585d95fc8a3b33ff0501f127` | 6253871 | **FAILED**: diag `Error(Contract, #1)` |
+
+| Observation | Before the R5 tx (ledger 6253870) | After the R5 tx (ledger 6253871) |
+|---|---|---|
+| `last()` | 0 | 0 |
+| `Key::Last` persistent entry | absent | absent |
+| Instance executable | `Wasm(3baed406…e1c8)` = **H_m** | `Wasm(3baed406…e1c8)` = **H_m** |
+| Instance `lastModifiedLedgerSeq` | 6253870 (the `set_pin` tx) | **6253870**: not modified by the R5 tx |
+| `version()` | 666 | 666 |
+
+Reading:
+- **666 is not a sign that V_m ran.** It is the constant that `version()` returns from V_m's code, which was installed by the earlier upgrade tx `7afc447d…` (setup).
+- The R5 transaction modified neither the instance nor the `Last` entry. Had V_m's `act` run, it would have done both:
+  - its first step rewrites its own executable to H (`update_current_contract_wasm`);
+  - it then writes `Last = 666`.
+
+  The executable is still H_m and the instance's last-modified ledger is the setup ledger. So V_m's `act` never started, consistent with the guard's #1 firing before `invoke_contract`.
+- A failed Soroban transaction rolls back all its ledger changes anyway, so the unchanged state alone is weak evidence. The stronger evidence is the on-chain diagnostic trace:
+  - its `fn_call` frames are only `call` (guard) → `__check_auth` (account) → `verify` (verifier), and both of the latter return;
+  - then comes `fail_with_error(1)` in the guard's `call` frame;
+  - there is **no `fn_call` to `act`** on the target.
 
 Interpretation, and its limits:
 - **R1 is now CONFIRMED on P30 testnet (C4 for R1).** The only thing that stopped the stale *prepared transaction* was its footprint. Anyone holding the signed *entry* (relayer, sponsor, co-signer collecting signatures) can re-simulate and submit, and the new code runs.

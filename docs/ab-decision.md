@@ -1,6 +1,14 @@
 # CODEPIN architecture decision record
 
-**Status: OPEN.** The decision is due 2026-12-17. Architecture D's cut-off is 2026-12-17 12:00.
+**Status: OPEN.**
+
+**Sequence (gated, not dated):**
+1. Remaining B tests: G1–G3, G7, G8, G9(b)–(d).
+2. D1–D7.
+3. The decision, recorded here.
+4. Build.
+
+Each step moves on as soon as the current one is diagnosed. The only fixed date is **submission: 2026-12-29 23:00 (UTC+3)**. If a step runs long, cut scope instead of extending, and **drop D first**.
 Measured results live in `docs/test-log.md`; this file cites them by test ID and doesn't repeat expectations as results. `§` references point to the unpublished planning document.
 
 ## 1. Candidates (as of Day 2)
@@ -10,7 +18,7 @@ Measured results live in `docs/test-log.md`; this file cites them by test ID and
 | **A** | Custom OZ account with `execute_pinned`; owner/multisig only | Fallback. Can't be selected without its original R7 technical and market-fit gate. Spike not run. |
 | **B** | Independent, stateless, non-upgradeable Route Guard (`contracts/codepin-guard`) | Spike run on Day 2. R4(B) and R5(B) confirmed locally and on testnet; R6(B), R7(B), G4–G6 locally. |
 | ~~C~~ | Callee-side `codepin_pin` policy on `CallContract(target)` rules, plus B | **Dropped (Day 2).** R2 shows a callee-side pin is bypassed by a target that swaps itself to the pinned hash before `require_auth`. That is consistent with an independent host-level test (test log D2.3). |
-| **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Added Day 2, in place of C's policy half. Spike scheduled for the Dec 16 PM slot. |
+| **D** | Unmodified OZ account (1f88887) with the stock `execute` entry point, plus a pin policy on the rule covering the account's own `execute` context, and no rule for the pinned targets | Added Day 2, in place of C's policy half. Spike runs after the remaining B tests (sequence step 2). |
 
 **Shipping rule.** Ship one execution mechanism plus at most one policy. D ships alongside B only if all of these hold:
 - D1–D5 pass;
@@ -48,11 +56,11 @@ Each item is recorded as stated. None of it is an endorsement, partnership or ad
     2. *How is the target kept from being called outside the check?* For B: **it isn't, on-chain.** Routing is opt-in per signature (G6b). Signing a guarded entry protects that signature; a separately signed direct entry isn't protected. Mandatory routing isn't achievable with unmodified OZ accounts. D is the candidate that tries to make routing mandatory for one key, by giving that key no direct rule for the target (D2). Its result is open.
 - **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
 
-### 3.2 Open market-fit questions for Dec 17
+### 3.2 Open market-fit questions for the decision
 
 - Is there at least one realistic **pending-authorization** flow where opt-in protection (B) is valuable on its own? Candidates: multisig treasury payouts collected over days; a relayer-held entry for a sponsored transaction.
 - Does D make a **standing-permission** flow (a session key limited to pinned targets) work end to end with an unmodified OZ account?
 
 ## 4. Decision
 
-*Not yet made.* To be filled on 2026-12-17 from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.
+*Not yet made.* To be filled after D1–D7 are diagnosed (or D is dropped), from the test log: the selected architecture, the reasons, the rejected alternatives, and the reconciliation of the planning document.

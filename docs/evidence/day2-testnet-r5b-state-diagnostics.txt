@@ -1,0 +1,5 @@
+== R5B.prepared_before_upgrade_submitted_after a6b049b8691029e49716b16893977b3ee30de431585d95fc8a3b33ff0501f127 FAILED
+   "error" {"type":"contract","code":1} | ["failing with contract error",1]
+   "error" {"type":"contract","code":1} | "escalating error to VM trap from failed host function call: fail_with_error"
+   "log" | ["VM call trapped with HostError","call",{"type":"contract","code":1}]
+   "host_fn_failed" {"type":"contract","code":1} | null
