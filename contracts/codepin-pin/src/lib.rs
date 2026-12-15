@@ -84,18 +84,20 @@ impl Policy for CodepinPin {
         if authenticated_signers.is_empty() {
             panic_with_error!(e, PinError::NoSigners);
         }
-        if context_rule.policies.len() == 1 && authenticated_signers.len() != context_rule.signers.len() {
+        if context_rule.policies.len() == 1
+            && authenticated_signers.len() != context_rule.signers.len()
+        {
             panic_with_error!(e, PinError::NotAllSigners);
         }
 
         // Only the account's own `execute` passes. Every other self-call
         // (rule/signer/policy management, upgrade) is rejected.
         let args = match context {
-            Context::Contract(ContractContext { contract, fn_name, args })
-                if contract == smart_account && fn_name == Symbol::new(e, "execute") =>
-            {
-                args
-            }
+            Context::Contract(ContractContext {
+                contract,
+                fn_name,
+                args,
+            }) if contract == smart_account && fn_name == Symbol::new(e, "execute") => args,
             _ => panic_with_error!(e, PinError::NotExecute),
         };
         if args.len() != 3 {
@@ -112,7 +114,9 @@ impl Policy for CodepinPin {
             .persistent()
             .get(&key)
             .unwrap_or_else(|| panic_with_error!(e, PinError::NotInstalled));
-        e.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+        e.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
 
         let entry = config
             .get(target.clone())
@@ -153,18 +157,24 @@ impl Policy for CodepinPin {
             panic_with_error!(e, PinError::AlreadyInstalled);
         }
         e.storage().persistent().set(&key, &install_params);
-        e.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+        e.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
     }
 
     fn uninstall(e: &Env, context_rule: ContextRule, smart_account: Address) {
         smart_account.require_auth();
-        e.storage().persistent().remove(&Key::Config(smart_account, context_rule.id));
+        e.storage()
+            .persistent()
+            .remove(&Key::Config(smart_account, context_rule.id));
     }
 }
 
 #[contractimpl]
 impl CodepinPin {
     pub fn config(e: Env, smart_account: Address, rule_id: u32) -> Option<Map<Address, PinTarget>> {
-        e.storage().persistent().get(&Key::Config(smart_account, rule_id))
+        e.storage()
+            .persistent()
+            .get(&Key::Config(smart_account, rule_id))
     }
 }

@@ -16,7 +16,7 @@ pub struct Vault;
 impl Vault {
     pub fn deposit(e: Env, from: Address, token: Address, amount: i128) -> i128 {
         from.require_auth();
-        token::Client::new(&e, &token).transfer(&from, &e.current_contract_address(), &amount);
+        token::Client::new(&e, &token).transfer(&from, e.current_contract_address(), &amount);
         let key = Key::Balance(from);
         let bal: i128 = e.storage().persistent().get(&key).unwrap_or(0) + amount;
         e.storage().persistent().set(&key, &bal);

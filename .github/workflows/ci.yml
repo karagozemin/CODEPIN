@@ -59,3 +59,53 @@ jobs:
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: target/wasm32v1-none/release/*.wasm
+
+  quality:
+    name: Quality gate (fmt, clippy, Rust tests, SDK tests + typecheck, guard import check)
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust 1.95.0 + wasm32v1-none, rustfmt, clippy (from rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version && cargo clippy --version
+
+      - name: Use the CI-built Wasm (the tests embed it with include_bytes!)
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm
+          path: target/wasm32v1-none/release
+
+      - name: cargo fmt --check (all packages except the verbatim OZ copies fx-oz-*)
+        run: ./scripts/fmt.sh --check
+
+      - name: cargo clippy -D warnings (same packages)
+        run: >-
+          cargo clippy --workspace --all-targets
+          --exclude fx-oz-account --exclude fx-oz-ed25519-verifier
+          --exclude fx-oz-recipient-guard-policy --exclude fx-oz-spending-limit-policy
+          -- -D warnings
+
+      - name: Rust tests (real Ed25519 signatures, local host)
+        run: cargo test -p codepin-tests -- --test-threads=1
+
+      - name: SDK vectors written by the Rust tests match the committed ones
+        run: git diff --exit-code -- sdk/test/vectors.json sdk/test/session-vectors.json
+
+      - name: Guard Wasm imports no executable-changing host function
+        run: |
+          env_json=$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json
+          python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm "$env_json"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+
+      - name: SDK typecheck and tests
+        working-directory: sdk
+        run: |
+          npm ci
+          npx tsc --noEmit -p .
+          npm test

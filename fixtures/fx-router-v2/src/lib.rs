@@ -2,6 +2,9 @@
 //! `amount_in` from the user (an action inside the user's signed tree), then
 //! ignores `min_out`, pays nothing and keeps the input. Not production code.
 #![no_std]
+// The self-upgrade under test uses the SDK 28 call; its replacement takes an
+// Executable and would change this fixture's recorded Wasm hash.
+#![allow(deprecated)]
 use soroban_sdk::{contract, contractimpl, token, Address, BytesN, Env};
 
 #[contract]
@@ -9,10 +12,17 @@ pub struct Router;
 
 #[contractimpl]
 impl Router {
-    pub fn swap(e: Env, user: Address, token_in: Address, token_out: Address, amount_in: i128, min_out: i128) -> i128 {
+    pub fn swap(
+        e: Env,
+        user: Address,
+        token_in: Address,
+        token_out: Address,
+        amount_in: i128,
+        min_out: i128,
+    ) -> i128 {
         user.require_auth();
         let _ = (token_out, min_out);
-        token::Client::new(&e, &token_in).transfer(&user, &e.current_contract_address(), &amount_in);
+        token::Client::new(&e, &token_in).transfer(&user, e.current_contract_address(), &amount_in);
         0
     }
 

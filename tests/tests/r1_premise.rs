@@ -40,7 +40,14 @@ fn setup() -> Setup {
         hex32(&h2)
     );
     assert_eq!(target.executable(), Some(Executable::Wasm(h1)));
-    Setup { e, account, target, owner, rule, h2 }
+    Setup {
+        e,
+        account,
+        target,
+        owner,
+        rule,
+        h2,
+    }
 }
 
 fn act_inv(s: &Setup, amount: i128) -> soroban_sdk::xdr::SorobanAuthorizedInvocation {
@@ -53,13 +60,29 @@ fn act_inv(s: &Setup, amount: i128) -> soroban_sdk::xdr::SorobanAuthorizedInvoca
 
 fn act_ctx(s: &Setup, amount: i128) -> soroban_sdk::auth::Context {
     use soroban_sdk::IntoVal;
-    contract_ctx(&s.e, &s.target, "act", soroban_sdk::vec![&s.e, s.account.clone().into_val(&s.e), amount.into_val(&s.e)])
+    contract_ctx(
+        &s.e,
+        &s.target,
+        "act",
+        soroban_sdk::vec![
+            &s.e,
+            s.account.clone().into_val(&s.e),
+            amount.into_val(&s.e)
+        ],
+    )
 }
 
 #[test]
 fn r1_control_signature_valid_on_original_code() {
     let s = setup();
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&s.owner], 1, act_inv(&s, 100));
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&s.owner],
+        1,
+        act_inv(&s, 100),
+    );
     s.e.set_auths(&[entry]);
     let c = target::Client::new(&s.e, &s.target);
     let r = c.act(&s.account, &100);
@@ -72,7 +95,14 @@ fn r1_control_signature_valid_on_original_code() {
 fn r1_premise_stale_signature_honored_after_upgrade() {
     let s = setup();
     // 1. Signer signs while the target runs H.
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&s.owner], 1, act_inv(&s, 100));
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&s.owner],
+        1,
+        act_inv(&s, 100),
+    );
     // 2. Target admin upgrades to H2 before the entry is submitted.
     let c = target::Client::new(&s.e, &s.target);
     c.upgrade(&s.h2);
@@ -83,16 +113,27 @@ fn r1_premise_stale_signature_honored_after_upgrade() {
     log_auth_tree(&s.e, "R1 premise");
     log_cost(&s.e, "R1 premise");
     std::println!("[R1 premise] result={r:?} last={}", c.last());
-    assert_eq!(r, Ok(Ok(2)), "stale signature should be honored and v2 code should run");
+    assert_eq!(
+        r,
+        Ok(Ok(2)),
+        "stale signature should be honored and v2 code should run"
+    );
     assert_eq!(c.last(), 2);
 }
 
 #[test]
 fn r1_negative_tampered_signature_rejected() {
     let s = setup();
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&s.owner], 1, act_inv(&s, 100));
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&s.owner],
+        1,
+        act_inv(&s, 100),
+    );
     let bad = tamper_signature(&s.e, &entry);
-    s.e.set_auths(&[bad.clone()]);
+    s.e.set_auths(std::slice::from_ref(&bad));
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &100);
     let direct = check_auth_direct(&s.e, &s.account, &bad, act_ctx(&s, 100));
     std::println!("[R1 neg tampered] attribution: direct __check_auth = {direct:?}");
@@ -104,7 +145,14 @@ fn r1_negative_tampered_signature_rejected() {
 #[test]
 fn r1_negative_different_args_rejected() {
     let s = setup();
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&s.owner], 1, act_inv(&s, 100));
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&s.owner],
+        1,
+        act_inv(&s, 100),
+    );
     s.e.set_auths(&[entry]);
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &101);
     std::println!("[R1 neg args] result={r:?}");
@@ -115,8 +163,15 @@ fn r1_negative_different_args_rejected() {
 #[test]
 fn r1_negative_replay_rejected() {
     let s = setup();
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&s.owner], 1, act_inv(&s, 100));
-    s.e.set_auths(&[entry.clone()]);
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&s.owner],
+        1,
+        act_inv(&s, 100),
+    );
+    s.e.set_auths(std::slice::from_ref(&entry));
     let c = target::Client::new(&s.e, &s.target);
     assert_eq!(c.act(&s.account, &100), 1);
     s.e.set_auths(&[entry]);
@@ -131,8 +186,15 @@ fn r1_negative_wrong_key_rejected() {
     let s = setup();
     let verifier = register_verifier(&s.e);
     let outsider = ed25519_key(&s.e, &verifier, 0x99);
-    let entry = signed_entry(&s.e, &s.account, &[s.rule], &[&outsider], 1, act_inv(&s, 100));
-    s.e.set_auths(&[entry.clone()]);
+    let entry = signed_entry(
+        &s.e,
+        &s.account,
+        &[s.rule],
+        &[&outsider],
+        1,
+        act_inv(&s, 100),
+    );
+    s.e.set_auths(std::slice::from_ref(&entry));
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &100);
     let direct = check_auth_direct(&s.e, &s.account, &entry, act_ctx(&s, 100));
     std::println!("[R1 neg outsider] attribution: direct __check_auth = {direct:?}");

@@ -15,16 +15,26 @@ fn r3_frame_keeps_old_code_after_self_update() {
     let hb = e.deployer().upload_contract_wasm(wasm::SELFUPDATE_B);
     let addr = e.register(wasm::SELFUPDATE_A, ());
     let c = a::Client::new(&e, &addr);
-    std::println!("[R3] contract={addr:?} H_A={} H_B={}", hex32(&ha), hex32(&hb));
+    std::println!(
+        "[R3] contract={addr:?} H_A={} H_B={}",
+        hex32(&ha),
+        hex32(&hb)
+    );
     assert_eq!(c.id(), 10);
 
     let (ran, observed) = c.go(&hb);
     std::println!("[R3] go() returned id={ran} observed_in_frame={observed:?}");
-    assert_eq!(ran, 10, "code A should still be running in the updating frame");
+    assert_eq!(
+        ran, 10,
+        "code A should still be running in the updating frame"
+    );
     assert_eq!(observed, Some(a::Executable::Wasm(hb.clone())));
 
     let next = c.id();
-    std::println!("[R3] next frame id={next} executable={:?}", addr.executable());
+    std::println!(
+        "[R3] next frame id={next} executable={:?}",
+        addr.executable()
+    );
     assert_eq!(next, 11, "a new frame should run code B");
     assert_eq!(addr.executable(), Some(Executable::Wasm(hb)));
 }

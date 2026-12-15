@@ -3,7 +3,12 @@
 //! the router's own reserve, reverting unless that is at least `min_out`.
 //! Not production code.
 #![no_std]
-use soroban_sdk::{contract, contracterror, contractimpl, panic_with_error, token, Address, BytesN, Env};
+// The self-upgrade under test uses the SDK 28 call; its replacement takes an
+// Executable and would change this fixture's recorded Wasm hash.
+#![allow(deprecated)]
+use soroban_sdk::{
+    contract, contracterror, contractimpl, panic_with_error, token, Address, BytesN, Env,
+};
 
 const RATE: i128 = 2;
 
@@ -19,7 +24,14 @@ pub struct Router;
 
 #[contractimpl]
 impl Router {
-    pub fn swap(e: Env, user: Address, token_in: Address, token_out: Address, amount_in: i128, min_out: i128) -> i128 {
+    pub fn swap(
+        e: Env,
+        user: Address,
+        token_in: Address,
+        token_out: Address,
+        amount_in: i128,
+        min_out: i128,
+    ) -> i128 {
         user.require_auth();
         let me = e.current_contract_address();
         token::Client::new(&e, &token_in).transfer(&user, &me, &amount_in);

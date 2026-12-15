@@ -51,7 +51,17 @@ fn setup() -> Setup {
         hex32(&h2),
         hex32(&hm)
     );
-    Setup { e, account, target, owner, rule, pin, h1, h2, hm }
+    Setup {
+        e,
+        account,
+        target,
+        owner,
+        rule,
+        pin,
+        h1,
+        h2,
+        hm,
+    }
 }
 
 fn entry(s: &Setup, nonce: i64) -> soroban_sdk::xdr::SorobanAuthorizationEntry {
@@ -86,12 +96,27 @@ fn r2_control_pin_rejects_honest_upgrade() {
     let r = target::Client::new(&s.e, &s.target).try_act(&s.account, &100);
     std::println!("[R2 control H2] result={r:?}");
     log_diag_errors(&s.e, "R2 control H2");
-    assert!(r.is_err(), "pin must reject H2 (otherwise the policy is not active)");
+    assert!(
+        r.is_err(),
+        "pin must reject H2 (otherwise the policy is not active)"
+    );
     // Attribution: same signature, same context, account's real __check_auth called directly.
-    let ctx = contract_ctx(&s.e, &s.target, "act", soroban_sdk::vec![&s.e, s.account.clone().into_val(&s.e), 100i128.into_val(&s.e)]);
+    let ctx = contract_ctx(
+        &s.e,
+        &s.target,
+        "act",
+        soroban_sdk::vec![
+            &s.e,
+            s.account.clone().into_val(&s.e),
+            100i128.into_val(&s.e)
+        ],
+    );
     let direct = check_auth_direct(&s.e, &s.account, &entry(&s, 1), ctx);
     std::println!("[R2 control H2] attribution: direct __check_auth = {direct:?}");
-    assert_eq!(direct, Err(Ok(soroban_sdk::Error::from_contract_error(9003))));
+    assert_eq!(
+        direct,
+        Err(Ok(soroban_sdk::Error::from_contract_error(9003)))
+    );
     assert_eq!(s.target.executable(), Some(Executable::Wasm(s.h2.clone())));
 }
 
@@ -110,9 +135,16 @@ fn r2_masquerade_vs_callee_side_pin() {
     log_auth_tree(&s.e, "R2 masquerade");
     log_cost(&s.e, "R2 masquerade");
     let exec_after = s.target.executable();
-    std::println!("[R2 masquerade] result={r:?} last={} executable_after={exec_after:?}", v.last());
+    std::println!(
+        "[R2 masquerade] result={r:?} last={} executable_after={exec_after:?}",
+        v.last()
+    );
     // Hypothesis: pin passes (it observed H) AND the code that ran was V_m (666).
-    assert_eq!(r, Ok(Ok(666)), "hypothesis: callee-side pin is bypassed by V_m");
+    assert_eq!(
+        r,
+        Ok(Ok(666)),
+        "hypothesis: callee-side pin is bypassed by V_m"
+    );
     assert_eq!(v.last(), 666);
     assert_eq!(exec_after, Some(Executable::Wasm(s.h1.clone())));
     // Evidence the pin policy actually ran and what it observed.
@@ -129,9 +161,24 @@ fn r2_diag_pre_invocation_state_is_h_m() {
     let s = setup();
     target::Client::new(&s.e, &s.target).upgrade(&s.hm);
     vm::Client::new(&s.e, &s.target).set_pin(&s.h1);
-    let ctx = contract_ctx(&s.e, &s.target, "act", soroban_sdk::vec![&s.e, s.account.clone().into_val(&s.e), 100i128.into_val(&s.e)]);
+    let ctx = contract_ctx(
+        &s.e,
+        &s.target,
+        "act",
+        soroban_sdk::vec![
+            &s.e,
+            s.account.clone().into_val(&s.e),
+            100i128.into_val(&s.e)
+        ],
+    );
     let direct = check_auth_direct(&s.e, &s.account, &entry(&s, 1), ctx);
-    std::println!("[R2 diag] executable before invocation={:?}; direct __check_auth = {direct:?}", s.target.executable());
+    std::println!(
+        "[R2 diag] executable before invocation={:?}; direct __check_auth = {direct:?}",
+        s.target.executable()
+    );
     assert_eq!(s.target.executable(), Some(Executable::Wasm(s.hm.clone())));
-    assert_eq!(direct, Err(Ok(soroban_sdk::Error::from_contract_error(9003))));
+    assert_eq!(
+        direct,
+        Err(Ok(soroban_sdk::Error::from_contract_error(9003)))
+    );
 }

@@ -111,31 +111,42 @@ impl Policy for TestPinPolicy {
                 if seen != Some(Executable::Wasm(pin)) {
                     panic_with_error!(e, PinError::ExecutableMismatch);
                 }
-                e.storage()
-                    .persistent()
-                    .set(&PinKey::LastSeen(smart_account, context_rule.id), &seen.unwrap());
+                e.storage().persistent().set(
+                    &PinKey::LastSeen(smart_account, context_rule.id),
+                    &seen.unwrap(),
+                );
             }
             _ => panic_with_error!(e, PinError::UnsupportedContext),
         }
     }
 
-    fn install(e: &Env, install_params: BytesN<32>, context_rule: ContextRule, smart_account: Address) {
+    fn install(
+        e: &Env,
+        install_params: BytesN<32>,
+        context_rule: ContextRule,
+        smart_account: Address,
+    ) {
         smart_account.require_auth();
-        e.storage()
-            .persistent()
-            .set(&PinKey::Pin(smart_account, context_rule.id), &install_params);
+        e.storage().persistent().set(
+            &PinKey::Pin(smart_account, context_rule.id),
+            &install_params,
+        );
     }
 
     fn uninstall(e: &Env, context_rule: ContextRule, smart_account: Address) {
         smart_account.require_auth();
-        e.storage().persistent().remove(&PinKey::Pin(smart_account, context_rule.id));
+        e.storage()
+            .persistent()
+            .remove(&PinKey::Pin(smart_account, context_rule.id));
     }
 }
 
 #[contractimpl]
 impl TestPinPolicy {
     pub fn last_seen(e: Env, smart_account: Address, rule_id: u32) -> Option<Executable> {
-        e.storage().persistent().get(&PinKey::LastSeen(smart_account, rule_id))
+        e.storage()
+            .persistent()
+            .get(&PinKey::LastSeen(smart_account, rule_id))
     }
 }
 
@@ -164,7 +175,11 @@ impl Bundler {
         func: soroban_sdk::Symbol,
         args: Vec<Val>,
     ) -> Val {
-        e.invoke_contract::<()>(&vm, &soroban_sdk::Symbol::new(&e, "upgrade"), soroban_sdk::vec![&e, soroban_sdk::IntoVal::into_val(&h, &e)]);
+        e.invoke_contract::<()>(
+            &vm,
+            &soroban_sdk::Symbol::new(&e, "upgrade"),
+            soroban_sdk::vec![&e, soroban_sdk::IntoVal::into_val(&h, &e)],
+        );
         let call_args: Vec<Val> = soroban_sdk::vec![
             &e,
             soroban_sdk::IntoVal::into_val(&account, &e),
@@ -189,7 +204,13 @@ pub struct SpendingLimitPolicy;
 #[contractimpl]
 impl Policy for SpendingLimitPolicy {
     type AccountParams = spending_limit::SpendingLimitAccountParams;
-    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+    fn enforce(
+        e: &Env,
+        context: Context,
+        signers: Vec<Signer>,
+        rule: ContextRule,
+        account: Address,
+    ) {
         spending_limit::enforce(e, &context, &signers, &rule, &account)
     }
     fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
@@ -206,7 +227,13 @@ pub struct RecipientGuardPolicy;
 #[contractimpl]
 impl Policy for RecipientGuardPolicy {
     type AccountParams = recipient_guard::RecipientGuardAccountParams;
-    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+    fn enforce(
+        e: &Env,
+        context: Context,
+        signers: Vec<Signer>,
+        rule: ContextRule,
+        account: Address,
+    ) {
         recipient_guard::enforce(e, &context, &signers, &rule, &account)
     }
     fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
@@ -223,7 +250,13 @@ pub struct SimpleThresholdPolicy;
 #[contractimpl]
 impl Policy for SimpleThresholdPolicy {
     type AccountParams = simple_threshold::SimpleThresholdAccountParams;
-    fn enforce(e: &Env, context: Context, signers: Vec<Signer>, rule: ContextRule, account: Address) {
+    fn enforce(
+        e: &Env,
+        context: Context,
+        signers: Vec<Signer>,
+        rule: ContextRule,
+        account: Address,
+    ) {
         simple_threshold::enforce(e, &context, &signers, &rule, &account)
     }
     fn install(e: &Env, p: Self::AccountParams, rule: ContextRule, account: Address) {
@@ -275,7 +308,11 @@ impl Repointer {
         args: Vec<Val>,
     ) -> Val {
         use soroban_sdk::IntoVal;
-        e.invoke_contract::<()>(&owner, &soroban_sdk::Symbol::new(&e, "publish"), soroban_sdk::vec![&e, tag.into_val(&e), h.into_val(&e)]);
+        e.invoke_contract::<()>(
+            &owner,
+            &soroban_sdk::Symbol::new(&e, "publish"),
+            soroban_sdk::vec![&e, tag.into_val(&e), h.into_val(&e)],
+        );
         let call_args: Vec<Val> = soroban_sdk::vec![
             &e,
             account.into_val(&e),
@@ -304,8 +341,16 @@ pub enum MutatorKey {
 impl Policy for MutatorPolicy {
     type AccountParams = (Address, BytesN<32>);
     fn enforce(e: &Env, _c: Context, _s: Vec<Signer>, _r: ContextRule, account: Address) {
-        let (target, h): (Address, BytesN<32>) = e.storage().persistent().get(&MutatorKey::Cfg(account)).unwrap();
-        e.invoke_contract::<()>(&target, &soroban_sdk::Symbol::new(e, "upgrade"), soroban_sdk::vec![e, soroban_sdk::IntoVal::into_val(&h, e)]);
+        let (target, h): (Address, BytesN<32>) = e
+            .storage()
+            .persistent()
+            .get(&MutatorKey::Cfg(account))
+            .unwrap();
+        e.invoke_contract::<()>(
+            &target,
+            &soroban_sdk::Symbol::new(e, "upgrade"),
+            soroban_sdk::vec![e, soroban_sdk::IntoVal::into_val(&h, e)],
+        );
     }
     fn install(e: &Env, p: (Address, BytesN<32>), _r: ContextRule, account: Address) {
         account.require_auth();
@@ -324,9 +369,20 @@ pub struct ResetThenExecute;
 
 #[contractimpl]
 impl ResetThenExecute {
-    pub fn run(e: Env, vm: Address, h: BytesN<32>, account: Address, func: soroban_sdk::Symbol, args: Vec<Val>) -> Val {
+    pub fn run(
+        e: Env,
+        vm: Address,
+        h: BytesN<32>,
+        account: Address,
+        func: soroban_sdk::Symbol,
+        args: Vec<Val>,
+    ) -> Val {
         use soroban_sdk::IntoVal;
-        e.invoke_contract::<()>(&vm, &soroban_sdk::Symbol::new(&e, "upgrade"), soroban_sdk::vec![&e, h.into_val(&e)]);
+        e.invoke_contract::<()>(
+            &vm,
+            &soroban_sdk::Symbol::new(&e, "upgrade"),
+            soroban_sdk::vec![&e, h.into_val(&e)],
+        );
         e.invoke_contract::<Val>(
             &account,
             &soroban_sdk::Symbol::new(&e, "execute"),

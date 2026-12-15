@@ -2,6 +2,9 @@
 //! own instance to the pinned hash H *before* calling `require_auth`, so that a
 //! callee-side check of `target.executable()` sees H. Not production code.
 #![no_std]
+// The self-upgrade under test uses the SDK 28 call; its replacement takes an
+// Executable and would change this fixture's recorded Wasm hash.
+#![allow(deprecated)]
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env};
 
 #[contracttype]

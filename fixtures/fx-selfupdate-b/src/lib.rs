@@ -1,5 +1,8 @@
 //! Test fixture for R3: self-update probe, code B. Not production code.
 #![no_std]
+// The self-upgrade under test uses the SDK 28 call; its replacement takes an
+// Executable and would change this fixture's recorded Wasm hash.
+#![allow(deprecated)]
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Executable};
 
 #[contract]

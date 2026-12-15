@@ -30,7 +30,10 @@ pub struct Ed25519Key {
 pub fn ed25519_key(e: &Env, verifier: &Address, seed: u8) -> Ed25519Key {
     let key = SigningKey::from_bytes(&[seed; 32]);
     let pk = Bytes::from_array(e, key.verifying_key().as_bytes());
-    Ed25519Key { signer: Signer::External(verifier.clone(), pk), key }
+    Ed25519Key {
+        signer: Signer::External(verifier.clone(), pk),
+        key,
+    }
 }
 
 pub fn register_verifier(e: &Env) -> Address {
@@ -41,7 +44,11 @@ pub fn to_scval<T: IntoVal<Env, Val>>(e: &Env, v: T) -> ScVal {
     ScVal::try_from_val(e, &v.into_val(e)).unwrap()
 }
 
-pub fn invocation(contract: &Address, name: &str, args: std::vec::Vec<ScVal>) -> SorobanAuthorizedInvocation {
+pub fn invocation(
+    contract: &Address,
+    name: &str,
+    args: std::vec::Vec<ScVal>,
+) -> SorobanAuthorizedInvocation {
     SorobanAuthorizedInvocation {
         function: SorobanAuthorizedFunction::ContractFn(InvokeContractArgs {
             contract_address: contract.into(),
@@ -98,7 +105,10 @@ pub fn signed_entry(
         let sig = Bytes::from_array(e, &k.key.sign(&digest).to_bytes());
         signers.set(k.signer.clone(), sig);
     }
-    let payload = AuthPayload { signers, context_rule_ids: ids };
+    let payload = AuthPayload {
+        signers,
+        context_rule_ids: ids,
+    };
     SorobanAuthorizationEntry {
         credentials: SorobanCredentials::Address(SorobanAddressCredentials {
             address: account.into(),
@@ -114,7 +124,8 @@ pub fn signed_entry(
 pub fn tamper_signature(e: &Env, entry: &SorobanAuthorizationEntry) -> SorobanAuthorizationEntry {
     let mut out = entry.clone();
     if let SorobanCredentials::Address(ref mut c) = out.credentials {
-        let mut payload: AuthPayload = AuthPayload::try_from_val(e, &Val::try_from_val(e, &c.signature).unwrap()).unwrap();
+        let mut payload: AuthPayload =
+            AuthPayload::try_from_val(e, &Val::try_from_val(e, &c.signature).unwrap()).unwrap();
         let (signer, sig) = payload.signers.iter().next().unwrap();
         let mut raw = sig.to_buffer::<64>().as_slice().to_vec();
         raw[0] ^= 0x01;
@@ -142,7 +153,10 @@ pub fn add_rule(
 }
 
 pub fn hex32(b: &BytesN<32>) -> std::string::String {
-    b.to_array().iter().map(|x| std::format!("{x:02x}")).collect()
+    b.to_array()
+        .iter()
+        .map(|x| std::format!("{x:02x}"))
+        .collect()
 }
 
 /// Prints the authorizations the host actually checked during the last invocation.
@@ -174,13 +188,20 @@ pub fn check_auth_direct(
     entry: &SorobanAuthorizationEntry,
     ctx: soroban_sdk::auth::Context,
 ) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
-    let SorobanCredentials::Address(c) = &entry.credentials else { panic!("address creds") };
+    let SorobanCredentials::Address(c) = &entry.credentials else {
+        panic!("address creds")
+    };
     let payload = signature_payload(e, c.nonce, &entry.root_invocation);
     let sig = Val::try_from_val(e, &c.signature).unwrap();
     e.try_invoke_contract_check_auth::<soroban_sdk::Error>(account, &payload, sig, &vec![e, ctx])
 }
 
-pub fn contract_ctx(e: &Env, contract: &Address, fn_name: &str, args: soroban_sdk::Vec<Val>) -> soroban_sdk::auth::Context {
+pub fn contract_ctx(
+    e: &Env,
+    contract: &Address,
+    fn_name: &str,
+    args: soroban_sdk::Vec<Val>,
+) -> soroban_sdk::auth::Context {
     soroban_sdk::auth::Context::Contract(soroban_sdk::auth::ContractContext {
         contract: contract.clone(),
         fn_name: soroban_sdk::Symbol::new(e, fn_name),
@@ -220,7 +241,9 @@ pub fn check_auth_direct_ctxs(
     entry: &SorobanAuthorizationEntry,
     ctxs: soroban_sdk::Vec<soroban_sdk::auth::Context>,
 ) -> Result<(), Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
-    let SorobanCredentials::Address(c) = &entry.credentials else { panic!("address creds") };
+    let SorobanCredentials::Address(c) = &entry.credentials else {
+        panic!("address creds")
+    };
     let payload = signature_payload(e, c.nonce, &entry.root_invocation);
     let sig = Val::try_from_val(e, &c.signature).unwrap();
     e.try_invoke_contract_check_auth::<soroban_sdk::Error>(account, &payload, sig, &ctxs)

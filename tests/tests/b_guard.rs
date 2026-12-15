@@ -7,8 +7,8 @@ use codepin_tests::{
 };
 use soroban_sdk::{
     map, testutils::Address as _, token::StellarAssetClient, token::TokenClient, xdr::ScVal,
-    xdr::SorobanAuthorizedInvocation, Address, BytesN, Env, Executable, IntoVal, Symbol, TryFromVal,
-    Val, Vec,
+    xdr::SorobanAuthorizedInvocation, Address, BytesN, Env, Executable, IntoVal, Symbol,
+    TryFromVal, Val, Vec,
 };
 use stellar_accounts::smart_account::ContextRuleType;
 
@@ -53,13 +53,29 @@ fn world() -> W {
     let verifier = register_verifier(&e);
     let owner = ed25519_key(&e, &verifier, 0x33);
     // Owner/multisig-style Default rule (covers every context).
-    let rule = add_rule(&e, &account, ContextRuleType::Default, std::vec![owner.signer.clone()], map![&e]);
+    let rule = add_rule(
+        &e,
+        &account,
+        ContextRuleType::Default,
+        std::vec![owner.signer.clone()],
+        map![&e],
+    );
     std::println!(
         "[B setup] account={account:?} guard={guard:?} (H_guard={}) target={target:?} H={} H2={} H_m={}",
         hex32(&hg), hex32(&h1), hex32(&h2), hex32(&hm)
     );
     assert_eq!(guard.executable(), Some(Executable::Wasm(hg)));
-    W { e, account, owner, rule, guard, target, h1, h2, hm }
+    W {
+        e,
+        account,
+        owner,
+        rule,
+        guard,
+        target,
+        h1,
+        h2,
+        hm,
+    }
 }
 
 fn sv<T: IntoVal<Env, Val>>(e: &Env, v: T) -> ScVal {
@@ -94,17 +110,36 @@ fn guard_inv(
 }
 
 fn act_child(w: &W, target: &Address, amount: i128) -> SorobanAuthorizedInvocation {
-    invocation(target, "act", std::vec![sv(&w.e, w.account.clone()), sv(&w.e, amount)])
+    invocation(
+        target,
+        "act",
+        std::vec![sv(&w.e, w.account.clone()), sv(&w.e, amount)],
+    )
 }
 
 /// Standard guarded act: signs guard.call(… expected=H …) → target.act(account, 100).
 fn signed_guarded_act(w: &W, nonce: i64) -> soroban_sdk::xdr::SorobanAuthorizationEntry {
-    let inv = guard_inv(w, &w.target, &w.h1, "act", &act_args(w, 100), std::vec![act_child(w, &w.target, 100)]);
+    let inv = guard_inv(
+        w,
+        &w.target,
+        &w.h1,
+        "act",
+        &act_args(w, 100),
+        std::vec![act_child(w, &w.target, 100)],
+    );
     signed_entry(&w.e, &w.account, &[w.rule, w.rule], &[&w.owner], nonce, inv)
 }
 
-fn gcall(w: &W, target: &Address, expected: &BytesN<32>, func: &str, args: &Vec<Val>)
-    -> Result<Result<Val, soroban_sdk::ConversionError>, Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+fn gcall(
+    w: &W,
+    target: &Address,
+    expected: &BytesN<32>,
+    func: &str,
+    args: &Vec<Val>,
+) -> Result<
+    Result<Val, soroban_sdk::ConversionError>,
+    Result<soroban_sdk::Error, soroban_sdk::InvokeError>,
+> {
     guard::Client::new(&w.e, &w.guard).try_call(
         &w.account,
         target,
@@ -151,11 +186,21 @@ fn r4b_stale_signature_rejected_after_upgrade() {
 fn r6b_negative_tree_without_target_child_rejected() {
     let w = world();
     let inv = guard_inv(&w, &w.target, &w.h1, "act", &act_args(&w, 100), std::vec![]);
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[w.rule], &[&w.owner], 1, inv)]);
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[w.rule],
+        &[&w.owner],
+        1,
+        inv,
+    )]);
     let r = gcall(&w, &w.target, &w.h1, "act", &act_args(&w, 100));
     std::println!("[R6b neg] result={r:?}");
     log_diag_errors(&w.e, "R6b neg");
-    assert!(r.is_err(), "the guard must not substitute for the account's auth on the target");
+    assert!(
+        r.is_err(),
+        "the guard must not substitute for the account's auth on the target"
+    );
     assert_eq!(target::Client::new(&w.e, &w.target).last(), 0);
 }
 
@@ -187,7 +232,11 @@ fn g5_earlier_separate_tx_reset_runs_h() {
     w.e.set_auths(&[entry]);
     let r = gcall(&w, &w.target, &w.h1, "act", &act_args(&w, 100));
     std::println!("[G5 earlier tx] result={r:?}");
-    assert_eq!(as_u32(&w.e, r.unwrap().unwrap()), 1, "H code (act -> 1) runs, not V_m (666)");
+    assert_eq!(
+        as_u32(&w.e, r.unwrap().unwrap()),
+        1,
+        "H code (act -> 1) runs, not V_m (666)"
+    );
 }
 
 #[test]
@@ -209,9 +258,16 @@ fn g5_reset_earlier_in_same_tx_runs_h() {
         &act_args(&w, 100),
     );
     log_auth_tree(&w.e, "G5 same tx");
-    std::println!("[G5 same tx] result={r:?} last={}", target::Client::new(&w.e, &w.target).last());
+    std::println!(
+        "[G5 same tx] result={r:?} last={}",
+        target::Client::new(&w.e, &w.target).last()
+    );
     let v = r.unwrap().unwrap();
-    assert_eq!(as_u32(&w.e, v), 1, "after an earlier-frame reset, the target really runs H");
+    assert_eq!(
+        as_u32(&w.e, v),
+        1,
+        "after an earlier-frame reset, the target really runs H"
+    );
     assert_eq!(target::Client::new(&w.e, &w.target).last(), 1);
 }
 
@@ -227,33 +283,67 @@ fn token_world(w: &W) -> Tok {
     let admin = w.e.register(Admin, ());
     let sac = w.e.register_stellar_asset_contract_v2(admin.clone());
     let token = sac.address();
-    w.e.as_contract(&admin, || StellarAssetClient::new(&w.e, &token).mint(&w.account, &1_000));
+    w.e.as_contract(&admin, || {
+        StellarAssetClient::new(&w.e, &token).mint(&w.account, &1_000)
+    });
     let h_vault = w.e.deployer().upload_contract_wasm(wasm::VAULT);
     let vault = w.e.register(wasm::VAULT, ());
-    std::println!("[R7b setup] token(SAC)={token:?} vault={vault:?} H_vault={}", hex32(&h_vault));
-    Tok { token, vault, h_vault }
+    std::println!(
+        "[R7b setup] token(SAC)={token:?} vault={vault:?} H_vault={}",
+        hex32(&h_vault)
+    );
+    Tok {
+        token,
+        vault,
+        h_vault,
+    }
 }
 
 fn deposit_args(w: &W, t: &Tok, amount: i128) -> Vec<Val> {
-    soroban_sdk::vec![&w.e, w.account.into_val(&w.e), t.token.into_val(&w.e), amount.into_val(&w.e)]
+    soroban_sdk::vec![
+        &w.e,
+        w.account.into_val(&w.e),
+        t.token.into_val(&w.e),
+        amount.into_val(&w.e)
+    ]
 }
 
-fn deposit_tree(w: &W, t: &Tok, amount: i128, token_node: Option<i128>) -> SorobanAuthorizedInvocation {
+fn deposit_tree(
+    w: &W,
+    t: &Tok,
+    amount: i128,
+    token_node: Option<i128>,
+) -> SorobanAuthorizedInvocation {
     let mut vault_subs = std::vec![];
     if let Some(a) = token_node {
         vault_subs.push(invocation(
             &t.token,
             "transfer",
-            std::vec![sv(&w.e, w.account.clone()), sv(&w.e, t.vault.clone()), sv(&w.e, a)],
+            std::vec![
+                sv(&w.e, w.account.clone()),
+                sv(&w.e, t.vault.clone()),
+                sv(&w.e, a)
+            ],
         ));
     }
     let deposit = invocation_with(
         &t.vault,
         "deposit",
-        std::vec![sv(&w.e, w.account.clone()), sv(&w.e, t.token.clone()), sv(&w.e, amount)],
+        std::vec![
+            sv(&w.e, w.account.clone()),
+            sv(&w.e, t.token.clone()),
+            sv(&w.e, amount)
+        ],
         vault_subs,
     );
-    guard_inv(w, &t.vault, &t.h_vault, "deposit", &deposit_args(w, t, amount), std::vec![deposit])
+    guard_inv(
+        w,
+        &t.vault,
+        &t.h_vault,
+        "deposit",
+        &deposit_args(w, t, amount),
+        std::vec![deposit],
+    )
 }
 
 #[test]
@@ -261,8 +351,21 @@ fn r7b_nested_token_transfer_with_signed_grandchild() {
     let w = world();
     let t = token_world(&w);
     let inv = deposit_tree(&w, &t, 100, Some(100));
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[w.rule, w.rule, w.rule], &[&w.owner], 1, inv)]);
-    let r = gcall(&w, &t.vault, &t.h_vault, "deposit", &deposit_args(&w, &t, 100));
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[w.rule, w.rule, w.rule],
+        &[&w.owner],
+        1,
+        inv,
+    )]);
+    let r = gcall(
+        &w,
+        &t.vault,
+        &t.h_vault,
+        "deposit",
+        &deposit_args(&w, &t, 100),
+    );
     log_auth_tree(&w.e, "R7b");
     log_cost(&w.e, "R7b");
     std::println!("[R7b] result={r:?}");
@@ -276,8 +379,21 @@ fn r7b_negative_missing_token_node_rejected() {
     let w = world();
     let t = token_world(&w);
     let inv = deposit_tree(&w, &t, 100, None);
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[w.rule, w.rule], &[&w.owner], 1, inv)]);
-    let r = gcall(&w, &t.vault, &t.h_vault, "deposit", &deposit_args(&w, &t, 100));
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[w.rule, w.rule],
+        &[&w.owner],
+        1,
+        inv,
+    )]);
+    let r = gcall(
+        &w,
+        &t.vault,
+        &t.h_vault,
+        "deposit",
+        &deposit_args(&w, &t, 100),
+    );
     std::println!("[R7b neg missing] result={r:?}");
     log_diag_errors(&w.e, "R7b neg missing");
     assert!(r.is_err());
@@ -289,8 +405,21 @@ fn r7b_negative_different_token_amount_rejected() {
     let w = world();
     let t = token_world(&w);
     let inv = deposit_tree(&w, &t, 100, Some(99));
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[w.rule, w.rule, w.rule], &[&w.owner], 1, inv)]);
-    let r = gcall(&w, &t.vault, &t.h_vault, "deposit", &deposit_args(&w, &t, 100));
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[w.rule, w.rule, w.rule],
+        &[&w.owner],
+        1,
+        inv,
+    )]);
+    let r = gcall(
+        &w,
+        &t.vault,
+        &t.h_vault,
+        "deposit",
+        &deposit_args(&w, &t, 100),
+    );
     std::println!("[R7b neg amount] result={r:?}");
     log_diag_errors(&w.e, "R7b neg amount");
     assert!(r.is_err());
@@ -346,23 +475,60 @@ fn g6b_delegate_can_sign_independent_direct_authorization() {
     let w = world();
     let verifier = register_verifier(&w.e);
     let delegate = ed25519_key(&w.e, &verifier, 0x44);
-    let r_guard = add_rule(&w.e, &w.account, ContextRuleType::CallContract(w.guard.clone()), std::vec![delegate.signer.clone()], map![&w.e]);
-    let r_target = add_rule(&w.e, &w.account, ContextRuleType::CallContract(w.target.clone()), std::vec![delegate.signer.clone()], map![&w.e]);
+    let r_guard = add_rule(
+        &w.e,
+        &w.account,
+        ContextRuleType::CallContract(w.guard.clone()),
+        std::vec![delegate.signer.clone()],
+        map![&w.e],
+    );
+    let r_target = add_rule(
+        &w.e,
+        &w.account,
+        ContextRuleType::CallContract(w.target.clone()),
+        std::vec![delegate.signer.clone()],
+        map![&w.e],
+    );
 
     // Guarded path works for the delegate.
-    let inv = guard_inv(&w, &w.target, &w.h1, "act", &act_args(&w, 100), std::vec![act_child(&w, &w.target, 100)]);
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[r_guard, r_target], &[&delegate], 1, inv)]);
+    let inv = guard_inv(
+        &w,
+        &w.target,
+        &w.h1,
+        "act",
+        &act_args(&w, 100),
+        std::vec![act_child(&w, &w.target, 100)],
+    );
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[r_guard, r_target],
+        &[&delegate],
+        1,
+        inv,
+    )]);
     let guarded = gcall(&w, &w.target, &w.h1, "act", &act_args(&w, 100));
     std::println!("[G6b guarded] {guarded:?}");
     assert!(guarded.is_ok());
 
     // Same delegate, after an upgrade to H2, signs a NEW direct entry: succeeds.
     target::Client::new(&w.e, &w.target).upgrade(&w.h2);
-    let direct = signed_entry(&w.e, &w.account, &[r_target], &[&delegate], 2, act_child(&w, &w.target, 100));
+    let direct = signed_entry(
+        &w.e,
+        &w.account,
+        &[r_target],
+        &[&delegate],
+        2,
+        act_child(&w, &w.target, 100),
+    );
     w.e.set_auths(&[direct]);
     let r = target::Client::new(&w.e, &w.target).try_act(&w.account, &100);
     std::println!("[G6b direct, bypassing guard] {r:?}");
-    assert_eq!(r, Ok(Ok(2)), "expected: opt-in routing can be skipped by the signer");
+    assert_eq!(
+        r,
+        Ok(Ok(2)),
+        "expected: opt-in routing can be skipped by the signer"
+    );
 }
 
 #[test]
@@ -371,7 +537,14 @@ fn guard_rejects_top_level_guard_address_and_self_target() {
     let w = world();
     let args = soroban_sdk::vec![&w.e, w.guard.into_val(&w.e), 100i128.into_val(&w.e)];
     let inv = guard_inv(&w, &w.target, &w.h1, "act", &args, std::vec![]);
-    w.e.set_auths(&[signed_entry(&w.e, &w.account, &[w.rule], &[&w.owner], 1, inv)]);
+    w.e.set_auths(&[signed_entry(
+        &w.e,
+        &w.account,
+        &[w.rule],
+        &[&w.owner],
+        1,
+        inv,
+    )]);
     let r = gcall(&w, &w.target, &w.h1, "act", &args);
     std::println!("[G9a partial] {r:?}");
     assert_eq!(r.err(), Some(Ok(GUARD_IN_ARGS)));
