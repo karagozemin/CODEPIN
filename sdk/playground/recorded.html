@@ -4,13 +4,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CODEPIN: recorded testnet runs</title>
+<title>CODEPIN: approve a specific version of a Stellar contract</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>CODEPIN: recorded testnet runs</h1>
-  <p class="lede">CODEPIN makes a signature valid only for the exact contract code you approved. This page shows runs already on the Stellar <strong>testnet</strong>, each transaction linked to stellar.expert. It is static: no keys, no server, nothing is sent. Source, tests and the full test log: <a href="https://github.com/karagozemin/CODEPIN">github.com/karagozemin/CODEPIN</a>.</p>
+  <h1>CODEPIN</h1>
+  <p class="headline">CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable at execution time.</p>
+
+  <div class="card">
+    <h2>What each form guarantees</h2>
+    <table class="rec gt">
+      <tr><th></th><th>Guard (one-off signatures)</th><th>Session pin (session keys)</th></tr>
+      <tr><th>Expected code hash is in what the signer signs</th><td><strong>Yes</strong></td><td><strong>No.</strong> The account owner sets it in the account's rule; the session key's signature doesn't contain it</td></tr>
+      <tr><th>Hash checked on-chain before the target is called</th><td><strong>Yes</strong> (R4, R5)</td><td><strong>Yes</strong> (D4)</td></tr>
+      <tr><th>No other policy's code can run between the check and the call</th><td><strong>Yes.</strong> The account's authorization finishes first; then only host code runs (G5)</td><td><strong>No.</strong> A policy that runs later in the same authorization can still change the target (D7)</td></tr>
+      <tr><th>Arguments constrained</th><td><strong>Yes.</strong> The exact arguments are signed (G4)</td><td><strong>No.</strong> Only target, function and code hash. The session key picks the arguments; a spending limit, if installed, caps the loss (D8)</td></tr>
+      <tr><th>Contracts the target calls in turn</th><td><strong>Not checked</strong></td><td><strong>Not checked</strong></td></tr>
+      <tr><th>Funds left deposited in the target</th><td><strong>Not protected</strong></td><td><strong>Not protected</strong></td></tr>
+      <tr><th>Can the signer go around it?</th><td><strong>Yes.</strong> It's opt-in: a normal signature skips it (G6b)</td><td>Only if the account's rules allow it. <code>codepin check</code> looks for such rules (D2)</td></tr>
+    </table>
+    <p class="note">The codes in brackets are tests in the <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md">test log</a>. Testnet only, not audited. This page is static: no keys, no server, nothing is sent. Source: <a href="https://github.com/karagozemin/CODEPIN">github.com/karagozemin/CODEPIN</a>.</p>
+  </div>
 
   <div class="card intro">
     <h2>New here? The problem in plain words</h2>
@@ -28,10 +43,10 @@
     </ul>
     <p>Signing happens off-chain, so the chain proves only the ledger close times; the signing times come from the script's own clock. Amounts are in the tokens' smallest units, so explorers show 100 as 0.0000100.</p>
     <p>Signatures for a multisig can be collected over hours or days, and the longer the gap, the longer the window for a change like this. The same thing happens with one signer whose signed transaction waits with a relayer or sponsor (D2.20, below; account <a href="https://stellar.expert/explorer/testnet/contract/CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH" target="_blank" rel="noopener"><code>CC2K…5ECH</code></a>): the normal authorization lost 100 IN (tx <a href="https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4" target="_blank" rel="noopener"><code>e1e13fe2…</code></a>) and the CODEPIN one failed with no tokens moved (tx <a href="https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f" target="_blank" rel="noopener"><code>8954f067…</code></a>).</p>
-    <p><strong>What CODEPIN is.</strong> A check of the code's fingerprint, its Wasm hash, made right before the call. The fingerprint you approved is part of what you sign, and the check refuses to call anything else. It comes in two forms:</p>
+    <p><strong>What CODEPIN is.</strong> A check of the code's fingerprint, its Wasm hash, made on-chain before the call. If the target runs any other code, the call is refused. It comes in two forms:</p>
     <ul>
-      <li>the <strong>guard</strong>, for one-off signatures: you sign the call through the guard, which checks the target's code and then makes the call;</li>
-      <li>the <strong>pin</strong> policy, for session keys: the smart account lets the key call only contracts whose code has an approved fingerprint.</li>
+      <li>the <strong>guard</strong>, for one-off signatures: you sign the call through the guard, and the approved fingerprint is part of what you sign;</li>
+      <li>the <strong>pin</strong> policy, for session keys: the account's owner lists the approved fingerprints in the account's rules, and the key can call only contracts that match. The key's own signature doesn't contain the fingerprint.</li>
     </ul>
     <p><strong>What it does not protect.</strong> Funds you leave in a contract's custody, such as a deposit or a vault balance. A later upgrade can still take those. The check covers the call you signed, while that call runs.</p>
     <h3>Glossary</h3>

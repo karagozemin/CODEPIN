@@ -2,6 +2,20 @@
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 
+**CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable at execution time.**
+
+|   | Guard (one-off signatures) | Session pin (session keys) |
+|---|---|---|
+| Expected code hash is in what the signer signs | **Yes** | **No.** The account owner sets it in the account's rule; the session key's signature doesn't contain it |
+| Hash checked on-chain before the target is called | **Yes** (R4, R5) | **Yes** (D4) |
+| No other policy's code can run between the check and the call | **Yes.** The account's authorization finishes first; then only host code runs (G5) | **No.** A policy that runs later in the same authorization can still change the target (D7) |
+| Arguments constrained | **Yes.** The exact arguments are signed (G4) | **No.** Only target, function and code hash. The session key picks the arguments; a spending limit, if installed, caps the loss (D8) |
+| Contracts the target calls in turn | **Not checked** | **Not checked** |
+| Funds left deposited in the target | **Not protected** | **Not protected** |
+| Can the signer go around it? | **Yes.** It's opt-in: a normal signature skips it (G6b) | Only if the account's rules allow it. `codepin check` looks for such rules (D2) |
+
+The codes in brackets are tests in [`docs/test-log.md`](docs/test-log.md). Testnet only, not audited.
+
 **See the evidence without running anything:** [karagozemin.github.io/CODEPIN](https://karagozemin.github.io/CODEPIN/) shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
 
 ## New here? The problem in plain words
@@ -21,9 +35,9 @@ Signing happens off-chain, so the chain proves only the ledger close times; the 
 
 Signatures for a multisig can be collected over hours or days, and the longer the gap, the longer the window for a change like this. The same thing happens with one signer whose signed transaction waits with a relayer or sponsor (D2.20, account [`CC2K…5ECH`](https://stellar.expert/explorer/testnet/contract/CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH)): after the router was replaced ([`af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab)), the normal authorization [lost 100 IN](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) and the CODEPIN one [failed with no tokens moved](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f).
 
-**What CODEPIN is.** A check of the code's fingerprint, its Wasm hash, made right before the call. The fingerprint you approved is part of what you sign, and the check refuses to call anything else. It comes in two forms:
-- the **guard**, for one-off signatures: you sign the call through the guard, which checks the target's code and then makes the call;
-- the **pin** policy, for session keys: the smart account lets the key call only contracts whose code has an approved fingerprint.
+**What CODEPIN is.** A check of the code's fingerprint, its Wasm hash, made on-chain before the call. If the target runs any other code, the call is refused. It comes in two forms:
+- the **guard**, for one-off signatures: you sign the call through the guard, and the approved fingerprint is part of what you sign;
+- the **pin** policy, for session keys: the account's owner lists the approved fingerprints in the account's rules, and the key can call only contracts that match. The key's own signature doesn't contain the fingerprint.
 
 **What it does not protect.** Funds you leave in a contract's custody, such as a deposit or a vault balance. A later upgrade can still take those. The check covers the call you signed, while that call runs.
 
@@ -33,12 +47,6 @@ Signatures for a multisig can be collected over hours or days, and the longer th
 - **Pin**: a CODEPIN policy for OpenZeppelin smart accounts. It lets a session key call only listed contracts, functions and Wasm hashes.
 - **Session key**: an extra key on a smart account with limited, standing permissions (for example "may swap up to 300 IN"), so the owner doesn't have to sign every action.
 - **Attestation**: a signed record from GitHub Actions saying which workflow and source commit built a given Wasm hash. It lets you check that the deployed code is the code in this repo.
-
-## In one paragraph (technical)
-
-**CODEPIN binds a Soroban authorization to the exact code that will run.**
-
-A Soroban authorization signature covers the contract address, the function and the arguments, but not the contract's code. If the code changes between signing and submission, the same signature is still accepted. This repo shows that on the Protocol 30 testnet, and provides two contracts that bind the expected executable hash to the authorization: the guard for one-off signatures and the pin policy for session keys.
 
 ## Status
 
