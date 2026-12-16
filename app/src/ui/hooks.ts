@@ -27,13 +27,7 @@ export function useTask() {
   return { busy, problem, run, clear: useCallback(() => setProblem(null), []) };
 }
 
-// ---- hash routes: #/approvals/ab12 → ["approvals", "ab12"]
-const onHash = (f: () => void) => (window.addEventListener("hashchange", f), () => window.removeEventListener("hashchange", f));
-export const go = (path: string) => { location.hash = path; };
-export function useRoute(): string[] {
-  const hash = useSyncExternalStore(onHash, () => location.hash);
-  return hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-}
+export { go } from "./route";
 
 // ---- current code of watched contracts, shared by all screens
 const codes = new Map<string, string | null>();

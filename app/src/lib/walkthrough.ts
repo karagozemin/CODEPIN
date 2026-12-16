@@ -1,5 +1,5 @@
 /** Where the visitor is in the testnet walkthrough, derived from the app state. */
-import { ROUTER } from "./config";
+import { ROUTER } from "./constants";
 import { demoOf, type AppState, type Proposal } from "./store";
 
 export interface Progress {
@@ -28,12 +28,12 @@ export function progressOf(s: AppState): Progress {
 }
 
 export const STEPS: { label: string; path: string; router?: boolean }[] = [
-  { label: "Set up a testnet account and router", path: "/testnet" },
-  { label: "Approve the router's current code", path: "/contracts", router: true },
-  { label: "Propose the same swap twice", path: "/testnet" },
-  { label: "Sign both proposals", path: "/approvals" },
+  { label: "Finish making your wallet", path: "/testnet" },
+  { label: "Pin the router's code", path: "/contracts", router: true },
+  { label: "Sign one swap, two ways", path: "/testnet" },
+  { label: "Sign one swap, two ways", path: "/approvals" },
   { label: "Replace the router's code", path: "/testnet" },
-  { label: "Submit both proposals", path: "/approvals" },
+  { label: "Send both signatures", path: "/approvals" },
 ];
 
 export const stepPath = (i: number, router?: string) => STEPS[i].path + (STEPS[i].router && router ? `/${router}` : "");

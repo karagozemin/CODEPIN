@@ -37,7 +37,7 @@ export interface Draft {
  */
 export async function createProposal(d: Draft): Promise<Proposal> {
   const account = getState().account?.id;
-  if (!account) throw new AppError("No account", "Create an account on the Testnet page first.");
+  if (!account) throw new AppError("No account", "Make a wallet first.");
   const argsXdr = d.args.map((a) => a.val.toXDR("base64"));
   const base = { mode: d.mode, account, target: d.target, fn: d.fn, argsXdr, approvedWasm: d.approvedWasm };
   const call = callOf(base);

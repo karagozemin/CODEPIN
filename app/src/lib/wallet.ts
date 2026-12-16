@@ -1,6 +1,6 @@
 /**
  * The passkey account, through smart-account-kit. The kit is loaded on first use.
- * The passkey's relying party is this page's host (karagozemin.github.io on Pages).
+ * The passkey's relying party is this page's host (a passkey made on one site works only there).
  */
 import { Address, Keypair, xdr } from "@stellar/stellar-sdk";
 import type { SmartAccountKit } from "smart-account-kit";
@@ -16,7 +16,7 @@ let kitFor: string | undefined;
 
 async function kit(): Promise<SmartAccountKit> {
   const p = getState().payer;
-  if (!p) throw new AppError("No testnet account yet", "Create a wallet on the Testnet page first.");
+  if (!p) throw new AppError("No testnet account yet", "Make a wallet first.");
   if (!kitPromise || kitFor !== p.publicKey) {
     kitFor = p.publicKey;
     kitPromise = import("smart-account-kit").then(
@@ -43,7 +43,7 @@ async function kit(): Promise<SmartAccountKit> {
 /** Kit with this browser's account connected. Prompts only if the stored session has expired. */
 export async function connectedKit(): Promise<SmartAccountKit> {
   const a = getState().account;
-  if (!a) throw new AppError("No account", "Create an account on the Testnet page first.");
+  if (!a) throw new AppError("No account", "Make a wallet first.");
   const k = await kit();
   if (k.contractId === a.id) return k;
   const restored = await k.connectWallet();
@@ -52,8 +52,13 @@ export async function connectedKit(): Promise<SmartAccountKit> {
   return k;
 }
 
-/** Makes the testnet fee key and funds it with friendbot. Safe to repeat. */
-export async function fundPayer(): Promise<void> {
+let funding: Promise<void> | undefined;
+/** Makes the testnet fee key and funds it with friendbot. Safe to repeat and to call twice at once. */
+export function fundPayer(): Promise<void> {
+  return (funding ??= fund().finally(() => { funding = undefined; }));
+}
+
+async function fund(): Promise<void> {
   let p = getState().payer;
   if (!p) {
     const k = Keypair.random();

@@ -11,15 +11,15 @@ import { demoOf, getState, setState, step } from "./store";
 const addr = (a: string) => Address.fromString(a).toScVal();
 export const units = (n: number) => BigInt(n) * 10n ** BigInt(PAY.decimals);
 
-export interface SetupTask { id: string; label: string; run: () => Promise<{ value: string; hash?: string }> }
+export interface SetupTask { id: string; label: string; doing: string; run: () => Promise<{ value: string; hash?: string }> }
 
 /** Runs in order; each result is saved, so a failed setup resumes where it stopped. */
 export const SETUP: SetupTask[] = [
-  { id: "router", label: "Deploy a router", run: async () => { const o = ops(); return { value: await o.deploy(ROUTER.honest, [], "router"), hash: o.txLog.at(-1)?.hash }; } },
-  { id: "pay", label: `Create the ${PAY.code} test token`, run: () => asset(PAY.code) },
-  { id: "receive", label: `Create the ${RECEIVE.code} test token`, run: () => asset(RECEIVE.code) },
-  { id: "fundAccount", label: `Send 1,000 ${PAY.code} to your account`, run: () => mint("pay", getState().account!.id, 1_000) },
-  { id: "fundRouter", label: `Send 100,000 ${RECEIVE.code} to the router`, run: () => mint("receive", step(getState(), "router")!.value, 100_000) },
+  { id: "router", label: "Deploy a router", doing: "Deploying a test router", run: async () => { const o = ops(); return { value: await o.deploy(ROUTER.honest, [], "router"), hash: o.txLog.at(-1)?.hash }; } },
+  { id: "pay", label: `Create the ${PAY.code} test token`, doing: `Creating ${PAY.code}`, run: () => asset(PAY.code) },
+  { id: "receive", label: `Create the ${RECEIVE.code} test token`, doing: `Creating ${RECEIVE.code}`, run: () => asset(RECEIVE.code) },
+  { id: "fundAccount", label: `Send 1,000 ${PAY.code} to your account`, doing: `Sending you 1,000 ${PAY.code}`, run: () => mint("pay", getState().account!.id, 1_000) },
+  { id: "fundRouter", label: `Send 100,000 ${RECEIVE.code} to the router`, doing: `Stocking the router with ${RECEIVE.code}`, run: () => mint("receive", step(getState(), "router")!.value, 100_000) },
 ];
 
 async function asset(code: string) {
@@ -48,7 +48,7 @@ export async function runSetup(onStart: (id: string) => void): Promise<void> {
 /** Pay 100, receive at least 190 (the honest router pays 200). */
 export async function proposeSwap(mode: "guarded" | "normal", approvedWasm: string) {
   const s = getState(), d = demoOf(s);
-  if (!d || !s.account) throw new AppError("The walkthrough isn't set up", "Finish the setup on the Testnet page.");
+  if (!d || !s.account) throw new AppError("The walkthrough isn't set up", "Finish making the wallet first.");
   const pay = units(100), min = units(190);
   return createProposal({
     mode, target: d.router, fn: "swap", approvedWasm,
@@ -65,7 +65,7 @@ export async function proposeSwap(mode: "guarded" | "normal", approvedWasm: stri
 /** Plays the attacker: replaces the router's code at the same address. */
 export async function replaceRouterCode(to: string) {
   const d = demoOf(getState());
-  if (!d) throw new AppError("The walkthrough isn't set up", "Finish the setup on the Testnet page.");
+  if (!d) throw new AppError("The walkthrough isn't set up", "Finish making the wallet first.");
   const a = await ops().sourceCall(d.router, "upgrade", [xdr.ScVal.scvBytes(Buffer.from(to, "hex"))]);
   if (!a.ok) throw new AppError("The code wasn't replaced", describeCodes(a.errorCodes) || `Transaction ${a.status}.`);
   setState((s) => ({ upgrades: [...s.upgrades, { router: d.router, to, hash: a.hash, at: new Date().toISOString() }] }));

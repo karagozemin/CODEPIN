@@ -3,11 +3,9 @@ import { KNOWN_PIN_WASM, KNOWN_RG_WASM, KNOWN_SL_WASM } from "@codepin/session";
 import published from "../../../deployments/testnet.json";
 import shared from "../../../deployments/testnet-app.json";
 
+export { EVIDENCE_URL, EXPLORER, PAY, RECEIVE, REPO_URL, ROUTER } from "./constants";
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const PASSPHRASE = Networks.TESTNET;
-export const EXPLORER = "https://stellar.expert/explorer/testnet";
-export const EVIDENCE_URL = "https://karagozemin.github.io/CODEPIN/";
-export const REPO_URL = "https://github.com/karagozemin/CODEPIN";
 
 /** CI-built, attested CODEPIN contracts. */
 export const GUARD = published.guard;
@@ -29,14 +27,6 @@ export const KIT = {
   ed25519Verifier: "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4",
 };
 
-/** Test router code (fixtures/fx-router-v1 and -v2). Anyone can upgrade the router, so the walkthrough can play the attacker. */
-export const ROUTER = {
-  honest: "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
-  malicious: "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
-};
-
-export const PAY = { code: "TUSD", decimals: 7 };
-export const RECEIVE = { code: "TBND", decimals: 7 };
 
 /** Signed authorizations stay valid for about a day. */
 export const SIGNATURE_LEDGERS = 17_280;

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { HINT, parseArg } from "../lib/args";
 import { lookup } from "../lib/contracts";
-import { shortHash, shortId } from "../lib/format";
+import { shortId } from "../lib/format";
 import { createProposal, type Draft } from "../lib/proposals";
 import { useApp } from "../lib/store";
-import { Button, Empty, Hash, PageHead, ProblemNotice, Skeleton } from "../ui/parts";
+import { Back, Button, Doing, Empty, Hash, PageHead, ProblemNotice, Skeleton } from "../ui/parts";
 import { go, useLoad, useTask } from "../ui/hooks";
 import { nameOf } from "./Approvals";
 
@@ -26,8 +26,8 @@ export function NewProposal() {
   if (!s.versions.length) {
     return (
       <>
-        <PageHead title="New proposal" />
-        <Empty title="No approved contracts" action={<a className="btn primary" href="#/contracts">Look up a contract</a>}>A proposal names the code it was approved for. Look up the contract and approve its current version first.</Empty>
+        <PageHead title="New approval" />
+        <Empty title="No pinned contracts" action={<a className="btn big gold" href="#/contracts">Look up a contract</a>}>An approval is tied to code you have checked. Look up a contract and pin its code first.</Empty>
       </>
     );
   }
@@ -44,14 +44,15 @@ export function NewProposal() {
   };
   return (
     <>
-      <PageHead title="New proposal" />
-      <form className="form" onSubmit={submit} noValidate>
+      <Back to="#/approvals">Approvals</Back>
+      <PageHead title="New approval" />
+      <form className="form card" onSubmit={submit} noValidate>
         <label className="field"><span>Contract</span>
-          <select value={contract} onChange={(e) => setContract(e.target.value)}>{s.versions.map((v) => <option key={v.contract} value={v.contract}>{nameOf(s, v.contract) ?? "Contract"} {shortId(v.contract)}, approved code {shortHash(v.wasm)}</option>)}</select>
+          <select value={contract} onChange={(e) => setContract(e.target.value)}>{s.versions.map((v) => <option key={v.contract} value={v.contract}>{nameOf(s, v.contract) ?? "Contract"} {shortId(v.contract)}</option>)}</select>
         </label>
         {info.problem && <ProblemNotice problem={info.problem} retry={info.reload} />}
         {info.loading && !info.data && <Skeleton label="Reading the contract" rows={2} />}
-        {changed && <ProblemNotice problem={{ kind: "other", title: "Code changed since approval", detail: "This contract no longer runs the version you approved. Review the new code in Contracts before proposing a call." }} />}
+        {changed && <ProblemNotice problem={{ kind: "other", title: "Code changed since approval", detail: "This contract no longer runs the code you pinned. Review the new code in Contracts first." }} />}
         {info.data && !changed && (
           <>
             <label className="field"><span>Function</span>
@@ -71,12 +72,12 @@ export function NewProposal() {
                 </div>
               );
             })}
-            <fieldset className="field"><legend>Authorization</legend>
-              <label className="radio"><input type="radio" name="mode" checked={mode === "guarded"} onChange={() => setMode("guarded")} /><span><strong>Code-checked</strong><small>Runs only if the contract still has the approved code. {version && <Hash hash={version.wasm} />}</small></span></label>
-              <label className="radio"><input type="radio" name="mode" checked={mode === "normal"} onChange={() => setMode("normal")} /><span><strong>Normal</strong><small>Runs on whatever code the contract has at that moment.</small></span></label>
+            <fieldset className="field"><legend>How should it be signed?</legend>
+              <label className="radio"><input type="radio" name="mode" checked={mode === "guarded"} onChange={() => setMode("guarded")} /><span><strong>Pinned</strong><small>Runs only on the code you checked. {version && <Hash hash={version.wasm} />}</small></span></label>
+              <label className="radio"><input type="radio" name="mode" checked={mode === "normal"} onChange={() => setMode("normal")} /><span><strong>Normal</strong><small>Runs on whatever code the contract has by then.</small></span></label>
             </fieldset>
             {task.problem && <ProblemNotice problem={task.problem} />}
-            <div className="actions"><Button kind="primary" type="submit" busy={!!task.busy} disabled={!f?.supported}>Create proposal</Button><a className="btn secondary" href="#/approvals">Cancel</a><span className="muted" role="status">{task.busy}</span></div>
+            <div className="row"><Button kind="gold" className="big" type="submit" busy={!!task.busy} disabled={!f?.supported}>Continue</Button></div><Doing text={task.busy} />
           </>
         )}
       </form>

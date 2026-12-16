@@ -11,7 +11,7 @@ export const net = new Net(RPC_URL, PASSPHRASE);
 
 export function payer(): Keypair {
   const p = getState().payer;
-  if (!p?.funded) throw new AppError("No testnet account yet", "Create a wallet on the Testnet page first.");
+  if (!p?.funded) throw new AppError("No testnet account yet", "Make a wallet first.");
   return Keypair.fromSecret(p.secret);
 }
 
@@ -64,5 +64,5 @@ export async function diagnose(e: unknown): Promise<Problem> {
   } catch {
     return explain(new TypeError("Failed to fetch"));
   }
-  return { kind: "other", title: "This account is gone from testnet", detail: "The fee key no longer exists there, which usually means testnet was reset. Start over on the Testnet page." };
+  return { kind: "other", title: "This account is gone from testnet", detail: "The fee key no longer exists there, which usually means testnet was reset. Open the account menu and start over." };
 }
