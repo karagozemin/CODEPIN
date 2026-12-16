@@ -52,4 +52,4 @@ export async function liveDeployment(net: Net, which: "guard" | "pin"): Promise<
   }
 }
 
-export { attestationFor, attestationUrl } from "./attestation.js";
+export { attestationFor, attestationUrl, type Attestation } from "./attestation.js";

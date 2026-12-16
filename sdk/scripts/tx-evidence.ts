@@ -159,3 +159,17 @@ export function checkEffects(x: Expected, d: DiagView, moves: Move[]): string[] 
   if (x.called && !d.calls.includes(x.called)) p.push(`${x.called} did not start`);
   return p;
 }
+
+/** The lines verify-onchain prints about its sources: live services first, saved copies last. */
+export function sourceSummary(n: { contracts: number; attested: number; txs: number; diagnostics: string[] }): string[] {
+  const live = n.diagnostics.filter((d) => d === "rpc").length;
+  const saved = n.diagnostics.length - live;
+  return [
+    `live, testnet RPC: the code of ${n.contracts} contracts; errors and calls of ${live} of ${n.diagnostics.length} key transactions`,
+    `live, Horizon: the outcome of ${n.txs} transactions; the same-entry comparison; token movements of ${n.diagnostics.length} key transactions`,
+    `live, GitHub API: the provenance statements of ${n.attested} contracts. Their signatures are not verified here; the full check is gh attestation verify <file> --repo karagozemin/CODEPIN`,
+    saved
+      ? `archived, docs/evidence/tx-xdr.json: errors and calls of ${saved} of ${n.diagnostics.length} key transactions, which RPC no longer keeps`
+      : `archived, docs/evidence/tx-xdr.json: no result; the saved copies were only compared with RPC`,
+  ];
+}

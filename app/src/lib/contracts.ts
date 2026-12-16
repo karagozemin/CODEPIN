@@ -2,6 +2,7 @@
 import { Address, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { executableOf } from "@codepin/chain";
 import { attestationFor } from "@codepin/attestation";
+import published from "../../../deployments/testnet.json";
 import { RPC_URL } from "./config";
 import { AppError } from "./errors";
 import { net } from "./chain";
@@ -29,7 +30,7 @@ export async function lookup(id: string): Promise<ContractInfo> {
 // ------------------------------------------------------------------ attestation
 
 export type Attestation =
-  | { state: "found"; repo: string; workflow: string; commit: string; run: string }
+  | { state: "found"; repo: string; workflow: string; commit: string; run: string; others: number }
   | { state: "none"; reason: string }
   | { state: "unknown"; reason: string };
 
@@ -40,8 +41,9 @@ export async function attestation(wasm: string, meta: Record<string, string>): P
   const repo = repoOf(meta);
   if (!repo) return { state: "none", reason: "The contract doesn't name a source repository." };
   try {
-    const a = await attestationFor(repo, wasm);
-    if (a.ok) return { state: "found", repo, workflow: a.workflow, commit: a.commit, run: a.run };
+    // Many commits can build the same bytes: for CODEPIN's own contracts, show the one they were deployed from.
+    const a = await attestationFor(repo, wasm, [published.guard, published.pin].find((d) => d.wasm === wasm)?.commit);
+    if (a.ok) return { state: "found", repo, workflow: a.workflow, commit: a.commit, run: a.run, others: a.all.length - 1 };
     if (a.http === 403 || a.http === 429) return { state: "unknown", reason: "GitHub is rate-limiting this address. Try again later." };
     if (a.http >= 500) return { state: "unknown", reason: `GitHub returned HTTP ${a.http}.` };
     return { state: "none", reason: `${repo} has no build attestation for this hash.` };

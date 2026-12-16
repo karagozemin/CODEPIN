@@ -26,8 +26,8 @@ It builds the guard and the pin as CI does (stellar-cli 30.0.1, Rust 1.95.0, `--
 This relies on GitHub.
 
 1. One command, with stellar-cli 30 or newer: `stellar contract info build --contract-id <C…> --network testnet`. It reads the contract's Wasm hash and `source_repo` from chain, then fetches the GitHub attestation and prints the workflow, commit and run. Output for both contracts: `docs/evidence/cli-info-build.txt`.
-2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance.
-3. Optional, full signature check: download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
+2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance. Every CI run that builds the same bytes adds an attestation, newest first and 30 per page, so look for commit `8e435cc`, which the contracts were deployed from (`?per_page=100` shows more).
+3. The full check, with the signature (steps 1 and 2, `verify-onchain` and the app only read the statement): download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
 
 Both checks show where the code came from, not that it is safe.
 
@@ -60,12 +60,12 @@ Testnet evidence is against the current CI-built, attested deployments (test log
 ## What verify-onchain.ts checks
 
 `cd sdk && npx tsx scripts/verify-onchain.ts` checks:
-- each contract's on-chain Wasm hash, and the GitHub attestation for it;
+- each contract's on-chain Wasm hash, and the GitHub provenance statements for it (all of them are listed, and one must be for the commit it was deployed from; their signatures are not verified);
 - whether each transaction listed on this page succeeded or failed as listed;
 - that the same signed entry is in `3b4473f8…` and `e1e13fe2…`;
 - for the 12 key transactions ([`tx-effects.ts`](../sdk/scripts/tx-effects.ts)): which tokens moved and how much, which contract raised the first error and with what code, and whether the target's function started.
 
-It doesn't check anything else about a transaction. Its last run (2026-12-16) matched everywhere ([`evidence/verify-onchain.json`](evidence/verify-onchain.json)). RPC nodes keep the diagnostic events behind the error checks for about 7 days, so copies are saved in `evidence/tx-xdr.json`, and the script says which source it used. Testnet is reset from time to time; after a reset, stellar.expert's archive and `evidence/` remain the record.
+It doesn't check anything else about a transaction. Its last run (2026-12-16) matched everywhere ([`evidence/verify-onchain.json`](evidence/verify-onchain.json)). RPC nodes keep the diagnostic events behind the error checks for about 7 days, so copies are saved in `evidence/tx-xdr.json`, and the script says, per transaction and in its summary, what came from live services and what from these copies. Testnet is reset from time to time; after a reset, stellar.expert's archive and `evidence/` remain the record.
 
 ## Key transactions
 

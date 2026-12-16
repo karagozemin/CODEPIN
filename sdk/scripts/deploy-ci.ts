@@ -32,14 +32,15 @@ for (const [name, file] of [["guard", "codepin_guard.wasm"], ["pin", "codepin_pi
   const sha = createHash("sha256").update(bytes).digest("hex");
   const att = await attestationFor(REPO, sha);
   if (!att.ok) throw new Error(`${file} ${sha}: no CI build attestation from ${REPO} (HTTP ${att.http}); refusing to deploy`);
-  if (!att.run?.includes(`/runs/${runId}/`)) throw new Error(`${file}: attested by ${att.run}, not run ${runId}`);
+  const own = att.all.find((a) => a.run?.includes(`/runs/${runId}/`));
+  if (!own) throw new Error(`${file}: attested by ${att.all.map((a) => a.run).join(", ")}, not run ${runId}`);
   const uploaded = await ops.uploadIfMissing(bytes);
   if (uploaded !== sha) throw new Error(`${file}: uploaded hash ${uploaded} != file hash ${sha}`);
   const id = await ops.deploy(sha, [], `deploy CODEPIN ${name} (CI-built)`);
   const deployTx = txs.at(-1)!.hash;
-  dep[name] = { id, wasm: sha, deployTx, ciRun: `https://github.com/${REPO}/actions/runs/${runId}`, commit: att.commit };
-  out[name] = { file, sha256: sha, attestation: att, id, deployTx };
-  console.error(`[deploy] ${name}: ${id} wasm ${sha} (attested by ${att.workflow}, commit ${att.commit?.slice(0, 7)})`);
+  dep[name] = { id, wasm: sha, deployTx, ciRun: `https://github.com/${REPO}/actions/runs/${runId}`, commit: own.commit };
+  out[name] = { file, sha256: sha, attestation: own, id, deployTx };
+  console.error(`[deploy] ${name}: ${id} wasm ${sha} (attested by ${own.workflow}, commit ${own.commit?.slice(0, 7)})`);
 }
 out.txs = txs;
 writeFileSync(new URL("../../deployments/testnet.json", import.meta.url), JSON.stringify(dep, null, 2) + "\n");

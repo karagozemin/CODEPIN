@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16T01:59:51.802Z",
+  "at": "2026-12-16T19:11:53.843Z",
   "current": {
     "contracts": [
       {
@@ -13,8 +13,305 @@
           "http": 200,
           "subject": "codepin_guard.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
-          "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
+          "commit": "8e435cc9d83956f61454326c259765424672c5f7",
+          "all": [
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871841415/attempts/1",
+              "commit": "30173206bb04e2ac45f8dd79f37d864ea8af172d"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871065895/attempts/1",
+              "commit": "a8c3cb22da5d3564e870b0dd00f8cb29dc248376"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871034548/attempts/1",
+              "commit": "69b8ed12b720957d150be8ec8a41bfb76da8dfd8"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49870420198/attempts/1",
+              "commit": "c5e96b85239dfe21fb8545a0e286d40ced8494ee"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49868684538/attempts/1",
+              "commit": "c0089d5f146f1e2465de05b564ae306d1d4e0f14"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49867407556/attempts/1",
+              "commit": "2a9f556761b1318b9aa6117a31efe7992734c9d3"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49865717032/attempts/1",
+              "commit": "89657ea798b5db3e315c5b34269a71ad88f98adf"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49855985047/attempts/1",
+              "commit": "acae6185883d0d1d4affa15ff41f90c09793ab0b"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49829658638/attempts/1",
+              "commit": "18e816b44e6f4c36cfafdc99b80a7da7f86e50e0"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49828561390/attempts/1",
+              "commit": "294731f249f9725d2f78dd925439de3ec3dcbe91"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49725370807/attempts/1",
+              "commit": "1a9210ffb848a5e05f53fd3e2104d66255da4f76"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49724635691/attempts/1",
+              "commit": "0aa618684b56714967aff866458ae6db5daad9cf"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49723954010/attempts/1",
+              "commit": "a0c5512eab00e0cabc00f6cb291bd2988907f4fd"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49723482558/attempts/1",
+              "commit": "b3e25c7a29eb40501eff752ef1cfa72c95a94eb9"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49722990219/attempts/1",
+              "commit": "70d906c835dad1d000d25dc36f78b64570f15c81"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49721354488/attempts/1",
+              "commit": "cef92c05900ecb9114ddaee01e68b7e2dbc02054"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49720879897/attempts/1",
+              "commit": "f90999a8692b0e96508bcf0cd3c8874ecd802c61"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49720086327/attempts/1",
+              "commit": "2f102695f599a6f6c443c6ef354219fab97230e7"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49719462546/attempts/1",
+              "commit": "05101da0d70196b9ce83a23f698bdc55d6c6bcb3"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49716914357/attempts/1",
+              "commit": "07ca7d05d0df7f5dd025c742a24800918cded3f4"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49711993427/attempts/1",
+              "commit": "91b8f0bb9580056917f3d82c3801eac2852cd6b7"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49711723525/attempts/1",
+              "commit": "63a60da49c65d62380715fb4e0addbf7c50073c7"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49709941052/attempts/1",
+              "commit": "a6c2f2f61cff1275ba683b849c844b936d86d8da"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49703432708/attempts/1",
+              "commit": "8d91421618c2c8b32911b5f5c2a556bf2375fa16"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697667797/attempts/1",
+              "commit": "a0b48cc9258d3f3bdaee1aa9805eb5967ddc2335"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
+              "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49696761550/attempts/1",
+              "commit": "82c7831b466894b6b3a29a463b0826a8e7925a1d"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
+              "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695682733/attempts/1",
+              "commit": "036b35ec7b52819b16f5dde9b5684e371742be67"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
+              "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695476096/attempts/1",
+              "commit": "7f751e3c66fe6329434762fabadae466b6d52861"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49618858373/attempts/1",
+              "commit": "d08017fb8c8ba84d1a36821a300860abeb6bcde4"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49616138355/attempts/1",
+              "commit": "a10890ede226b17d3a768d908bd384f3caa6d154"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
+              "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49586283992/attempts/1",
+              "commit": "895c39c8034a7957db37bc1bd11cd0ce506c871b"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49585281273/attempts/1",
+              "commit": "e47d49d6293a8e8cdca41805de8f9828f9f2c83e"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49585095706/attempts/1",
+              "commit": "95a76009d11ab644e499e31772aa355134968b59"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49584888052/attempts/1",
+              "commit": "9c60e3198306b2dacd7b70b42ffbe5e8651c44cd"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49584627516/attempts/1",
+              "commit": "464dd6bafca488d58f451f32ec87a55650e3245a"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49573225461/attempts/1",
+              "commit": "8fe9fb62f0e26783434a1ed14a39ae1c0bb9d757"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49571916382/attempts/1",
+              "commit": "82ed5d855a76ccdeab22e3fad3564a1a8f7af53d"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49571277856/attempts/1",
+              "commit": "5a068fb8a4fae7b19071174f8f7f77287b2d1101"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49570016462/attempts/1",
+              "commit": "5c05dd25d635e102fe6181de294b4ef26e133545"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49566254361/attempts/1",
+              "commit": "fa935dc2afe1fc3dcda457d6c9e72a38633c8433"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49564942219/attempts/1",
+              "commit": "6376038d11d1734a68e618a052b499be116abee9"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49564608450/attempts/1",
+              "commit": "ec5f97a70b06f268e7031ea51958671fc64fdd4c"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49563592823/attempts/1",
+              "commit": "8e4b13ec9c19d0ccb8121359af679402a21cfe11"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49562986381/attempts/1",
+              "commit": "b829128fd14e7196934921dd96625b172be372b9"
+            },
+            {
+              "subject": "codepin_guard.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
+              "commit": "8e435cc9d83956f61454326c259765424672c5f7"
+            }
+          ],
+          "complete": true,
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
         },
         "pass": true
@@ -30,8 +327,305 @@
           "http": 200,
           "subject": "codepin_pin.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
-          "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
+          "commit": "8e435cc9d83956f61454326c259765424672c5f7",
+          "all": [
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871841415/attempts/1",
+              "commit": "30173206bb04e2ac45f8dd79f37d864ea8af172d"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871065895/attempts/1",
+              "commit": "a8c3cb22da5d3564e870b0dd00f8cb29dc248376"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49871034548/attempts/1",
+              "commit": "69b8ed12b720957d150be8ec8a41bfb76da8dfd8"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49870420198/attempts/1",
+              "commit": "c5e96b85239dfe21fb8545a0e286d40ced8494ee"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49868684538/attempts/1",
+              "commit": "c0089d5f146f1e2465de05b564ae306d1d4e0f14"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49867407556/attempts/1",
+              "commit": "2a9f556761b1318b9aa6117a31efe7992734c9d3"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49865717032/attempts/1",
+              "commit": "89657ea798b5db3e315c5b34269a71ad88f98adf"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49855985047/attempts/1",
+              "commit": "acae6185883d0d1d4affa15ff41f90c09793ab0b"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49829658638/attempts/1",
+              "commit": "18e816b44e6f4c36cfafdc99b80a7da7f86e50e0"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49828561390/attempts/1",
+              "commit": "294731f249f9725d2f78dd925439de3ec3dcbe91"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49725370807/attempts/1",
+              "commit": "1a9210ffb848a5e05f53fd3e2104d66255da4f76"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49724635691/attempts/1",
+              "commit": "0aa618684b56714967aff866458ae6db5daad9cf"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49723954010/attempts/1",
+              "commit": "a0c5512eab00e0cabc00f6cb291bd2988907f4fd"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49723482558/attempts/1",
+              "commit": "b3e25c7a29eb40501eff752ef1cfa72c95a94eb9"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49722990219/attempts/1",
+              "commit": "70d906c835dad1d000d25dc36f78b64570f15c81"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49721354488/attempts/1",
+              "commit": "cef92c05900ecb9114ddaee01e68b7e2dbc02054"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49720879897/attempts/1",
+              "commit": "f90999a8692b0e96508bcf0cd3c8874ecd802c61"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49720086327/attempts/1",
+              "commit": "2f102695f599a6f6c443c6ef354219fab97230e7"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49719462546/attempts/1",
+              "commit": "05101da0d70196b9ce83a23f698bdc55d6c6bcb3"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49716914357/attempts/1",
+              "commit": "07ca7d05d0df7f5dd025c742a24800918cded3f4"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49711993427/attempts/1",
+              "commit": "91b8f0bb9580056917f3d82c3801eac2852cd6b7"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49711723525/attempts/1",
+              "commit": "63a60da49c65d62380715fb4e0addbf7c50073c7"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49709941052/attempts/1",
+              "commit": "a6c2f2f61cff1275ba683b849c844b936d86d8da"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49703432708/attempts/1",
+              "commit": "8d91421618c2c8b32911b5f5c2a556bf2375fa16"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697667797/attempts/1",
+              "commit": "a0b48cc9258d3f3bdaee1aa9805eb5967ddc2335"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
+              "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49696761550/attempts/1",
+              "commit": "82c7831b466894b6b3a29a463b0826a8e7925a1d"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
+              "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695682733/attempts/1",
+              "commit": "036b35ec7b52819b16f5dde9b5684e371742be67"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
+              "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695476096/attempts/1",
+              "commit": "7f751e3c66fe6329434762fabadae466b6d52861"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49618858373/attempts/1",
+              "commit": "d08017fb8c8ba84d1a36821a300860abeb6bcde4"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49616138355/attempts/1",
+              "commit": "a10890ede226b17d3a768d908bd384f3caa6d154"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
+              "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49586283992/attempts/1",
+              "commit": "895c39c8034a7957db37bc1bd11cd0ce506c871b"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49585281273/attempts/1",
+              "commit": "e47d49d6293a8e8cdca41805de8f9828f9f2c83e"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49585095706/attempts/1",
+              "commit": "95a76009d11ab644e499e31772aa355134968b59"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49584888052/attempts/1",
+              "commit": "9c60e3198306b2dacd7b70b42ffbe5e8651c44cd"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49584627516/attempts/1",
+              "commit": "464dd6bafca488d58f451f32ec87a55650e3245a"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49573225461/attempts/1",
+              "commit": "8fe9fb62f0e26783434a1ed14a39ae1c0bb9d757"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49571916382/attempts/1",
+              "commit": "82ed5d855a76ccdeab22e3fad3564a1a8f7af53d"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49571277856/attempts/1",
+              "commit": "5a068fb8a4fae7b19071174f8f7f77287b2d1101"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49570016462/attempts/1",
+              "commit": "5c05dd25d635e102fe6181de294b4ef26e133545"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49566254361/attempts/1",
+              "commit": "fa935dc2afe1fc3dcda457d6c9e72a38633c8433"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49564942219/attempts/1",
+              "commit": "6376038d11d1734a68e618a052b499be116abee9"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49564608450/attempts/1",
+              "commit": "ec5f97a70b06f268e7031ea51958671fc64fdd4c"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49563592823/attempts/1",
+              "commit": "8e4b13ec9c19d0ccb8121359af679402a21cfe11"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49562986381/attempts/1",
+              "commit": "b829128fd14e7196934921dd96625b172be372b9"
+            },
+            {
+              "subject": "codepin_pin.wasm",
+              "workflow": ".github/workflows/ci.yml@refs/heads/main",
+              "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49558804489/attempts/1",
+              "commit": "8e435cc9d83956f61454326c259765424672c5f7"
+            }
+          ],
+          "complete": true,
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
         },
         "pass": true
@@ -94,7 +688,7 @@
         "pass": true
       },
       {
-        "what": "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)",
+        "what": "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later by the client's clock): rejected by the guard (#1)",
         "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
         "ok": false,
         "ref": "D2.31",
@@ -824,5 +1418,11 @@
       }
     ]
   },
-  "result": "all match"
+  "result": "all match",
+  "sources": [
+    "live, testnet RPC: the code of 6 contracts; errors and calls of 12 of 12 key transactions",
+    "live, Horizon: the outcome of 30 transactions; the same-entry comparison; token movements of 12 key transactions",
+    "live, GitHub API: the provenance statements of 2 contracts. Their signatures are not verified here; the full check is gh attestation verify <file> --repo karagozemin/CODEPIN",
+    "archived, docs/evidence/tx-xdr.json: no result; the saved copies were only compared with RPC"
+  ]
 }

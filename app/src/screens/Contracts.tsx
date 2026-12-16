@@ -74,7 +74,7 @@ function AttestationRow({ c }: { c: ContractInfo }) {
   return (
     <Row k="Who built it">
       {!d ? <span className="muted">Checking GitHub</span> : d.state === "found" ? <>
-        <span><a href={`https://github.com/${d.repo}`} target="_blank" rel="noreferrer">{d.repo}</a> at commit <a className="mono" href={`https://github.com/${d.repo}/commit/${d.commit}`} target="_blank" rel="noreferrer">{d.commit.slice(0, 7)}</a>, in a <a href={d.run} target="_blank" rel="noreferrer">CI run</a>.</span>
+        <span><a href={`https://github.com/${d.repo}`} target="_blank" rel="noreferrer">{d.repo}</a> at commit <a className="mono" href={`https://github.com/${d.repo}/commit/${d.commit}`} target="_blank" rel="noreferrer">{d.commit.slice(0, 7)}</a>, in a <a href={d.run} target="_blank" rel="noreferrer">CI run</a>.{d.others > 0 && ` ${d.others} other attested build${d.others > 1 ? "s" : ""} gave the same code.`}</span>
         <small>From GitHub's build attestation, read but not signature-checked here. It says who built the code, not that the code is safe.</small></>
         : d.state === "none" ? <>Unknown. {d.reason}</> : <>Not checked. {d.reason} <Button kind="text" onClick={a.reload}>Try again</Button></>}
     </Row>

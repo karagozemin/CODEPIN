@@ -2,7 +2,9 @@
  * Checks the deployed contracts and the tables in docs/verification.md against testnet and GitHub:
  *  - each contract's current executable (RPC getLedgerEntries) equals the listed Wasm hash;
  *  - for the current (CI-built) contracts, GitHub has a build attestation for that hash
- *    from this repo's CI workflow (api.github.com/repos/<repo>/attestations/sha256:<hash>);
+ *    from this repo's CI workflow (api.github.com/repos/<repo>/attestations/sha256:<hash>),
+ *    one of them for the commit the contract was deployed from. This reads the provenance
+ *    statements; `gh attestation verify` is the full check, with the signature;
  *  - each transaction exists with the listed outcome (Horizon keeps full testnet history);
  *  - the same signed authorization entry, byte for byte, is in both transactions of
  *    SAME_AUTH: one failed because it was prepared for the old code, the other was
@@ -12,6 +14,7 @@
  *    and that the target's function did or didn't start (host diagnostic events).
  *    RPC keeps diagnostics for about 7 days; after that the copies saved in
  *    docs/evidence/tx-xdr.json are used, and each row says which source it used.
+ * The summary counts how many results came from live services and how many from saved JSON.
  * It doesn't check anything else about a transaction (storage, argument meaning, fees).
  * Usage (from sdk/): npx tsx scripts/verify-onchain.ts > ../docs/evidence/verify-onchain.json
  * Exit 1 if anything differs. Testnet is reset from time to time; after a reset these
@@ -20,11 +23,11 @@
 import { Networks } from "@stellar/stellar-sdk";
 import { Net } from "../src/net.js";
 import { executableOf } from "../src/chain.js";
-import { attestationFor, attestationUrl } from "../src/deployments.js";
+import { attestationFor, attestationUrl, loadDeployments } from "../src/deployments.js";
 import { readFileSync } from "node:fs";
 import { rpc } from "@stellar/stellar-sdk";
 import { EFFECTS } from "./tx-effects.js";
-import { checkEffects, compareSameAuth, movesFromHorizon, viewDiagnostics, viewTx, withoutNodeTiming } from "./tx-evidence.js";
+import { checkEffects, compareSameAuth, movesFromHorizon, sourceSummary, viewDiagnostics, viewTx, withoutNodeTiming } from "./tx-evidence.js";
 
 const REPO = "karagozemin/CODEPIN";
 export const H = {
@@ -101,11 +104,16 @@ if (isMain) {
     const rows = [];
     for (const c of list) {
       const ex = await executableOf(net, c.id);
-      const att = c.attested ? await attestationFor(REPO, c.wasm) : undefined;
-      const pass = ex === `wasm:${c.wasm}` && (!c.attested || !!att?.ok);
+      const deployedFrom = c.attested ? Object.values(loadDeployments()).find((d) => typeof d === "object" && d.id === c.id) as { commit: string } : undefined;
+      const att = c.attested ? await attestationFor(REPO, c.wasm, deployedFrom?.commit) : undefined;
+      const pass = ex === `wasm:${c.wasm}` && (!c.attested || (!!att?.ok && att.commit === deployedFrom?.commit));
       if (!pass) bad++;
       rows.push({ ...c, onchain: ex, attestation: att ? { ...att, url: attestationUrl(REPO, c.wasm) } : undefined, pass });
-      console.error(`${pass ? "ok  " : "FAIL"} ${c.id} ${ex}${att ? ` attested=${att.ok} ${att.ok ? att.workflow + " " + att.commit?.slice(0, 7) : ""}` : ""}`);
+      console.error(`${pass ? "ok  " : "FAIL"} ${c.id} ${ex}`);
+      if (att?.ok) {
+        console.error(`     provenance statement: ${att.workflow}, commit ${att.commit.slice(0, 7)}${att.commit === deployedFrom?.commit ? " (deployed from this one)" : ""}`);
+        console.error(`     ${att.all.length} attestations match these bytes${att.complete ? "" : " (list incomplete)"}, newest first: ${att.all.map((a) => a.commit.slice(0, 7)).join(" ")}`);
+      } else if (att) console.error(`     no matching attestation (HTTP ${att.http})`);
     }
     return rows;
   };
@@ -165,8 +173,17 @@ if (isMain) {
     current: { contracts: await checkContracts(CONTRACTS), txs: await checkTxs(TXS), same_auth: await checkSameAuth(), effects: await checkAllEffects() },
     historical_cli27: { contracts: await checkContracts(CONTRACTS_CLI27), txs: await checkTxs(TXS_CLI27) },
     result: "",
+    sources: [] as string[],
   };
   out.result = bad ? `${bad} mismatch(es)` : "all match";
+  const contracts = [...out.current.contracts, ...out.historical_cli27.contracts];
+  out.sources = sourceSummary({
+    contracts: contracts.length,
+    attested: contracts.filter((c) => c.attested).length,
+    txs: out.current.txs.length + out.historical_cli27.txs.length,
+    diagnostics: out.current.effects.map((e) => e.diagnostics_source),
+  });
+  console.error(["", "Where these results came from:", ...out.sources.map((l) => `  ${l}`), ""].join("\n"));
   console.log(JSON.stringify(out, null, 2));
   process.exit(bad ? 1 : 0);
 }
