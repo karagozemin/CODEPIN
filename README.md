@@ -7,6 +7,7 @@
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![build: attested](https://img.shields.io/badge/build-attested-14171a)](https://github.com/karagozemin/CODEPIN/attestations)
 [![network: testnet](https://img.shields.io/badge/network-testnet-14171a)](#status)
+[![npm: codepin-sdk](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
 
 [Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · Video (not recorded yet)
 
@@ -96,6 +97,10 @@ We are not aware of other Stellar tooling that puts the called contract's expect
 
 ## Use it in your app
 
+```bash
+npm install codepin-sdk
+```
+
 This signs a swap of 100 in for at least 190 out, for an OpenZeppelin smart account. It holds only while the router runs the code you reviewed:
 
 ```ts
@@ -112,7 +117,7 @@ const entry = await signOzAuthEntry({
 });
 ```
 
-Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [entry])`. The imports are in [`examples/guarded-call`](examples/guarded-call/guarded-call.ts), which CI compiles and tests. The SDK isn't on npm yet, so import it from [`sdk/src`](sdk/src). For passkeys, see the [smart-account-kit example](examples/smart-account-kit).
+Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [entry])`. The imports are in the [package README](sdk/README.md). CI compiles and tests this code ([`examples/guarded-call`](examples/guarded-call/guarded-call.ts)), and it ran on testnet with the package installed from npm (D2.46). For passkeys, see the [smart-account-kit example](examples/smart-account-kit).
 
 ## Built on what Stellar shipped
 

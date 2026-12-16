@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.45)
+## Summary (as of D2.46)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -45,6 +45,7 @@ One row per test or group. The sections named in the last column hold the comman
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
 | Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID). One later automated run failed at revoking the key; the next three passed | D2.39, D2.40, D2.41, D2.42, D2.45 |
+| npm package `codepin-sdk` 0.1.0 | installed from npm in an empty folder, the README's guarded swap runs on the reviewed code and fails with #1 after the router is replaced | n/a | CONFIRMED | D2.46 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1536,3 +1537,23 @@ Success and failure were looked up on Horizon; the error code is the app's own r
 The last three used Rust packages that were already downloaded, and stellar-cli 27.0.0. `make test` ran without debug info and incremental builds, to save disk space. A first build on another machine takes longer.
 
 **Makefile.** `make app`, `demo`, `demo-cli` and `test*` now install packages and build Wasm when they are missing, and `make verify-onchain` is new.
+
+### D2.46 The SDK on npm (testnet)
+
+Date: 2026-12-16.
+
+**Published.** [`codepin-sdk` 0.1.0](https://www.npmjs.com/package/codepin-sdk), from a local machine at commit `a8c3cb2`, by the npm account `kaptan_web3`. It has 27 files: the compiled JavaScript and type declarations, the README, the license and `package.json`. Shasum: `609226b45672c82e54deb385edee97fc04677759`, the same locally and in the registry. It was not built by CI and has no npm provenance attestation, unlike the deployed contracts. For the first minutes npm served a placeholder, `0.0.0-stage`; that version isn't ours.
+
+**Changes for the package.** The SDK read the guard and pin addresses from `deployments/testnet.json`, which an installed package doesn't have. They are now in the code, and a test checks that they equal that file. Another test checks that the package README shows the tested snippet. SDK suite: 48 of 48.
+
+**Run from npm.** `npm install codepin-sdk` in an empty folder with an empty npm cache; it brought `@stellar/stellar-sdk` 17.4.0. `docs/evidence/npm-package-check.mjs` puts the two code blocks of the installed README, unchanged, into a script. The script passes TypeScript's strict check and then ran on testnet. The account, router and tokens were new and were created beforehand with this repository's playground code; the signing, simulation and submission used the installed package. Guard: the published one.
+
+| Step | Result | IN, OUT of the account | Tx |
+|---|---|---|---|
+| Guarded swap while the router runs the reviewed code | SUCCESS | 1000 → 900, 0 → 200 | `3a809d26ed08f0c431cef96c5e90a4dba8f89dbee0c68263c24ae20ae5f3ee91` |
+| Router replaced with the malicious fixture | SUCCESS | | `b2334d557cec5d5c1a43157e4912ff23b95395ffff7261be7930c6472ce67f08` |
+| Second guarded swap, signed and prepared before the replacement, sent after it | FAILED; the same entry simulated again gives `Error(Contract, #1)` | 900, 200 (unchanged) | `7a219652725557a337c76035e7f64e10b22660d418e68ba989c39f909b8956c3` |
+
+`npx codepin-sdk check` also ran from the installed package. It reported INCOMPLETE, as it should: this account has no session key.
+
+Output: `docs/evidence/npm-package-testnet.json`. The session-key functions were not run from the npm package.

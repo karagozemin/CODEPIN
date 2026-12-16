@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T18:25:50.636Z",
+  "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+  "account": "CBVNSENMR5WEK5ZOBXLMLAAAIG6OXU3MZJDJ5A3HA7JZWV3BPN5SFVDM",
+  "router": "CBI4R6EY2PNO5M3JQF5SOWFOXMGNP7PTWZEM2XUHEPUYUQMDCDKTOMPI",
+  "expectedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+  "start": {
+    "IN": 1000,
+    "OUT": 0
+  },
+  "sameCode": {
+    "status": "SUCCESS",
+    "hash": "3a809d26ed08f0c431cef96c5e90a4dba8f89dbee0c68263c24ae20ae5f3ee91",
+    "balances": {
+      "IN": 900,
+      "OUT": 200
+    }
+  },
+  "upgrade": {
+    "status": "SUCCESS",
+    "hash": "b2334d557cec5d5c1a43157e4912ff23b95395ffff7261be7930c6472ce67f08",
+    "routerNow": "wasm:7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879"
+  },
+  "changedCode": {
+    "status": "FAILED",
+    "hash": "7a219652725557a337c76035e7f64e10b22660d418e68ba989c39f909b8956c3",
+    "sameEntrySimulatedAgain": "Error(Contract, #1)",
+    "balances": {
+      "IN": 900,
+      "OUT": 200
+    }
+  }
+}
