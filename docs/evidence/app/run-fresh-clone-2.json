@@ -1,0 +1,370 @@
+{
+  "at": "2026-12-16T17:27:26.652Z",
+  "seconds": 321,
+  "app": "http://localhost:5175/",
+  "browser": "159.0.8154.59",
+  "passed": true,
+  "checks": [
+    {
+      "name": "entry page loads without the Stellar SDK",
+      "ok": true
+    },
+    {
+      "name": "entry page: the key fits its own code and jams on the other",
+      "ok": true
+    },
+    {
+      "name": "a new lookup clears the invalid-ID message",
+      "ok": true
+    },
+    {
+      "name": "guard: build attestation found",
+      "ok": true
+    },
+    {
+      "name": "rate limit: nothing funded",
+      "ok": true
+    },
+    {
+      "name": "passkey refused: no account",
+      "ok": true
+    },
+    {
+      "name": "one click made the wallet, router and tokens",
+      "ok": true,
+      "seen": {
+        "seconds": 34
+      }
+    },
+    {
+      "name": "account deployed with a passkey",
+      "ok": true,
+      "seen": "CCE5IFDQFJXBY4USOSFKSCE3TUGIRCBVD6CXAX4JGMX536QO5D5VQSGW"
+    },
+    {
+      "name": "passkey's relying party is this host",
+      "ok": true,
+      "seen": [
+        "localhost"
+      ]
+    },
+    {
+      "name": "pinning stored the router's code",
+      "ok": true
+    },
+    {
+      "name": "cancelled prompt: not signed",
+      "ok": true
+    },
+    {
+      "name": "two signed approvals for the same swap",
+      "ok": true,
+      "seen": [
+        [
+          "guarded",
+          3,
+          "1000000000"
+        ],
+        [
+          "normal",
+          2,
+          "1000000000"
+        ]
+      ]
+    },
+    {
+      "name": "warning shows the pinned and the running hash",
+      "ok": true,
+      "seen": [
+        "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+        "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879"
+      ]
+    },
+    {
+      "name": "nothing sent before the warning",
+      "ok": true
+    },
+    {
+      "name": "RPC failure: approval still open",
+      "ok": true
+    },
+    {
+      "name": "normal: executed on the new code; 100 TUSD paid, nothing received",
+      "ok": true,
+      "seen": {
+        "hash": "cf3515198f383c4a96a995a13d299c7fdc7b453efb75c90dcc017e171db81137",
+        "ledger": 6283702,
+        "before": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "10000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        },
+        "after": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "9000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        }
+      }
+    },
+    {
+      "name": "pinned: failed on chain with #1, balances unchanged",
+      "ok": true,
+      "seen": {
+        "hash": "79a84ae1f1306f80ffb127c91abf4d9a18dec4d3a1b71f8dc78d143ab2863002",
+        "ledger": 6283705
+      }
+    },
+    {
+      "name": "the list links all 9 transactions, in order",
+      "ok": true,
+      "seen": [
+        "db220d227d9b32475ca71f4f0774e9a694333d02ebd34462ea207bdb7b9f1a41",
+        "96b228fe12353539c3f1ebd14e921b17d9d040cd1144d97a73f99e37f272d9f8",
+        "033bcb750f689d26bcefcb6d813648b352c319b3a17cc567b79d1d0b942fd1e5",
+        "39ee937a24efdcf63803f5c5b4aef1e8c2a13f31ef2f3f3bb0cddd070aa4702f",
+        "fc69be7f479c18c832285eda37beb27625aeaf3c465bcaa166a7af1119b8c167",
+        "e08da42dc42ddd9eacfd2d1710472a1015ebca585772c0e9c278099f25a8fc73",
+        "309f7d5d97b0393408e5a8646c5dfb9848732d5e0090570d743a7c11b8529983",
+        "cf3515198f383c4a96a995a13d299c7fdc7b453efb75c90dcc017e171db81137",
+        "79a84ae1f1306f80ffb127c91abf4d9a18dec4d3a1b71f8dc78d143ab2863002"
+      ]
+    },
+    {
+      "name": "contracts: the replacement is listed",
+      "ok": true
+    },
+    {
+      "name": "session key installed; codepin check verdict",
+      "ok": true,
+      "seen": "WARN"
+    },
+    {
+      "name": "spending limit shown",
+      "ok": true
+    },
+    {
+      "name": "session key refused after the code changed (#4106)",
+      "ok": true
+    },
+    {
+      "name": "session key revoked",
+      "ok": true
+    },
+    {
+      "name": "lost connection: the sent transaction stays open with its hash",
+      "ok": true
+    },
+    {
+      "name": "after a reload, the result is read from the network",
+      "ok": true,
+      "seen": {
+        "hash": "9255a9d18331ca862196b6e817b96b64596e759e575ac1043b988c2fd7b5d4d1",
+        "ledger": 6283736
+      }
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /play",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /approvals",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /approvals/…",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /contracts/…",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 1024 px: /session-keys",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /play",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /approvals",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /approvals/…",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /contracts/…",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "no sideways scrolling at 390 px: /session-keys",
+      "ok": true,
+      "seen": 0
+    },
+    {
+      "name": "requests go only to the app, testnet, friendbot and GitHub",
+      "ok": true,
+      "seen": [
+        "localhost:5175",
+        "soroban-testnet.stellar.org",
+        "api.github.com",
+        "friendbot.stellar.org"
+      ]
+    },
+    {
+      "name": "no script errors",
+      "ok": true,
+      "seen": []
+    }
+  ],
+  "account": {
+    "id": "CCE5IFDQFJXBY4USOSFKSCE3TUGIRCBVD6CXAX4JGMX536QO5D5VQSGW",
+    "credentialId": "iD_zqgYtnGjPaUmHiRil7jU4XKpUyaM-Y0l16bj4ZbE",
+    "hash": "db220d227d9b32475ca71f4f0774e9a694333d02ebd34462ea207bdb7b9f1a41"
+  },
+  "steps": [
+    {
+      "id": "router",
+      "value": "CDBEQBQRP2STXNEDRNUHPCH3KSYITXSS53TOVVI456WLQYNBUABHGCEV",
+      "hash": "96b228fe12353539c3f1ebd14e921b17d9d040cd1144d97a73f99e37f272d9f8"
+    },
+    {
+      "id": "pay",
+      "value": "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC",
+      "hash": "033bcb750f689d26bcefcb6d813648b352c319b3a17cc567b79d1d0b942fd1e5"
+    },
+    {
+      "id": "receive",
+      "value": "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P",
+      "hash": "39ee937a24efdcf63803f5c5b4aef1e8c2a13f31ef2f3f3bb0cddd070aa4702f"
+    },
+    {
+      "id": "fundAccount",
+      "value": "1000",
+      "hash": "fc69be7f479c18c832285eda37beb27625aeaf3c465bcaa166a7af1119b8c167"
+    },
+    {
+      "id": "fundRouter",
+      "value": "100000",
+      "hash": "e08da42dc42ddd9eacfd2d1710472a1015ebca585772c0e9c278099f25a8fc73"
+    }
+  ],
+  "upgrades": [
+    {
+      "router": "CDBEQBQRP2STXNEDRNUHPCH3KSYITXSS53TOVVI456WLQYNBUABHGCEV",
+      "to": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+      "hash": "309f7d5d97b0393408e5a8646c5dfb9848732d5e0090570d743a7c11b8529983",
+      "at": "2026-12-16T17:29:00.035Z"
+    },
+    {
+      "router": "CDBEQBQRP2STXNEDRNUHPCH3KSYITXSS53TOVVI456WLQYNBUABHGCEV",
+      "to": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "hash": "61c114305d9f53fe16a97f668fbdd82c7756fc8a16a290ffc97456cea6eebbfe",
+      "at": "2026-12-16T17:29:59.804Z"
+    },
+    {
+      "router": "CDBEQBQRP2STXNEDRNUHPCH3KSYITXSS53TOVVI456WLQYNBUABHGCEV",
+      "to": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+      "hash": "8d85ba69a593e418368c207f89391139e572f5baf619033b5af59952f114e0a5",
+      "at": "2026-12-16T17:30:51.852Z"
+    },
+    {
+      "router": "CDBEQBQRP2STXNEDRNUHPCH3KSYITXSS53TOVVI456WLQYNBUABHGCEV",
+      "to": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "hash": "f6ed6c0d03a30b76ff030d2400401f81d2ff6f1602fd5c7e557249c04bfbeb48",
+      "at": "2026-12-16T17:31:05.451Z"
+    }
+  ],
+  "proposals": [
+    {
+      "mode": "guarded",
+      "fn": "swap",
+      "approvedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "signedAt_clientTime": "2026-12-16T17:32:10.806Z",
+      "outcome": {
+        "stage": "ledger",
+        "hash": "9255a9d18331ca862196b6e817b96b64596e759e575ac1043b988c2fd7b5d4d1",
+        "ledger": 6283736,
+        "codes": [],
+        "ranWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+        "before": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "8900000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "200000000"
+        },
+        "status": "executed",
+        "closedAt": "2026-12-16T17:32:14.000Z",
+        "after": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "8890000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "220000000"
+        }
+      }
+    },
+    {
+      "mode": "guarded",
+      "fn": "swap",
+      "approvedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "signedAt_clientTime": "2026-12-16T17:28:51.389Z",
+      "outcome": {
+        "stage": "ledger",
+        "hash": "79a84ae1f1306f80ffb127c91abf4d9a18dec4d3a1b71f8dc78d143ab2863002",
+        "ledger": 6283705,
+        "codes": [
+          1
+        ],
+        "ranWasm": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+        "before": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "9000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        },
+        "status": "refused",
+        "closedAt": "2026-12-16T17:29:39.000Z",
+        "after": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "9000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        }
+      }
+    },
+    {
+      "mode": "normal",
+      "fn": "swap",
+      "approvedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "signedAt_clientTime": "2026-12-16T17:28:48.481Z",
+      "outcome": {
+        "stage": "ledger",
+        "hash": "cf3515198f383c4a96a995a13d299c7fdc7b453efb75c90dcc017e171db81137",
+        "ledger": 6283702,
+        "codes": [],
+        "ranWasm": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+        "before": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "10000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        },
+        "status": "executed",
+        "closedAt": "2026-12-16T17:29:24.000Z",
+        "after": {
+          "CCOKXOHBI4MSCML36II2MR5AOD5HSTPXIQFLHOXCXFGIFBIEWWSZ74DC": "9000000000",
+          "CD5LGWQAZ3X3ZKJJYMNDYIEL7ISXWGDXFNXNQFZOH4XYLHSBTEPGNV7P": "0"
+        }
+      }
+    }
+  ]
+}

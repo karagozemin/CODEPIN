@@ -1,0 +1,257 @@
+{
+  "at": "2026-12-16T17:16:33.115Z",
+  "seconds": 406,
+  "app": "http://localhost:5175/",
+  "browser": "159.0.8154.59",
+  "passed": false,
+  "failure": "locator.waitFor: Timeout 240000ms exceeded.\nCall log:\n  - waiting for getByText('No session keys').first() to be visible\n",
+  "checks": [
+    {
+      "name": "entry page loads without the Stellar SDK",
+      "ok": true
+    },
+    {
+      "name": "entry page: the key fits its own code and jams on the other",
+      "ok": true
+    },
+    {
+      "name": "a new lookup clears the invalid-ID message",
+      "ok": true
+    },
+    {
+      "name": "guard: build attestation found",
+      "ok": true
+    },
+    {
+      "name": "rate limit: nothing funded",
+      "ok": true
+    },
+    {
+      "name": "passkey refused: no account",
+      "ok": true
+    },
+    {
+      "name": "one click made the wallet, router and tokens",
+      "ok": true,
+      "seen": {
+        "seconds": 30
+      }
+    },
+    {
+      "name": "account deployed with a passkey",
+      "ok": true,
+      "seen": "CAACABEPHSADODB7CGZP4LSCGWRWSHZJPL4XV5QZWSWN6VOIZBZKZ5YS"
+    },
+    {
+      "name": "passkey's relying party is this host",
+      "ok": true,
+      "seen": [
+        "localhost"
+      ]
+    },
+    {
+      "name": "pinning stored the router's code",
+      "ok": true
+    },
+    {
+      "name": "cancelled prompt: not signed",
+      "ok": true
+    },
+    {
+      "name": "two signed approvals for the same swap",
+      "ok": true,
+      "seen": [
+        [
+          "guarded",
+          3,
+          "1000000000"
+        ],
+        [
+          "normal",
+          2,
+          "1000000000"
+        ]
+      ]
+    },
+    {
+      "name": "warning shows the pinned and the running hash",
+      "ok": true,
+      "seen": [
+        "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+        "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879"
+      ]
+    },
+    {
+      "name": "nothing sent before the warning",
+      "ok": true
+    },
+    {
+      "name": "RPC failure: approval still open",
+      "ok": true
+    },
+    {
+      "name": "normal: executed on the new code; 100 TUSD paid, nothing received",
+      "ok": true,
+      "seen": {
+        "hash": "fbe3236ffd3b8eff645fc75398bcb0049c848f7aad55b68681b5e6372f4a222a",
+        "ledger": 6283567,
+        "before": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "10000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        },
+        "after": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "9000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        }
+      }
+    },
+    {
+      "name": "pinned: failed on chain with #1, balances unchanged",
+      "ok": true,
+      "seen": {
+        "hash": "f1a7e73fbd1048ab3bd4bdfbff7965915d634afb25511875bcec244ca69c835c",
+        "ledger": 6283569
+      }
+    },
+    {
+      "name": "the list links all 9 transactions, in order",
+      "ok": true,
+      "seen": [
+        "0d448228a5d04c661bfcd8596672f881879cdafe6e1ecf3c7d4719de5f9ce744",
+        "2ff836482f42867d7122df3a8f7f349c8d95fe436712a7d90949d5a0ca0aa641",
+        "df9da9c782797aaabede1893c1feaba737c06993f2f754948c4d9f5ebdec397c",
+        "90fae3de88c6662a04e39d56b426e442b500d9b249f0b8899caa50913cebce49",
+        "5c055cf5f24b3f6ee0f27bd87c6dc900276ed9e3bd4cae09b727456f46a4e29a",
+        "d62b4eeca861962964fec41e1ed099bff07d882801e98b07eb3ec1e4e0d07340",
+        "ec55f679454be39150432c4b33f52bfbcc4ae2583db74db666e1865d7230b0d7",
+        "fbe3236ffd3b8eff645fc75398bcb0049c848f7aad55b68681b5e6372f4a222a",
+        "f1a7e73fbd1048ab3bd4bdfbff7965915d634afb25511875bcec244ca69c835c"
+      ]
+    },
+    {
+      "name": "contracts: the replacement is listed",
+      "ok": true
+    },
+    {
+      "name": "session key installed; codepin check verdict",
+      "ok": true,
+      "seen": "WARN"
+    },
+    {
+      "name": "spending limit shown",
+      "ok": true
+    },
+    {
+      "name": "session key refused after the code changed (#4106)",
+      "ok": true
+    }
+  ],
+  "account": {
+    "id": "CAACABEPHSADODB7CGZP4LSCGWRWSHZJPL4XV5QZWSWN6VOIZBZKZ5YS",
+    "credentialId": "WJSfKAIirzzZU7dVYuZHXen19U4W9tausqA2tNdmdZA",
+    "hash": "0d448228a5d04c661bfcd8596672f881879cdafe6e1ecf3c7d4719de5f9ce744"
+  },
+  "steps": [
+    {
+      "id": "router",
+      "value": "CAETLUBJQKSGGB4ELRBALCQXT3LROPWPKWMSQMJ4Y7MPDVKZ3BMCIYH3",
+      "hash": "2ff836482f42867d7122df3a8f7f349c8d95fe436712a7d90949d5a0ca0aa641"
+    },
+    {
+      "id": "pay",
+      "value": "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI",
+      "hash": "df9da9c782797aaabede1893c1feaba737c06993f2f754948c4d9f5ebdec397c"
+    },
+    {
+      "id": "receive",
+      "value": "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5",
+      "hash": "90fae3de88c6662a04e39d56b426e442b500d9b249f0b8899caa50913cebce49"
+    },
+    {
+      "id": "fundAccount",
+      "value": "1000",
+      "hash": "5c055cf5f24b3f6ee0f27bd87c6dc900276ed9e3bd4cae09b727456f46a4e29a"
+    },
+    {
+      "id": "fundRouter",
+      "value": "100000",
+      "hash": "d62b4eeca861962964fec41e1ed099bff07d882801e98b07eb3ec1e4e0d07340"
+    }
+  ],
+  "upgrades": [
+    {
+      "router": "CAETLUBJQKSGGB4ELRBALCQXT3LROPWPKWMSQMJ4Y7MPDVKZ3BMCIYH3",
+      "to": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+      "hash": "ec55f679454be39150432c4b33f52bfbcc4ae2583db74db666e1865d7230b0d7",
+      "at": "2026-12-16T17:18:00.334Z"
+    },
+    {
+      "router": "CAETLUBJQKSGGB4ELRBALCQXT3LROPWPKWMSQMJ4Y7MPDVKZ3BMCIYH3",
+      "to": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "hash": "aba48654b5d95108ec5277e0b0f8539bfe77fa4d20b5e351362db310152542bd",
+      "at": "2026-12-16T17:18:34.829Z"
+    },
+    {
+      "router": "CAETLUBJQKSGGB4ELRBALCQXT3LROPWPKWMSQMJ4Y7MPDVKZ3BMCIYH3",
+      "to": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+      "hash": "974861da56eff09169061e1ba3240e94d52c5557d45b9235f8afc165617a1f05",
+      "at": "2026-12-16T17:19:05.485Z"
+    },
+    {
+      "router": "CAETLUBJQKSGGB4ELRBALCQXT3LROPWPKWMSQMJ4Y7MPDVKZ3BMCIYH3",
+      "to": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "hash": "0c768944b52e992daac42248ccf6fc367de1fc3558240730eded2054613f8102",
+      "at": "2026-12-16T17:19:16.308Z"
+    }
+  ],
+  "proposals": [
+    {
+      "mode": "guarded",
+      "fn": "swap",
+      "approvedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "signedAt_clientTime": "2026-12-16T17:17:51.470Z",
+      "outcome": {
+        "stage": "ledger",
+        "hash": "f1a7e73fbd1048ab3bd4bdfbff7965915d634afb25511875bcec244ca69c835c",
+        "ledger": 6283569,
+        "codes": [
+          1
+        ],
+        "ranWasm": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+        "before": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "9000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        },
+        "status": "refused",
+        "closedAt": "2026-12-16T17:18:19.000Z",
+        "after": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "9000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        }
+      }
+    },
+    {
+      "mode": "normal",
+      "fn": "swap",
+      "approvedWasm": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "signedAt_clientTime": "2026-12-16T17:17:49.227Z",
+      "outcome": {
+        "stage": "ledger",
+        "hash": "fbe3236ffd3b8eff645fc75398bcb0049c848f7aad55b68681b5e6372f4a222a",
+        "ledger": 6283567,
+        "codes": [],
+        "ranWasm": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+        "before": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "10000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        },
+        "status": "executed",
+        "closedAt": "2026-12-16T17:18:09.000Z",
+        "after": {
+          "CAGBHTU6CTBFCT454UASRIHL7YY2I2EO7TWFJL3ZURW4XADGHBZMAYQI": "9000000000",
+          "CASP3UQJA4AJGOAW7BPFUG7Y5RIITOF5CN2YYSIGVZ7UVXJAGFYT5LR5": "0"
+        }
+      }
+    }
+  ]
+}

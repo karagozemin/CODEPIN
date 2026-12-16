@@ -17,16 +17,31 @@ The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes i
 
 ```bash
 git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
-make prereqs   # checks the tools above
-make setup     # npm ci in sdk/ and app/
-make build     # builds all 18 Wasm files with your stellar-cli
-make test      # Rust suite (real Ed25519 signatures, local host), SDK and app tests + typecheck, guard import check
-make app       # the web app on http://localhost:5175 (testnet)
-make demo      # web playground on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
-make verify-build STELLAR=/path/to/stellar-30.0.1   # optional: deployed guard and pin == this source
+make app              # the web app on http://localhost:5175 (testnet); needs only Node.js
+make verify-onchain   # re-checks the recorded testnet evidence; needs only Node.js
+make prereqs          # checks the tools above, which the commands below need
+make demo             # playground without passkeys on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
+make demo-cli         # the playground's scenario as a script, JSON to stdout (testnet)
+make test             # Rust suite (real Ed25519 signatures, local host), SDK and app tests + typecheck, guard import check
+make verify-build STELLAR=/path/to/stellar-30.0.1   # deployed guard and pin == this source
 ```
 
-`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead. `make demo-cli` runs the same scenario as a script and prints JSON. To use a specific CLI: `make build STELLAR=/path/to/stellar`.
+Each command installs the npm packages and builds the Wasm if they are missing. `make setup` and `make build` do those two steps on their own. The Wasm is not rebuilt when a contract changes: run `make build` after editing one.
+
+`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead.
+
+## Environment variables
+
+None is required to run the app, the playground or the tests.
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `STELLAR` | `make build`, `demo`, `test`, `verify-build` | path to the stellar-cli to build with (default: `stellar` on the `PATH`) |
+| `PORT` | `make demo` | the playground's port (default 5173) |
+| `FRIENDBOT_URL` | `make demo`, `demo-cli`, testnet scripts | another friendbot (default: the public testnet one) |
+| `CODEPIN_SOURCE` | `codepin check` | the funded account to simulate from, instead of `--source` |
+| `APP_URL` | `cd e2e && npm run app` | test a published copy of the app instead of a local build |
+| `CODEPIN_ADMIN_SECRET` | `testnet-day2.ts`, `testnet-d.ts` | secret key of a funded testnet account. Only for recording new evidence |
 
 A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`. It was recorded with stellar-cli 27.0.0, before CI builds, and also checked the historical hashes.
 

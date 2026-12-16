@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.44)
+## Summary (as of D2.45)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -44,7 +44,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
-| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID) | D2.39, D2.40, D2.41, D2.42 |
+| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID). One later automated run failed at revoking the key; the next three passed | D2.39, D2.40, D2.41, D2.42, D2.45 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1491,3 +1491,48 @@ Date: 2026-12-16. Local, no network, no testnet transactions.
 So the guarded call is signed because nothing in its tree calls an account admin function. The third tree has the same root and is refused.
 
 The refusal of `execute` is the limitation listed in D2.30. The kit's README documents it and points to `kit.multiSigners.adminOperation()`, which signs and submits in one call. That method was not tested here.
+
+**Issue.** Opened on 2026-12-16 as [stellar/smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51), after a search of the repository's open and closed issues for `execute` and `signAuthEntryWithSigners`. The closest, #13 (closed), asked for signing without submitting for token payments. The repro in the issue was run from its final text and gives the error above.
+
+### D2.45 Fresh clones, run times and a cut-off RPC answer (testnet)
+
+Date: 2026-12-16. One Mac, one internet connection. Every time below was measured once, unless noted.
+
+**`make app` from a fresh clone.** An empty npm cache, and only Node.js 24, git and `make` on the `PATH` (no Rust, no stellar-cli):
+
+| Clone | Commit | Clone | Install and start | Page served after |
+|---|---|---|---|---|
+| full | `acae618` | 204 s | 41 s | 246 s |
+| `--depth 1` | `89657ea` | 18 s | 19 s | 37 s |
+
+The clone time depends mostly on the connection: timed on their own, full clones took 188 and 189 s, and another `--depth 1` clone took 62 s. The two rows also differ in install time, so the whole difference isn't due to `--depth 1`.
+
+**End-to-end test** (`e2e/app.e2e.ts`, headless Chrome, virtual WebAuthn authenticator) against those servers and the hosted app:
+
+| Run | Result | Normal signature after the code change | Pinned signature |
+|---|---|---|---|
+| Full clone, first | **FAILED** after 22 passed checks: timeout waiting for the session key to be revoked | success: `fbe3236ffd3b8eff645fc75398bcb0049c848f7aad55b68681b5e6372f4a222a` | failed, #1: `f1a7e73fbd1048ab3bd4bdfbff7965915d634afb25511875bcec244ca69c835c` |
+| Full clone, second, nothing changed | 39 of 39, 321 s | success: `cf3515198f383c4a96a995a13d299c7fdc7b453efb75c90dcc017e171db81137` | failed, #1: `79a84ae1f1306f80ffb127c91abf4d9a18dec4d3a1b71f8dc78d143ab2863002` |
+| `--depth 1` clone, with the fix below | 39 of 39, 232 s | success: `adb1a86b0a9abe2420596eeb51912fe628aa9e1c7944ea42483908a74087545c` | failed, #1: `b0982f50a7862f4650903652ac87e1d5adfaa77d9a045543869cfe8c065f03db` |
+| https://codepin-app.vercel.app/, after the fix was pushed | 39 of 39, 227 s | success: `dbbabeded341373baf4142ce378f432e946591fdd0cd51653be8b04aeacef9e2` | failed, #1: `05d31ea6d272ba4fcfbade66a8ccba68771bfaa472c73f3eeea19753be1dd21e` |
+
+Success and failure were looked up on Horizon; the error code is the app's own reading from the RPC server. Records: `docs/evidence/app/run-fresh-clone-1-failed.json`, `run-fresh-clone-2.json`, `run-fresh-clone-3-shallow.json`, `run-codepin-app-2.json`.
+
+**The failure.** The app showed "Cannot convert undefined or null to object" when the session key was revoked.
+- It did not come back in 10 rounds of installing and revoking a key, nor in 4 rounds of restoring the code and then revoking.
+- A local server that cuts an RPC answer off halfway gives exactly this error: the HTTP client in `@stellar/stellar-sdk` 17.4.0 hides the lost connection, and the SDK then reads a missing answer.
+- So the failure is consistent with a dropped connection. The original answer was not captured, so this is the likely cause, not a proven one.
+- **Fix:** the app now says that the connection dropped and to try again. A new test cuts a real HTTP answer short and checks the message. App suite: 13 of 13.
+
+**Other commands** in the full clone:
+
+| Command | Result | Time |
+|---|---|---|
+| `make verify-onchain` (Node.js only) | 49 checks ok, none failed | 18 s |
+| `make demo` | packages and 18 Wasm files built, page served | 30 s |
+| `make demo-cli` | scenario completed on testnet, with the outcomes of D2.14 | 130 s |
+| `make test` | Rust 59, SDK 46, app 12 (before the new test), guard import check: all pass | 72 s |
+
+The last three used Rust packages that were already downloaded, and stellar-cli 27.0.0. `make test` ran without debug info and incremental builds, to save disk space. A first build on another machine takes longer.
+
+**Makefile.** `make app`, `demo`, `demo-cli` and `test*` now install packages and build Wasm when they are missing, and `make verify-onchain` is new.

@@ -17,9 +17,20 @@
 > - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [Why it's new](#why-its-new). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
 > - **Code quality:** [CI](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml), [tests](tests/tests), [invariants with their tests](ARCHITECTURE.md#6-invariants), [known limitations](ARCHITECTURE.md#7-known-limitations).
 
-## In 30 seconds
+## What is CODEPIN
 
-A Stellar smart-contract signature covers which contract you call, which function and which arguments, but not the contract's code. If the code is replaced between signing and execution, the signature still works, now on code the signer never saw (R1).
+When you sign a Stellar smart-contract call, your signature names the contract, the function and the arguments, but not the code that will run. If the contract is upgraded before your signature is used, the signature is still valid and can run code you never reviewed (R1). This matters when time passes between signing and execution: multisig approvals collected over hours or days, or signed entries held by a sponsor or relayer. Session keys have a similar gap: their permission names a contract, not its code.
+
+CODEPIN adds the missing check. You approve a contract **and the exact version of its code** (its Wasm hash). On chain, before the call, CODEPIN compares the contract's code with that version. If it differs, the call is refused and that code never runs.
+
+It has two parts:
+
+- **Guard**, for one-off signatures. The expected hash is part of what you sign.
+- **Session pin**, for session keys on OpenZeppelin smart accounts. The approved hash is in the account's rules, and the key's call is refused if the contract's code doesn't match it at the check.
+
+Both are deployed on testnet from an attested CI build. The guard was tested there with a 2-of-3 test treasury: same swap, same upgrade. The normal signature lost 100 test tokens; the CODEPIN signature was refused. The session pin was tested separately (D4). What CODEPIN does not cover is listed [below](#what-codepin-does-not-protect).
+
+## In 30 seconds
 
 A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved a swap of 100 IN for at least 190 OUT, the router's code was replaced with a malicious version, and signer 2 signed 30 minutes later. The same swap was proposed twice, once each way, and each proposal was signed separately.
 
@@ -129,10 +140,12 @@ Wasm hashes, attestations, the measured claims with their transactions, and two 
 ## How to run
 
 ```bash
-git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
+git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
 ```
 
 This installs the packages and serves the web app on http://localhost:5175, against testnet. It needs Node.js 22.12 or newer, `make`, and a browser with passkeys. No environment variables are needed.
+
+Measured once on a Mac with an empty npm cache, the page was up 37 seconds after the command started: 18 for the clone, 19 for the install and start. The clone time depends on your connection. The [end-to-end test](e2e/app.e2e.ts) then passed on that clone, 39 of 39 checks (test log D2.45). `--depth 1` leaves out the git history; `git fetch --unshallow` adds it.
 
 The other commands also need Rust (rustup installs the pinned 1.95.0), stellar-cli 25.2.0 or newer and python3. Each one installs or builds what it needs first:
 
