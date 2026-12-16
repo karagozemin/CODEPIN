@@ -39,7 +39,7 @@ Before it signs, the kit reads the smart account's current Wasm hash and refuses
 
 CODEPIN applies the same idea to the **target** of the call: the code the signature is for is named by hash, and anything else is refused. Two differences:
 - the kit checks the wallet's own code, off-chain, when it signs;
-- CODEPIN's check runs on-chain, right before the target is called, so it also covers what changes between signing and execution (the guard for one-off signatures, the pin for session keys).
+- CODEPIN's check runs on-chain, before the target is called, so it also covers what changes between signing and execution (the guard for one-off signatures, the pin for session keys).
 
 ## Versions
 

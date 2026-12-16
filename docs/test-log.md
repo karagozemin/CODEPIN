@@ -36,7 +36,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Router demo | stock signature loses the input after a malicious upgrade; guarded signature fails | CONFIRMED | CONFIRMED | D2.10, D2.14, D2.20 |
 | D1–D3 | the pin rejects self-calls other than `execute`, direct target calls, unlisted targets and functions | CONFIRMED | n/a | D2.11 |
 | D4 | the pin rejects a changed or masquerading target before it runs (#4106) | CONFIRMED | CONFIRMED | D2.11, D2.13, D2.20 |
-| D5 | the pin never weakens a rule's signer requirement | CONFIRMED | n/a | D2.11 |
+| D5 | adding the pin didn't weaken the signer requirement in any of the 9 tested configurations | CONFIRMED | n/a | D2.11 |
 | D6 | nested token transfer under `execute` needs a token rule; spending_limit applies; recipient_guard needed | CONFIRMED | n/a | D2.11, D2.12 |
 | D7, D7b | policies running after the pin can change the target before the call (limitation, also with the pin last) | documented | n/a | D2.11, D2.12 |
 | D8 | the pin doesn't constrain arguments; loss bounded by the spending limit | documented | `codepin check` warning (read-only) | D2.25 |
@@ -607,7 +607,7 @@ Balances unchanged in every case. So the pin can't be configured to allow `execu
 
 (c) and (d) match G5 for the guard: the check reads the executable at the moment it runs, and that is the code that then runs.
 
-**D5: the pin never weakens signer requirements.** Each case was run on a `CallContract(account)` rule without and with the pin, calling `execute(target, act)`.
+**D5: the pin doesn't weaken the signer requirement in the 9 tested configurations.** Each case was run on a `CallContract(account)` rule without and with the pin, calling `execute(target, act)`.
 
 | Rule | Signers on the entry | Without pin | With pin |
 |---|---|---|---|

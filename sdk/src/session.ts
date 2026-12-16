@@ -1,5 +1,5 @@
 /**
- * CODEPIN SDK, module 2: Architecture D session keys, safe by construction.
+ * CODEPIN SDK, module 2: Architecture D session keys: installer, checker, revoke plan.
  *
  * - `planSessionInstall` builds the owner's `add_context_rule` calls for a
  *   session key: token rules first (each with an OZ `recipient_guard` limited
@@ -7,8 +7,9 @@
  *   on `CallContract(<account>)` with the CODEPIN pin as its only (so last)
  *   policy. It refuses plans that would leave a key with a token rule but no
  *   recipient guard, or with a rule covering a pinned target.
- * - `checkSession` inspects an account snapshot and reports every
- *   configuration that defeats D (test log D2.11, D2.12).
+ * - `checkSession` inspects an account snapshot and reports the unsafe
+ *   configurations listed at its definition (test log D2.11, D2.12). It sees the
+ *   account as it is at that moment; nothing stops a later rule change.
  *
  * What D does NOT do (README non-claims; test log D2.11/D2.12): it does not
  * close the window between the pin check and the invoke (D7); policies on

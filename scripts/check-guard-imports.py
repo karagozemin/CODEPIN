@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fails if a Wasm file imports a Soroban host function that can change its own
-executable (review §16.3). Usage: check-guard-imports.py <wasm> <env.json>"""
+executable. That is all it checks: not storage, not admin logic, not behaviour.
+Usage: check-guard-imports.py <wasm> <env.json>"""
 import json, sys
 
 def leb(b, i):

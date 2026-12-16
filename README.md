@@ -43,7 +43,7 @@ Signatures for a multisig can be collected over hours or days, and the longer th
 
 **Glossary**
 - **Wasm hash**: the fingerprint of a contract's code (SHA-256 of its compiled WebAssembly). Different code has a different hash.
-- **Guard**: a small CODEPIN contract. It checks the target's Wasm hash against the one you signed, then makes the call. It has no admin, no storage and no upgrade function (checked in CI).
+- **Guard**: a small CODEPIN contract. It checks the target's Wasm hash against the one you signed, then makes the call. It has no admin and stores nothing. CI checks one part of that: that its Wasm imports no function that can change its own code.
 - **Pin**: a CODEPIN policy for OpenZeppelin smart accounts. It lets a session key call only listed contracts, functions and Wasm hashes.
 - **Session key**: an extra key on a smart account with limited, standing permissions (for example "may swap up to 300 IN"), so the owner doesn't have to sign every action.
 - **Attestation**: a signed record from GitHub Actions saying which workflow and source commit built a given Wasm hash. It lets you check that the deployed code is the code in this repo.
@@ -51,7 +51,7 @@ Signatures for a multisig can be collected over hours or days, and the longer th
 ## Status
 
 - **Submission for Stellar Hacks: Full Orbit, deployed on testnet only.** Not audited; don't use it on mainnet.
-- **Architecture: B + D** ([`docs/ab-decision.md`](docs/ab-decision.md)). **B**, the Route Guard, handles one-off authorizations. **D**, a pin policy on an unmodified OZ account's own `execute` rule, handles standing session keys. D ships only because its configuration is made safe by the SDK installer and the `codepin check` checker.
+- **Architecture: B + D** ([`docs/ab-decision.md`](docs/ab-decision.md)). **B**, the Route Guard, handles one-off authorizations. **D**, a pin policy on an unmodified OZ account's own `execute` rule, handles standing session keys. D is only as good as the account's configuration; what the SDK's installer and checker cover is listed under "What CODEPIN does not claim".
 - **[`docs/test-log.md`](docs/test-log.md) is the source of all results.** Every claim in this README links back to it, with commands, contract IDs and transaction hashes. Anything not in the test log is not a result.
 
 ## What is measured
@@ -66,7 +66,7 @@ Testnet evidence is against the current CI-built, attested deployments (test log
 | The guard rejects a changed target, and a masquerading target, **before the target runs** (error #1) | guarded swap [`8954f067…`](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f), R4(B) [`c9df80e2…`](https://stellar.expert/explorer/testnet/tx/c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d), R5(B) [`7e9d3dd7…`](https://stellar.expert/explorer/testnet/tx/7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3) (D2.20) | R4(B), R5(B), G5, G8 (CAP-85) |
 | D: a session key's swap is rejected after the router is replaced, and a masquerading target is rejected before it runs (error #4106) | D4a [`5d9d353f…`](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d), D4b [`c91a668f…`](https://stellar.expert/explorer/testnet/tx/c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233) (D2.20) | D4 |
 | D: the session flow works with a spending limit and a router-only recipient guard. In a separate run, after revocation, no rule names the key and all 6 attempts it then made were rejected | account `CBKP…GDC3`: install [`32786446…`](https://stellar.expert/explorer/testnet/tx/327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee) [`ead3ae59…`](https://stellar.expert/explorer/testnet/tx/ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08), swap [`b37cdb6f…`](https://stellar.expert/explorer/testnet/tx/b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2); account `CBKJ…G3KA`: revoke [`2467d042…`](https://stellar.expert/explorer/testnet/tx/2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278) [`b9392e97…`](https://stellar.expert/explorer/testnet/tx/b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e) (D2.20) | D flow, D6 |
-| D: the pin never weakens a rule's signer requirement | none | D5 |
+| D: adding the pin didn't weaken the signer requirement in any of the 9 tested configurations | none | D5 |
 | D: the pin does not constrain arguments; the loss is bounded by the spending limit | `codepin check` warning on a testnet account (D2.25, read-only) | D8 |
 
 ## Verify on chain
@@ -87,7 +87,7 @@ It builds the guard and the pin as CI does (stellar-cli 30.0.1, Rust 1.95.0, `--
 2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance.
 3. Optional, full signature check: download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
 
-`cd sdk && npx tsx scripts/verify-onchain.ts` does step 2 for every row below, and checks each transaction's outcome on Horizon. Its last run (2026-12-15): all rows match (`docs/evidence/verify-onchain.json`). Testnet is reset from time to time; after a reset, stellar.expert's archive and `docs/evidence/` remain the record.
+`cd sdk && npx tsx scripts/verify-onchain.ts` checks hashes and status only: each contract's on-chain Wasm hash against the one listed, the matching GitHub attestation, and whether each transaction succeeded or failed as listed. It doesn't check what a transaction did. Its last run (2026-12-15): all rows match (`docs/evidence/verify-onchain.json`). Testnet is reset from time to time; after a reset, stellar.expert's archive and `docs/evidence/` remain the record.
 
 | Contract | ID | Wasm hash (sha256) | Attestation |
 |---|---|---|---|
@@ -170,12 +170,10 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 - **D is configuration-bound, not signature-bound.** It checks the account's configuration when the authorization runs, not something the signer signed.
 - **D does not close the window between its check and the call (D7).** Other policies that run later in the same authorization can change the target before it's invoked. The guard has only host code in that window, so it is the stronger path when that matters.
 - **D pins target, function and executable, not arguments (D8).** A session key chooses every argument of a pinned call. It can set `min_out` to 0, and on a router with a recipient argument it can pay the output to any address. The token rule's recipient guard doesn't stop that, because it only sees the input transfer to the router. The loss is bounded by the token rule's spending limit. `codepin check` warns for every pinned function that takes address arguments.
-- **D depends on configuration that the SDK makes safe but can't enforce on-chain.**
-  - The session key must have no rule covering a pinned target.
-  - Its token rules need a recipient guard limited to the pinned targets.
-  - Revoking a key must remove its token rules as well.
-
-  `codepin check` detects the first two. `planSessionRevoke` handles the third (tested on testnet, test log D2.17), and `orphanTokenRules` finds leftovers.
+- **D depends on the account's configuration, which no contract enforces.** The SDK helps in two limited ways; an owner who adds rules by other means, or changes them later, gets no protection from either.
+  - **The installer** (`installSession`) creates the token rules first and the pin rule last, and stops at the first failed call. It refuses a plan in which a token rule has no `recipient_guard`, or a token is also a pinned target. It sets each recipient guard's list to the pinned targets. It does not look at rules already on the account.
+  - **The checker** (`codepin check`) reads the account's rules at the moment it runs. It fails if a session key also has a default rule, a direct rule for a pinned target, or a self-call rule without the pin; if one of its token rules has no recognised `recipient_guard` or allows a recipient that isn't a pinned target; or if the pin isn't the last policy on its rule or has no readable configuration. It recognises policies by Wasm hash. It doesn't judge whether the pinned code is safe.
+  - **Revocation** must remove the key's token rules as well. `planSessionRevoke` plans both removals (run on testnet, test log D2.17) and `orphanTokenRules` finds leftovers.
 
 ## Layout
 

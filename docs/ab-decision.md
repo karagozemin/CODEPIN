@@ -1,6 +1,6 @@
 # CODEPIN architecture decision record
 
-**Status: DECIDED (2026-12-15): B + D, conditional on D being safe by construction (§4).**
+**Status: DECIDED (2026-12-15): B + D, conditional on the SDK installing and checking D's configuration (§4.2).**
 
 **Sequence (gated, not dated):**
 1. ~~Remaining B tests: G1–G3, G7, G8, G9(b)–(d).~~ Done (test log D2.8).
@@ -35,7 +35,7 @@ Otherwise B ships alone, provided B's own criteria hold. The scope doesn't grow.
 - **B is opt-in (G6b).** A signer can always sign a direct entry that skips the guard. This is a limitation, not a defect.
 - **Demo premise on fx-router (D2.10, local).** A stock signature made while the router ran v1, submitted after an upgrade to v2: input taken, nothing paid. The same swap signed through the guard fails with #1, and no tokens move.
 - **D's check runs before the target's frame (D4, local).** A router upgraded to R2 and the masquerade fixture are both rejected with `#4106` before their code runs. A reset done earlier in the transaction passes, and the pinned code then really runs (same as G5).
-- **D doesn't weaken signers (D5, local).** Every signer set rejected without the pin is rejected with it.
+- **D didn't weaken signers in the 9 tested configurations (D5, local).** Every signer set rejected without the pin was rejected with it.
 - **D's nested auth (D6, local).** A signed `token.transfer` child directly under `execute`, plus a token rule for the key, is required. `spending_limit` on that rule runs. That token rule also allows direct transfers unless a `recipient_guard` limits recipients to the pinned targets.
 - **D's window (D7, local).** A policy ordered after the pin can upgrade the target before the invoke, and the upgraded code runs. B has only host code in that window.
 - **Cost (local).** The pin adds 593,145 instructions (+19.7%) to an `execute` swap.
@@ -87,9 +87,9 @@ Demo and tests use **immediate operations**. The primary demo target is `fx-rout
 
 Reasons: B qualifies on every test (D2.4, D2.8). D meets its three shipping conditions on the local host: D1–D5 pass, D6 is diagnosed, and the standing-permission flow works end to end (D2.11).
 
-### 4.2 Condition on D: safe by construction
+### 4.2 Condition on D: the SDK installs and checks the configuration
 
-D ships only if its safety doesn't depend on users configuring it correctly. Concretely:
+The aim was that D's safety shouldn't depend on users configuring it by hand. What was built covers less than that: the installer refuses some unsafe plans, and the checker detects the unsafe configurations listed here at the moment it runs. Neither stops an owner from changing the rules later. The conditions were:
 1. **SDK installer.** One installer call installs the pin and an OZ `recipient_guard` (limited to the pinned targets) on the key's token rule together. It refuses to install the pin without the recipient guard.
 2. **Config checker** (`codepin check <account>`). It fails if:
    - the key has any rule covering a pinned target (D2);
@@ -110,7 +110,7 @@ D ships only if its safety doesn't depend on users configuring it correctly. Con
 ### 4.3 D's limitations (shipped with D, stated in the README)
 
 1. **D7: a window between the check and the invoke.** Policies that run after the pin on the same authorization can change the target before `execute` invokes it, and the changed code runs (D2.11 D7). B has only host code in that window.
-2. **The token rule allows direct transfers.** The `CallContract(token)` rule a session key needs for nested transfers also lets the key sign direct transfers that never pass the pin. A `recipient_guard` limited to the pinned targets closes this (D2.11, D6 extra case); the installer and checker enforce it (§4.2).
+2. **The token rule allows direct transfers.** The `CallContract(token)` rule a session key needs for nested transfers also lets the key sign direct transfers that never pass the pin. A `recipient_guard` limited to the pinned targets closes this (D2.11, D6 extra case). The installer refuses a token rule without one, and the checker reports it (§4.2).
 3. **D2 depends on configuration.** If the owner gives the key any rule covering a pinned target, the key can call the target directly and the pin doesn't apply. The checker detects this; the pin can't prevent it.
 4. **Revocation must remove token rules too.** A key's leftover token rule still allows transfers to the pinned targets up to its limit (D2.13). The SDK's revoke plan removes them, but an owner who removes only the session rule leaves that path open.
 
