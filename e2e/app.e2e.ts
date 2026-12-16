@@ -130,6 +130,9 @@ try {
   await see("Deploying a test router");
   await page.waitForTimeout(900);
   await shot("play-building");
+  await page.locator(".slip").first().waitFor({ timeout: T });
+  await page.waitForTimeout(700);
+  await shot("play-transaction-slip");
   await btn("Pin this code").waitFor({ timeout: T * 2 });
   check("one click made the wallet, router and tokens", true, { seconds: Math.round((Date.now() - t0) / 1000) });
   const account = (await state()).account;
@@ -220,6 +223,15 @@ try {
   await see("Same swap, two endings");
   await page.waitForTimeout(1000);
   await shot("play-end");
+  await btn(/^See all/).click();
+  await page.waitForTimeout(1800);
+  await shot("play-transactions");
+  const links = await page.locator(".receipts li a").evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).href.split("/tx/")[1]));
+  const end = await state();
+  const sent = [end.account.hash, ...end.demo.steps.map((x: any) => x.hash), end.upgrades[0].hash, n.hash, g.hash];
+  check("the list links all 9 transactions, in order", links.length === 9 && links.join() === sent.join(), links);
+  await page.keyboard.press("Escape");
+  await page.locator(".receipts").waitFor({ state: "detached" });
   await page.getByRole("link", { name: "Open my wallet" }).click();
   await see("Ran changed code");
   await see("900.00");

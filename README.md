@@ -4,6 +4,8 @@
 
 **CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable of the called contract at execution time.**
 
+**[Open the app](https://codepin-nu.vercel.app/)** (testnet, in your browser, with a passkey): pin a contract's code, sign the same swap two ways, replace the code yourself, and see which signature still works. No server; testnet-only keys stay in your browser. Source in [`app/`](app), screenshots in [`docs/evidence/app/`](docs/evidence/app).
+
 |   | Guard (one-off signatures) | Session pin (session keys) |
 |---|---|---|
 | Expected code hash is in what the signer signs | **Yes** | **No.** The account owner sets it in the account's rule; the session key's signature doesn't contain it |
