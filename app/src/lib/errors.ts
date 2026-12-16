@@ -63,7 +63,7 @@ export function explain(e: unknown): Problem {
     return { kind: "passkey", title: "This passkey already exists", detail: "The device refused to create it again. Start over, or use another device." };
   }
   if (/Failed to fetch|NetworkError|Load failed|ERR_NETWORK|network error|fetch failed|status code 5\d\d|status code 429|ECONN/i.test(text)) {
-    return { kind: "network", title: "Can't reach the Stellar testnet", detail: "The RPC server didn't answer. Nothing was changed by this step. Check your connection and try again." };
+    return { kind: "network", title: "Can't reach the Stellar testnet", detail: "The RPC server didn't answer. Check your connection and try again." };
   }
   const codes = [...new Set([...text.matchAll(/#(\d{1,5})\b/g)].map((m) => Number(m[1])))];
   if (codes.length && describeCodes(codes)) return { kind: "contract", title: "The network rejected this call", detail: describeCodes(codes), codes };

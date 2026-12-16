@@ -20,7 +20,7 @@ const OUT = new URL(`../docs/evidence/app/${live ? "live" : "local"}/`, import.m
 mkdirSync(OUT, { recursive: true });
 let server: ChildProcess | undefined;
 if (!live) {
-  server = spawn("npx", ["vite", "preview", "--port", "5176", "--strictPort"], { cwd: new URL("../app/", import.meta.url), stdio: "ignore" });
+  server = spawn(new URL("../app/node_modules/.bin/vite", import.meta.url).pathname, ["preview", "--port", "5176", "--strictPort"], { cwd: new URL("../app/", import.meta.url), stdio: "ignore" });
   for (let i = 0; i < 40 && !(await fetch(APP).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
 }
 
@@ -57,6 +57,8 @@ const see = (t: string | RegExp, timeout = T) => page.getByText(t).first().waitF
 const nav = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("codepin.app.v1") ?? "{}"));
 const uv = (isUserVerified: boolean) => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified });
+/** No button is working. */
+const idle = () => page.waitForFunction(() => !document.querySelector("[aria-busy=true]"), undefined, { timeout: T });
 const list = (text: string) => page.locator(".list a").filter({ hasText: text });
 
 let failure: string | undefined;
@@ -70,9 +72,16 @@ try {
   await btn("Look up").click();
   await see("That isn't a contract ID");
   await shot("contracts-invalid-id");
+  let release = () => {};
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route("https://soroban-testnet.stellar.org/**", async (r) => { await held; await r.continue(); });
   await page.getByRole("link", { name: "CODEPIN guard" }).click();
+  await page.getByRole("status", { name: "Reading the contract from testnet" }).waitFor();
+  check("a new lookup clears the invalid-ID message", !(await page.getByText("That isn't a contract ID").count()));
   await shot("contracts-loading");
-  await see("this CI run");
+  release();
+  await page.unrouteAll({ behavior: "wait" });
+  await see("CI run");
   await see(/No code changes since/);
   check("guard: build attestation found", await page.getByText("karagozemin/CODEPIN").first().isVisible());
   await shot("contracts-guard-attested");
@@ -186,7 +195,8 @@ try {
   await shot("approvals-code-changed-normal");
   await btn("Submit anyway").click();
   await btn("Submit on the new code").click();
-  await see("Executed, and nothing came back");
+  await see("Executed on code you didn't approve");
+  await see("The account paid 100.00 TUSD and received nothing.");
   const n = (await byMode("normal")).outcome;
   check("normal: executed on the new code; 100 TUSD paid, nothing received", n.status === "executed" && BigInt(n.before[demo.pay]) - BigInt(n.after[demo.pay]) === 1_000_000_000n && n.before[demo.receive] === n.after[demo.receive], { hash: n.hash, ledger: n.ledger, before: n.before, after: n.after });
   await shot("approvals-executed-lost");
@@ -216,6 +226,7 @@ try {
   check("spending limit shown", await page.getByText("300.00 TUSD").isVisible() && await page.getByText("17,280 ledgers").isVisible());
   await btn(/^Swap 10/).click();
   await see("Swap executed");
+  await idle();
   await shot("session-keys-installed");
   await nav("Testnet");
   await btn("Replace the code").click();
@@ -224,6 +235,7 @@ try {
   await see("Code changed since approval");
   await btn(/^Swap 10/).click();
   await see("The account refused the session key");
+  await idle();
   check("session key refused after the code changed (#4106)", await page.getByText("#4106").first().isVisible());
   await shot("session-keys-refused");
   await btn("Revoke").click();
@@ -239,7 +251,7 @@ try {
   await see("Stellar asset contract");
   await shot("contracts-asset");
   await page.goto(`${APP}#/contracts/${demo.router}`);
-  await btn("Approve this version").click({ timeout: T });
+  await btn("Approve the new version").click({ timeout: T });
   await page.goto(`${APP}#/approvals/new`);
   await page.locator("#a-user").waitFor({ timeout: T });
   await btn("Create proposal").click();
@@ -258,13 +270,48 @@ try {
   await btn("Discard").click();
   check("discard deletes the signature", !(await state()).proposals[0].signed && !!(await state()).proposals[0].discardedAt);
 
+  // ---- the connection drops after a transaction is sent
+  await nav("Testnet");
+  await btn("Restore the original code").click();
+  await btn("Replace the code").waitFor({ timeout: T });
+  await page.goto(`${APP}#/contracts/${demo.router}`);
+  await btn("Approve the new version").click({ timeout: T });
+  await page.goto(`${APP}#/approvals/new`);
+  await btn("This account").first().click({ timeout: T });
+  await page.locator("#a-token_in").fill(demo.pay);
+  await page.locator("#a-token_out").fill(demo.receive);
+  await page.locator("#a-amount_in").fill("10000000");
+  await page.locator("#a-min_out").fill("19000000");
+  await btn("Create proposal").click();
+  await btn("Sign with passkey").click({ timeout: T });
+  await btn("Submit").waitFor({ timeout: T });
+  await page.route("https://soroban-testnet.stellar.org/**", (r) => (r.request().postData() ?? "").includes('"getTransaction"') ? r.abort() : r.continue());
+  await btn("Submit").click();
+  await see("Sent, but not confirmed");
+  await idle();
+  check("lost connection: sent transaction stays open with its hash", /^[0-9a-f]{64}$/.test((await state()).proposals[0].sent?.hash) && !(await state()).proposals[0].outcome);
+  await shot("approvals-sent-not-confirmed");
+  await page.unroute("https://soroban-testnet.stellar.org/**");
+  await page.reload();
+  await btn("Check the result").click();
+  await see("The account paid 1.00 TUSD and received 2.00");
+  const lost = (await state()).proposals[0];
+  check("after a reload, the result is read from the network", lost.outcome.status === "executed" && lost.outcome.ranWasm === lost.approvedWasm, { hash: lost.outcome.hash, ledger: lost.outcome.ledger });
+  await shot("approvals-executed");
+
   await page.setViewportSize({ width: 1024, height: 768 });
-  await list("Code-checked").last().click();
+  await list("Refused by guard").click();
   await shot("width-1024-approvals");
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("width-390-approvals");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check("no sideways scrolling at 390 px", overflow <= 0, overflow);
+  for (const n of ["Contracts", "Session keys", "Testnet"]) {
+    await nav(n);
+    await page.waitForTimeout(1500);
+    const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`no sideways scrolling at 390 px: ${n}`, o <= 0, o);
+  }
   check("requests go only to the app, testnet, friendbot and GitHub", [...hosts].every((h) => [new URL(APP).host, "soroban-testnet.stellar.org", "horizon-testnet.stellar.org", "friendbot.stellar.org", "api.github.com"].includes(h)), [...hosts]);
   const unexpected = errors.filter((e) => !/429|ERR_FAILED|Failed to load resource/.test(e));
   check("no script errors", unexpected.length === 0, unexpected);

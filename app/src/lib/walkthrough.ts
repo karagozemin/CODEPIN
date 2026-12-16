@@ -13,7 +13,8 @@ export interface Progress {
 
 export function progressOf(s: AppState): Progress {
   const d = demoOf(s);
-  const of = (mode: Proposal["mode"]) => s.proposals.find((p) => p.mode === mode && p.target === d?.router && !p.discardedAt);
+  // The oldest of each kind: proposals made after the walkthrough don't send it back. (Newest come first in the store.)
+  const of = (mode: Proposal["mode"]) => s.proposals.filter((p) => p.mode === mode && p.target === d?.router && !p.discardedAt).at(-1);
   const normal = d && of("normal"), guarded = d && of("guarded");
   const pair = normal && guarded ? { normal, guarded } : undefined;
   return {
@@ -26,14 +27,16 @@ export function progressOf(s: AppState): Progress {
   };
 }
 
-export const STEPS = [
+export const STEPS: { label: string; path: string; router?: boolean }[] = [
   { label: "Set up a testnet account and router", path: "/testnet" },
-  { label: "Approve the router's current code", path: "/contracts" },
+  { label: "Approve the router's current code", path: "/contracts", router: true },
   { label: "Propose the same swap twice", path: "/testnet" },
   { label: "Sign both proposals", path: "/approvals" },
   { label: "Replace the router's code", path: "/testnet" },
   { label: "Submit both proposals", path: "/approvals" },
 ];
+
+export const stepPath = (i: number, router?: string) => STEPS[i].path + (STEPS[i].router && router ? `/${router}` : "");
 
 /** Index of the next step in STEPS; STEPS.length when done. */
 export function nextStep(p: Progress): number {

@@ -2,14 +2,13 @@
  * The passkey account, through smart-account-kit. The kit is loaded on first use.
  * The passkey's relying party is this page's host (karagozemin.github.io on Pages).
  */
-import { Keypair, xdr } from "@stellar/stellar-sdk";
+import { Address, Keypair, xdr } from "@stellar/stellar-sdk";
 import type { SmartAccountKit } from "smart-account-kit";
 import { friendbot } from "@codepin/net";
 import { randomNonce } from "@codepin/ozAuth";
-import { Address } from "@stellar/stellar-sdk";
 import { KIT, PASSPHRASE, RPC_URL, SIGNATURE_LEDGERS } from "./config";
 import { AppError } from "./errors";
-import { net } from "./chain";
+import { codeOf, net } from "./chain";
 import { getState, setState } from "./store";
 
 let kitPromise: Promise<SmartAccountKit> | undefined;
@@ -68,18 +67,25 @@ export async function fundPayer(): Promise<void> {
 
 export async function createPasskey(): Promise<void> {
   const k = await kit();
-  const { credentialId } = await k.createWallet("CODEPIN", "CODEPIN testnet", {
+  const { credentialId, contractId } = await k.createWallet("CODEPIN", "CODEPIN testnet", {
     autoSubmit: false,
     authenticatorSelection: { residentKey: "preferred" },
   });
-  setState(() => ({ pendingCredential: credentialId }));
+  setState(() => ({ pendingCredential: { id: credentialId, contract: contractId } }));
 }
 
 /** Deploys the account for the passkey made by createPasskey. Can be retried without a new passkey. */
 export async function deployAccount(): Promise<void> {
-  const id = getState().pendingCredential;
-  if (!id) throw new AppError("No passkey", "Create the passkey first.");
+  const pending = getState().pendingCredential;
+  if (!pending) throw new AppError("No passkey", "Create the passkey first.");
+  const { id, contract } = pending;
   const k = await kit();
+  if ((await codeOf(contract)) !== null) {
+    // An earlier attempt reached the network, but its result was never read.
+    await k.connectWallet({ contractId: contract, credentialId: id });
+    setState(() => ({ account: { id: contract, credentialId: id }, pendingCredential: undefined }));
+    return;
+  }
   const r = await k.credentials.deploy(id, { autoSubmit: true, forceMethod: "rpc" });
   if (!r.submitResult?.success) throw new AppError("The account wasn't deployed", resultError(r.submitResult));
   setState(() => ({ account: { id: r.contractId, credentialId: id, hash: r.submitResult!.hash }, pendingCredential: undefined }));

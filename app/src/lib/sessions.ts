@@ -33,6 +33,19 @@ async function addRule(call: PlannedCall) {
   return { ruleId: Number(result.id), detail: hash };
 }
 
+/** Rules that let a key spend a token although the key is on no pinned rule: an unfinished install or revocation. */
+export function leftoverRules({ snapshot, check }: SessionView): number[] {
+  return snapshot.rules
+    .filter((r) => r.type.kind === "CallContract" && r.type.contract !== snapshot.account && !r.signers.some((k) => check.sessionKeys.includes(k)))
+    .map((r) => r.id);
+}
+
+/** One session key's rules: the pinned ones and its token rules. */
+export function rulesOf(key: string, { snapshot, check }: SessionView) {
+  const on = (id: number) => !!snapshot.rules.find((r) => r.id === id)?.signers.includes(key);
+  return { pinned: check.sessionRules.filter(on), tokens: check.tokenRules.filter((t) => on(t.ruleId)) };
+}
+
 export interface SessionDraft { target: string; wasm: string; fn: string; token: string; limit: bigint; periodLedgers: number }
 
 /** Two passkey prompts: the token rule, then the pinned rule. */
@@ -66,9 +79,10 @@ export async function installKey(d: SessionDraft, onStep: (label: string) => voi
 }
 
 /** Removes the key's rules: the pinned rule first, then its token rules. One prompt each. */
-export async function revokeKey(sessionRule: number | undefined, tokenRules: number[], onStep: (label: string) => void): Promise<void> {
+export async function revokeKey(pinned: number[], tokenRules: number[], onStep: (label: string) => void): Promise<void> {
   const account = getState().account!.id;
-  const ids = sessionRule === undefined ? tokenRules : planSessionRevoke(account, sessionRule, tokenRules).map((c) => Number(scValToNative(c.args[0])));
+  const [first, ...rest] = pinned;
+  const ids = first === undefined ? tokenRules : planSessionRevoke(account, first, [...rest, ...tokenRules]).map((c) => Number(scValToNative(c.args[0])));
   for (const [i, id] of ids.entries()) {
     onStep(`Confirm removing rule ${id} (${i + 1} of ${ids.length})`);
     await submitAdmin((k) => k.rules.remove(id));

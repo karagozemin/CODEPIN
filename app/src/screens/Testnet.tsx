@@ -8,7 +8,6 @@ import { createPasskey, deployAccount, fundPayer } from "../lib/wallet";
 import { progressOf } from "../lib/walkthrough";
 import { Address, Badge, Button, PageHead, ProblemNotice, Row, Tx } from "../ui/parts";
 import { go, refreshCodes, useCodes, useTask } from "../ui/hooks";
-import { lostNothingBack } from "./Approvals";
 
 function Step({ n, title, state, children }: { n: number; title: string; state: "done" | "now" | "later"; children?: ReactNode }) {
   return (
@@ -49,7 +48,7 @@ export function Testnet() {
   return (
     <>
       <PageHead title="Try it on testnet" />
-      <p className="intro">Create an account with a passkey, approve a contract's code, then see what happens when that code is replaced before your signature is used. All tokens here are test tokens.</p>
+      <p className="intro"><strong>Approve the code, not just the address.</strong> Create an account with a passkey, approve a contract's code, then see what happens when that code is replaced before your signature is used. All tokens here are test tokens.</p>
       <ol className="steps">
         <Step n={1} title="Fund a testnet fee key" state={st(0)}>
           {st(0) === "now" && <><p>Friendbot sends test XLM to a key made in this browser. It pays the network fees and can't move your account's tokens.</p><div className="actions"><Button kind="primary" busy={busy} onClick={() => task.run("Asking friendbot for test XLM", fundPayer)}>Start</Button></div>{say(0)}</>}
@@ -116,7 +115,7 @@ function Result({ s, pair }: { s: AppState; pair: { normal: Proposal; guarded: P
   const cell = (p: Proposal, t: string) => `${formatUnits(p.outcome!.before![t], 7)} → ${formatUnits(p.outcome!.after![t], 7)}`;
   const row = (p: Proposal, name: string) => (
     <tr><th scope="row"><a href={`#/approvals/${p.id}`}>{name}</a></th>
-      <td>{statusOf(p, undefined) === "refused" ? <Badge tone="ok">Refused by guard</Badge> : lostNothingBack(p) ? <Badge tone="bad">Executed, nothing received</Badge> : <Badge>{p.outcome!.status === "executed" ? "Executed" : "Failed"}</Badge>}</td>
+      <td>{statusOf(p, undefined) === "refused" ? <Badge tone="ok">Refused by guard</Badge> : statusOf(p, undefined) === "executed-changed" ? <Badge tone="bad">Ran changed code</Badge> : <Badge>{p.outcome!.status === "executed" ? "Executed" : "Failed"}</Badge>}</td>
       <td className="num">{cell(p, d.pay)}</td><td className="num">{cell(p, d.receive)}</td>
       <td className="right">{p.outcome!.hash ? <Tx hash={p.outcome!.hash} label="" /> : <span className="muted">Not sent</span>}</td></tr>
   );

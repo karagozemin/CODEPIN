@@ -2,14 +2,14 @@
  * Proposals: build, sign, submit. A guarded proposal's signature covers the target's
  * code hash (guard.call); a normal one covers only contract, function and arguments.
  */
-import { Operation, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { TransactionBuilder, rpc, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { SimulationError, field, invokeOp } from "@codepin/net";
-import { codesFromSim, type Attempt } from "@codepin/ops";
+import { codesFromDiagnostics, codesFromSim } from "@codepin/ops";
 import { guardedCall } from "@codepin/calls";
 import { GUARD, PASSPHRASE } from "./config";
 import { AppError } from "./errors";
 import { countNodes, credentialAddress, readTree, transfersFrom } from "./authTree";
-import { balances, closeTime, codeOf, net, ops, payer, token } from "./chain";
+import { balances, closeTime, codeOf, net, payer, token } from "./chain";
 import { signInvocation } from "./wallet";
 import { getState, setState, updateProposal, type ArgView, type Outcome, type Proposal } from "./store";
 
@@ -90,60 +90,103 @@ function signedOp(p: Proposal): xdr.Operation {
   return invokeOp(call.contract, call.fn, call.args, [xdr.SorobanAuthorizationEntry.fromXDR(p.signed.entryXdr, "base64")]);
 }
 
-async function finish(p: Proposal, a: Attempt, before: Record<string, string>): Promise<Outcome> {
-  const [after, closedAt] = await Promise.all([balances(p.account), a.hash ? closeTime(a.hash) : undefined]);
-  const refused = a.errorCodes.includes(1) && p.mode === "guarded";
-  const o: Outcome = {
-    status: a.ok ? "executed" : refused ? "refused" : "failed",
-    stage: a.stage === "simulation" ? "simulation" : "ledger",
-    hash: a.hash, ledger: a.ledger, closedAt, codes: a.errorCodes, before, after,
-  };
-  updateProposal(p.id, { outcome: o });
-  return o;
+/** How long a transaction built here stays valid. */
+const TX_SECONDS = 600;
+
+async function finish(p: Proposal, r: Pick<Outcome, "stage" | "hash" | "ledger" | "codes" | "ranWasm" | "before"> & { ok: boolean }): Promise<void> {
+  const [after, closedAt] = await Promise.all([balances(p.account), r.hash ? closeTime(r.hash) : undefined]);
+  const { ok, ...rest } = r;
+  const status = ok ? "executed" : p.mode === "guarded" && r.codes.includes(1) ? "refused" : "failed";
+  updateProposal(p.id, { outcome: { ...rest, status, closedAt, after }, sent: undefined });
 }
 
-/** Simulates with the signed authorization and sends it if the network accepts it. */
-export async function submitProposal(p: Proposal): Promise<Outcome> {
-  const before = await balances(p.account);
-  const o = ops();
-  let a: Attempt;
+/** Sends a signed transaction. Its hash is saved first, so the result can be read later if the connection drops. */
+async function sendTracked(p: Proposal, tx: Transaction, before: Record<string, string>, ranWasm: string | null): Promise<void> {
+  updateProposal(p.id, { sent: { hash: Buffer.from(tx.hash()).toString("hex"), at: new Date().toISOString(), before, ranWasm } });
+  const r = await net.send(tx);
+  if (r.status === "ERROR(send)") {
+    updateProposal(p.id, { sent: undefined });
+    throw new AppError("The network didn't accept the transaction", `It wasn't added to a ledger${r.resultCode ? ` (${r.resultCode})` : ""}. Try again.`);
+  }
+  if (r.status !== "SUCCESS" && r.status !== "FAILED") return; // still unconfirmed: `sent` stays
+  await finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: r.hash, ledger: r.ledger, codes: codesFromDiagnostics(r.diagnostics), ranWasm, before });
+}
+
+/** Reads the result of a transaction that was sent but not confirmed. */
+export async function checkSent(p: Proposal): Promise<void> {
+  const t = p.sent;
+  if (!t) return;
+  const r = await net.server.pollTransaction(t.hash, { attempts: 12 }); // about two ledgers
+  if (r.status === "SUCCESS" || r.status === "FAILED") {
+    const codes = codesFromDiagnostics((r.diagnosticEventsXdr ?? []).map((d) => d.toXDR("base64")));
+    return finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: t.hash, ledger: r.ledger, codes, ranWasm: t.ranWasm, before: t.before });
+  }
+  if (Date.now() < Date.parse(t.at) + (TX_SECONDS + 30) * 1000) throw new AppError("Not confirmed yet", "The network hasn't reported a result. Check again in a few seconds.");
+  if (Date.parse(t.at) < Number(r.oldestLedgerCloseTime) * 1000) throw new AppError("The result is no longer available here", "The RPC server has already dropped records from that time. Open the transaction in the explorer to see what happened.");
+  updateProposal(p.id, { sent: undefined });
+  throw new AppError("The transaction expired", "It never reached a ledger, so nothing happened on chain. You can submit the proposal again.");
+}
+
+/**
+ * Simulates with the signed authorization and sends it if the network accepts it.
+ * Unless `despiteChange`, stops without sending if the target's code isn't the approved code.
+ */
+export async function submitProposal(p: Proposal, despiteChange: boolean): Promise<"done" | "code-changed"> {
+  const [before, ranWasm] = await Promise.all([balances(p.account), codeOf(p.target)]);
+  if (ranWasm !== p.approvedWasm && !despiteChange) return "code-changed";
+  let tx: Transaction;
   try {
-    const { tx } = await net.prepare(payer(), signedOp(p));
-    a = await o.submit(tx, undefined, "submit proposal");
+    ({ tx } = await net.prepare(payer(), signedOp(p)));
   } catch (e) {
     if (!(e instanceof SimulationError)) throw e;
-    a = { ok: false, stage: "simulation", errorCodes: codesFromSim(e) };
+    await finish(p, { ok: false, stage: "simulation", codes: codesFromSim(e), ranWasm, before });
+    return "done";
   }
-  return finish(p, a, before);
+  await sendTracked(p, tx, before, ranWasm);
+  return "done";
 }
 
 /**
  * Sends the signed call with the resources prepared at signing time, skipping the
  * simulation that already refused it, so the refusal is recorded on chain.
  */
-export async function recordRefusal(p: Proposal): Promise<Outcome> {
+export async function recordRefusal(p: Proposal): Promise<void> {
   if (!p.signed) throw new AppError("Not signed", "Sign the proposal first.");
-  const before = await balances(p.account);
+  const [before, ranWasm] = await Promise.all([balances(p.account), codeOf(p.target)]);
   const key = payer();
   const tx = new TransactionBuilder(await net.server.getAccount(key.publicKey()), { fee: p.signed.fee, networkPassphrase: PASSPHRASE })
-    .addOperation(signedOp(p) as ReturnType<typeof Operation.invokeContractFunction>)
+    .addOperation(signedOp(p))
     .setSorobanData(p.signed.sorobanData)
-    .setTimeout(300)
+    .setTimeout(TX_SECONDS)
     .build();
   tx.sign(key);
-  return finish(p, await ops().submit(tx, undefined, "record refusal"), before);
+  await sendTracked(p, tx, before, ranWasm);
 }
 
 // ------------------------------------------------------------------ status
 
-export type ProposalStatus = "awaiting" | "ready" | "changed" | "expired" | "executed" | "refused" | "failed" | "discarded";
+export type ProposalStatus = "awaiting" | "ready" | "changed" | "expired" | "sent" | "executed" | "executed-changed" | "refused" | "failed" | "discarded";
 
 /** Status shown for a proposal. `currentCode` undefined: not read yet. */
 export function statusOf(p: Proposal, currentCode: string | null | undefined, ledger?: number): ProposalStatus {
   if (p.discardedAt) return "discarded";
-  if (p.outcome) return p.outcome.status;
+  if (p.sent) return "sent";
+  if (p.outcome) return p.outcome.status === "executed" && ranOtherCode(p) ? "executed-changed" : p.outcome.status;
   if (currentCode !== undefined && currentCode !== p.approvedWasm) return "changed";
   if (p.signed && ledger !== undefined && ledger > p.signed.expirationLedger) return "expired";
   return p.signed ? "ready" : "awaiting";
 }
-export const isOpen = (s: ProposalStatus) => s === "awaiting" || s === "ready" || s === "changed" || s === "expired";
+export const isOpen = (s: ProposalStatus) => s === "awaiting" || s === "ready" || s === "changed" || s === "expired" || s === "sent";
+
+/**
+ * It executed while the target ran code other than the code the proposal was made for.
+ * Only possible for a normal authorization: the guard checks the code in the same transaction.
+ */
+export const ranOtherCode = (p: Proposal) => p.mode === "normal" && p.outcome?.status === "executed" && p.outcome.ranWasm !== undefined && p.outcome.ranWasm !== p.approvedWasm;
+
+/** Balance changes of the account across the outcome, in raw units; unchanged tokens are left out. */
+export function balanceChanges(o: Outcome): { token: string; change: bigint }[] {
+  const { before, after } = o;
+  if (!before || !after) return [];
+  return Object.keys(before).map((t) => ({ token: t, change: BigInt(after[t] ?? before[t]) - BigInt(before[t]) })).filter((x) => x.change !== 0n);
+}

@@ -15,6 +15,7 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 h1:focus { outline: none; }
 .mono { font-family: var(--mono); font-size: .93em; }
+h2 .mono, strong.mono, strong .mono { font-weight: 500; }
 .muted { color: var(--muted); }
 .wrap { overflow-wrap: anywhere; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -23,7 +24,8 @@ h1:focus { outline: none; }
 
 /* Frame */
 .app { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 100vh; }
-aside { background: var(--side); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+aside { background: var(--side); border-right: 1px solid var(--line); }
+.side { padding: 16px 12px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
 .brand { font-weight: 600; padding: 0 8px 16px; display: flex; align-items: center; justify-content: space-between; }
 .net { font-size: .857rem; font-weight: 500; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 6px; }
 nav { display: grid; gap: 2px; }
@@ -100,7 +102,8 @@ td .ref + .ref { margin-left: 0; display: flex; }
 .hashdiff > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; padding: 8px 12px; align-items: center; }
 .hashdiff > div + div { border-top: 1px solid var(--bad-line); }
 .hashdiff dt { color: var(--muted); }
-.hashdiff dd { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.hashdiff dd { display: grid; grid-template-columns: repeat(8, max-content); gap: 0 8px; }
+.detail .hashdiff dd { grid-template-columns: repeat(4, max-content); }
 .hashdiff .diff { color: var(--bad); font-weight: 500; }
 .empty { border: 1px solid var(--line); border-radius: 8px; padding: 32px; display: grid; gap: 8px; justify-items: start; }
 .empty p { max-width: 60ch; color: var(--muted); }
@@ -138,6 +141,7 @@ td.num { white-space: nowrap; }
 .list a[aria-current] { background: #f0f0f2; }
 .li-top, .li-sub { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .li-sub { color: var(--muted); }
+.detail, .panel, .notice { grid-template-columns: minmax(0, 1fr); }
 .detail { border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 18px; }
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .detail h3 { margin-bottom: 4px; }
@@ -180,7 +184,14 @@ td.num { white-space: nowrap; }
 }
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); }
-  aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; gap: 8px; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  .side { position: static; height: auto; padding: 12px 16px; gap: 8px; }
+  .hashdiff dd, .detail .hashdiff dd { grid-template-columns: repeat(auto-fit, minmax(64px, max-content)); }
+  .hashdiff > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .hashdiff dt { grid-column: 1 / -1; }
+  .balances { min-width: 0; width: 100%; }
+  .detail-head { flex-wrap: wrap; }
+  .inputrow { flex-wrap: wrap; }
   .brand { padding: 0; }
   nav { display: flex; flex-wrap: wrap; margin-left: -8px; }
   .side-foot { margin: 0; padding: 0; display: flex; justify-content: space-between; flex-wrap: wrap; }

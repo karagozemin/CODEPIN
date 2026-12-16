@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { GUARD } from "../lib/config";
 import { describeCodes } from "../lib/errors";
 import { formatUnits, ledgersAsTime, shortHash, shortId, utc } from "../lib/format";
-import { isOpen, recordRefusal, signProposal, statusOf, submitProposal, type ProposalStatus } from "../lib/proposals";
+import { balanceChanges, checkSent, isOpen, ranOtherCode, recordRefusal, signProposal, statusOf, submitProposal, type ProposalStatus } from "../lib/proposals";
 import { demoOf, updateProposal, useApp, type AppState, type Proposal } from "../lib/store";
 import { Address, Badge, Button, Empty, Hash, HashDiff, Notice, PageHead, ProblemNotice, Row, Tx, type Tone } from "../ui/parts";
 import { refreshCodes, useCodes, useLedger, useTask } from "../ui/hooks";
@@ -13,7 +13,9 @@ const STATUS: Record<ProposalStatus, [string, Tone]> = {
   ready: ["Ready to submit", "accent"],
   changed: ["Code changed", "bad"],
   expired: ["Signature expired", "warn"],
+  sent: ["Not confirmed", "warn"],
   executed: ["Executed", "neutral"],
+  "executed-changed": ["Ran changed code", "bad"],
   refused: ["Refused by guard", "ok"],
   failed: ["Failed", "bad"],
   discarded: ["Discarded", "neutral"],
@@ -28,14 +30,12 @@ const amountText = (s: AppState, t: { token: string; amount: string }) => {
   const k = s.tokens[t.token];
   return k ? `${formatUnits(t.amount, k.decimals)} ${k.symbol}` : `${t.amount} of ${shortId(t.token)}`;
 };
-/** Executed on code other than the code it was created for. */
-const ranOtherCode = (p: Proposal) => p.mode === "normal" && p.outcome?.status === "executed" && p.outcome.codes.length === 0 && lostNothingBack(p);
-/** Tokens left the account and no other balance went up. */
-export function lostNothingBack(p: Proposal): boolean {
-  const { before, after } = p.outcome ?? {};
-  if (!before || !after) return false;
-  const d = Object.keys(before).map((k) => BigInt(after[k]) - BigInt(before[k]));
-  return d.some((x) => x < 0n) && !d.some((x) => x > 0n);
+/** "The account paid 100.00 TUSD and received nothing." */
+function changeText(s: AppState, p: Proposal): string {
+  const c = balanceChanges(p.outcome!);
+  const list = (sign: 1 | -1) => c.filter((x) => (x.change > 0n) === (sign > 0)).map((x) => amountText(s, { token: x.token, amount: (x.change < 0n ? -x.change : x.change).toString() })).join(", ");
+  const paid = list(-1), got = list(1);
+  return paid || got ? `The account paid ${paid || "nothing"} and received ${got || "nothing"}.` : "The account's balances didn't change.";
 }
 
 export function Approvals({ sub }: { sub?: string }) {
@@ -105,7 +105,12 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
   useEffect(() => { void refreshCodes([p.target]); }, [p.target]);
 
   const sign = () => task.run("Waiting for your passkey", async () => { await refreshCodes([p.target]); await signProposal(p); });
-  const submit = () => task.run("Submitting", async () => { setConfirm(false); await submitProposal(p); });
+  // `despiteChange` only after the warning was on screen; otherwise a last check stops the submission.
+  const submit = (despiteChange: boolean) => task.run("Submitting", async () => {
+    setConfirm(false);
+    if ((await submitProposal(p, despiteChange)) === "code-changed") await refreshCodes([p.target]);
+  });
+  const recheck = () => task.run("Reading the result", () => checkSent(p));
   const record = () => task.run("Sending the transaction", () => recordRefusal(p));
   const discard = () => updateProposal(p.id, { discardedAt: new Date().toISOString(), signed: undefined });
   const busy = !!task.busy;
@@ -126,14 +131,14 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
           <div className="notice-title">Code changed since approval</div>
           <div className="notice-body">
             {!p.signed ? "This proposal was made for code the contract no longer runs. It can't be signed."
-              : guarded ? "The guard will refuse this call, so no tokens can move. Discard it, or review the new code and propose the call again."
+              : guarded ? "The guard will refuse this call, so it can't move tokens. Discard it, or review the new code and propose the call again."
               : "This signature doesn't cover the code. If the proposal is submitted, the new code runs with your approval."}
           </div>
           <HashDiff approved={p.approvedWasm} current={now ?? null} />
           <div className="actions">
             {discardBtn}
-            {p.signed && !confirm && <Button kind={guarded ? "quiet" : "danger"} onClick={() => (guarded ? submit() : setConfirm(true))} busy={busy}>Submit anyway</Button>}
-            {confirm && <><span>The new code can take the {p.transfers.map((t) => amountText(s, t)).join(", ") || "approved amount"}.</span><Button kind="danger" onClick={submit} busy={busy}>Submit on the new code</Button><Button kind="quiet" onClick={() => setConfirm(false)}>Cancel</Button></>}
+            {p.signed && !confirm && <Button kind={guarded ? "quiet" : "danger"} onClick={() => (guarded ? submit(true) : setConfirm(true))} busy={busy}>Submit anyway</Button>}
+            {confirm && <><span>The new code can take the {p.transfers.map((t) => amountText(s, t)).join(", ") || "approved amount"}.</span><Button kind="danger" onClick={() => submit(true)} busy={busy}>Submit on the new code</Button><Button kind="quiet" onClick={() => setConfirm(false)}>Cancel</Button></>}
           </div>
         </div>
       )}
@@ -141,14 +146,16 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
         <div className="actions primary-actions">
           {status === "awaiting"
             ? <Button kind="primary" onClick={sign} busy={busy} disabled={now === undefined}>Sign with passkey</Button>
-            : <Button kind="primary" onClick={submit} busy={busy} disabled={now === undefined}>Submit</Button>}
+            : <Button kind="primary" onClick={() => submit(false)} busy={busy} disabled={now === undefined}>Submit</Button>}
           {discardBtn}
           <span className="muted" role="status">{task.busy ?? (now === undefined ? "Checking the contract's code" : "")}</span>
         </div>
       )}
+      {status === "sent" && !busy && <Notice tone="warn" title="Sent, but not confirmed" actions={<><Button kind="primary" onClick={recheck}>Check the result</Button><Tx hash={p.sent!.hash} /></>}>The transaction was sent, but its result hasn't been read. It may have executed. Check before doing anything else.</Notice>}
+      {status === "sent" && busy && <p className="muted" role="status">{task.busy}</p>}
       {status === "expired" && <Notice tone="warn" title="The signature has expired" actions={<><Button kind="primary" onClick={sign} busy={busy}>Sign again</Button>{discardBtn}</>}>Signatures are valid for about a day.</Notice>}
       {task.problem && <ProblemNotice problem={task.problem} />}
-      {p.outcome && <OutcomeView p={p} s={s} onRecord={record} busy={busy} />}
+      {p.outcome && !p.sent && <OutcomeView p={p} s={s} onRecord={record} busy={busy} />}
 
       <section>
         <h3>Call</h3>
@@ -167,6 +174,7 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
         <dl>
           <Row k={guarded ? "Required code" : "Code when proposed"}><Hash hash={p.approvedWasm} /></Row>
           <Row k="In the signature">{guarded ? "Yes. The guard compares it with the running code before the call." : "No. Nothing checks the code when this runs."}</Row>
+          {p.outcome?.ranWasm && p.outcome.ranWasm !== p.approvedWasm && <Row k="When submitted"><Hash hash={p.outcome.ranWasm} /> <Badge tone="bad">Different code</Badge></Row>}
           {!p.outcome && !p.discardedAt && <Row k="Running now">{now === undefined ? <span className="muted">Checking</span> : now === p.approvedWasm ? <><Badge tone="ok">Same code</Badge></> : now ? <><span className="mono">{shortHash(now)}</span> <Badge tone="bad">Different code</Badge></> : "No contract code"}</Row>}
         </dl>
       </section>
@@ -186,17 +194,17 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
 
 function OutcomeView({ p, s, onRecord, busy }: { p: Proposal; s: AppState; onRecord: () => void; busy: boolean }) {
   const o = p.outcome!;
-  const lost = ranOtherCode(p);
+  const changed = ranOtherCode(p);
   const onChain = o.stage === "ledger";
-  const title = o.status === "refused" ? "The guard refused this call" : o.status === "failed" ? "The call failed" : lost ? "Executed, and nothing came back" : "Executed";
-  const tone = o.status === "refused" ? "ok" : o.status === "failed" || lost ? "bad" : "neutral";
+  const title = o.status === "refused" ? "The guard refused this call" : o.status === "failed" ? "The call failed" : changed ? "Executed on code you didn't approve" : "Executed";
+  const tone = o.status === "refused" ? "ok" : o.status === "failed" || changed ? "bad" : "neutral";
   return (
     <div className={`notice ${tone}`} role="status">
       <div className="notice-title">{title}</div>
       <div className="notice-body">
         {o.status === "refused" && <>The contract's code isn't the approved code (error #1). No tokens moved. {onChain ? "The fee key paid the network fee." : "The network's simulation refused it, so no transaction was sent."}</>}
         {o.status === "failed" && <>{describeCodes(o.codes) || (o.codes.length ? `Contract error #${o.codes.join(", #")}.` : "The network rejected it.")} No tokens moved.</>}
-        {lost && "The account paid and received nothing."}
+        {o.status === "executed" && changeText(s, p)}
       </div>
       {o.before && o.after && (
         <table className="balances">

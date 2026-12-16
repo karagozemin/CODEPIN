@@ -86,7 +86,7 @@ function ContractView({ id }: { id: string }) {
       </dl>
       {c.wasm && (
         <div className="actions">
-          {(!approved || changed) && <Button kind="primary" onClick={() => approve({ contract: id, wasm: c.wasm!, approvedAt: new Date().toISOString() })}>Approve this version</Button>}
+          {(!approved || changed) && <Button kind={changed ? "secondary" : "primary"} onClick={() => approve({ contract: id, wasm: c.wasm!, approvedAt: new Date().toISOString() })}>{changed ? "Approve the new version" : "Approve this version"}</Button>}
           {approved && !changed && s.account && <a className="btn secondary" href="#/approvals/new">New proposal</a>}
           {approved && <Button onClick={() => unapprove(id)}>Remove approval</Button>}
           {!approved && <span className="muted">Saves this hash in your browser. New proposals for the contract will require it.</span>}
@@ -103,7 +103,7 @@ function AttestationRow({ c }: { c: ContractInfo }) {
   return (
     <Row k="Build attestation">
       {!d ? <span className="muted">Checking GitHub</span> : d.state === "found" ? (
-        <><Badge tone="ok">Found</Badge> Built by <a href={`https://github.com/${d.repo}`} target="_blank" rel="noreferrer">{d.repo}</a>, commit <a className="mono" href={`https://github.com/${d.repo}/commit/${d.commit}`} target="_blank" rel="noreferrer">{d.commit.slice(0, 7)}</a>, in <a href={d.run} target="_blank" rel="noreferrer">this CI run</a>.
+        <><Badge tone="ok">Found</Badge> Built by <a href={`https://github.com/${d.repo}`} target="_blank" rel="noreferrer">{d.repo}</a>. Latest matching build: commit <a className="mono" href={`https://github.com/${d.repo}/commit/${d.commit}`} target="_blank" rel="noreferrer">{d.commit.slice(0, 7)}</a>, <a href={d.run} target="_blank" rel="noreferrer">CI run</a>.
           <small>GitHub's statement, read but not signature-checked here. It says who built the code, not that the code is safe.</small></>
       ) : d.state === "none" ? <><Badge>None</Badge> {d.reason}</> : <><Badge tone="warn">Not checked</Badge> {d.reason} <Button kind="quiet" onClick={a.reload}>Try again</Button></>}
     </Row>

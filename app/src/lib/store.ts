@@ -33,6 +33,8 @@ export type Outcome = {
   ledger?: number;
   closedAt?: string;
   codes: number[];
+  /** Code the target ran just before this was sent. */
+  ranWasm?: string | null;
   before?: Record<string, string>;
   after?: Record<string, string>;
 };
@@ -59,6 +61,8 @@ export interface Proposal {
     sorobanData: string;
     fee: string;
   };
+  /** Sent to the network, result not read yet. Saved before sending, so a lost connection or a reload can't hide it. */
+  sent?: { hash: string; at: string; before: Record<string, string>; ranWasm: string | null };
   outcome?: Outcome;
   discardedAt?: string;
 }
@@ -81,7 +85,7 @@ export interface SessionKeyRecord {
 export interface AppState {
   payer?: { secret: string; publicKey: string; funded: boolean };
   /** Passkey created, account not deployed yet. */
-  pendingCredential?: string;
+  pendingCredential?: { id: string; contract: string };
   account?: { id: string; credentialId: string; hash?: string };
   demo: { steps: SetupStep[] };
   tokens: Record<string, { symbol: string; decimals: number }>;

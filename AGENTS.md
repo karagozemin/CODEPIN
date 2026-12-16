@@ -27,10 +27,11 @@ The Day 1–2 Wasm hashes in `docs/test-log.md` must still reproduce with stella
 ## Commands
 
 ```bash
-make setup    # npm ci in sdk/
+make setup    # npm ci in sdk/ and app/
 make build    # every Wasm (./scripts/build-fixtures.sh)
 make test-rust   # only: cargo test -p codepin-tests -- --test-threads=1
-make test     # Rust tests, SDK typecheck + tests, and the guard import check (finds env.json itself)
+make test     # Rust tests, SDK and app typecheck + tests, and the guard import check (finds env.json itself)
+make app      # web app on http://localhost:5175; end-to-end run: cd e2e && npm run app (testnet, needs Chrome)
 ```
 
 ## Commits

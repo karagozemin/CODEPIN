@@ -61,7 +61,7 @@ jobs:
           subject-path: target/wasm32v1-none/release/*.wasm
 
   quality:
-    name: Quality gate (fmt, clippy, Rust tests, SDK tests + typecheck, guard import check)
+    name: Quality gate (fmt, clippy, Rust tests, SDK and app tests, guard import check)
     needs: build
     runs-on: ubuntu-24.04
     steps:
@@ -101,7 +101,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: sdk/package-lock.json
+          cache-dependency-path: |
+            sdk/package-lock.json
+            app/package-lock.json
 
       - name: SDK typecheck and tests
         working-directory: sdk
@@ -109,6 +111,13 @@ jobs:
           npm ci
           npx tsc --noEmit -p .
           npm test
+
+      - name: App typecheck, tests and build (it compiles the SDK from source)
+        working-directory: app
+        run: |
+          npm ci
+          npm test
+          npm run build
 
   pages:
     name: Publish the static recorded-run page (GitHub Pages)
@@ -128,9 +137,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: sdk/package-lock.json
+          cache-dependency-path: |
+            sdk/package-lock.json
+            app/package-lock.json
 
-      - name: Pre-render the site (all evidence in the HTML; no JavaScript needed to read it)
+      - name: Pre-render the evidence page (all evidence in the HTML; no JavaScript needed to read it)
         working-directory: sdk
         run: |
           npm ci

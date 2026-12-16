@@ -5,7 +5,7 @@
 # Tests don't depend on Wasm hashes. To check the deployed contracts against this
 # source, `make verify-build` (needs stellar-cli 30.0.1) or the CI attestations.
 
-.PHONY: all prereqs setup build verify-build check-hashes-cli27 test test-rust test-sdk demo demo-cli clean
+.PHONY: all prereqs setup build verify-build check-hashes-cli27 test test-rust test-sdk test-app app demo demo-cli clean
 
 all: setup build test
 
@@ -14,6 +14,7 @@ prereqs:
 
 setup: prereqs
 	cd sdk && npm ci
+	cd app && npm ci
 
 build:
 	STELLAR=$${STELLAR:-stellar} ./scripts/build-fixtures.sh
@@ -27,7 +28,7 @@ verify-build:
 check-hashes-cli27:
 	./scripts/check-hashes.sh
 
-test: test-rust test-sdk
+test: test-rust test-sdk test-app
 	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
 	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
 
@@ -36,6 +37,13 @@ test-rust:
 
 test-sdk:
 	cd sdk && npx tsc --noEmit -p . && npm test
+
+test-app:
+	cd app && npx tsc --noEmit && npm test
+
+# The web app (app/) on http://localhost:5175, against testnet.
+app:
+	cd app && npm run dev
 
 # Web playground on http://127.0.0.1:5173. Creates a fresh testnet world per
 # visitor (friendbot-funded). No funds or friendbot? Open the recorded run:
