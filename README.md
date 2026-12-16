@@ -104,6 +104,10 @@ CODEPIN applies it as **signature-bound executable commitments for pending Stell
 
 We are not aware of other Stellar tooling that puts the expected hash inside the signed authorization.
 
+## Why not just a short expiry?
+
+For a signature that is used right away, a short expiry is probably enough, and it is the baseline CODEPIN [complements](ARCHITECTURE.md#what-an-authorization-covers). A multisig approval is different: its expiry must outlast the collection of signatures, and an upgrade can land in that window. In the [treasury run](#the-treasury-run), the code was replaced after the first signature and before the second, and the normal authorization still ran. Session keys are standing permissions, so signature expiry doesn't bound them: the key can sign a fresh call after the code has changed. An end date on the account's rule limits how long the key works, not which code it calls. In D4, the pin refused a session key's call because the router's code had been replaced ([transaction](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d)).
+
 ## Use it in your app
 
 ```bash
