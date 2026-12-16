@@ -128,7 +128,7 @@
      "outcome": "bad",
      "tx": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
      "status": "SUCCESS",
-     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)",
+     "detail": "the authorization entry is byte-identical to the one in 3b4473f8… (sha256 b4f8503f…). R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)",
      "ledger": 6264067,
      "closedAt": "2026-12-15T14:13:08Z",
      "scenario": 1

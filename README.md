@@ -16,6 +16,15 @@
 
 The codes in brackets are tests in [`docs/test-log.md`](docs/test-log.md). Testnet only, not audited.
 
+**The problem, in one signature.** Two testnet transactions carry the same signed authorization entry, byte for byte (700 bytes, SHA-256 `b4f8503f4a9d17c7…`). It was signed while a router ran its honest code, and both were submitted after that code was replaced:
+
+| Transaction | Authorization entry | Prepared to load | Result |
+|---|---|---|---|
+| [`3b4473f8…`](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) | `b4f8503f…` | old code `17946cea…` | Failed: the network refused to load the new code, which wasn't in the transaction's footprint |
+| [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | `b4f8503f…` (identical) | new code `7350268a…` | **Succeeded on the new code: 100 IN taken, nothing paid** |
+
+The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can prepare it again for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
+
 **See the evidence without running anything:** [karagozemin.github.io/CODEPIN](https://karagozemin.github.io/CODEPIN/) shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
 
 ## New here? The problem in plain words

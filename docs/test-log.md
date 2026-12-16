@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.32)
+## Summary (as of D2.34)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -34,6 +34,7 @@ One row per test or group. The sections named in the last column hold the comman
 | G8 | CAP-85 repointing is detected | CONFIRMED | n/a | D2.8 |
 | G9a–d | guard-address arguments: top-level rejected; nested and admin-of cases get through (limitation) | CONFIRMED / documented | n/a | D2.4, D2.8 |
 | Router demo | stock signature loses the input after a malicious upgrade; guarded signature fails | CONFIRMED | CONFIRMED | D2.10, D2.14, D2.20 |
+| Same entry, two transactions | the entry rejected for its footprint and the entry accepted on the new code are byte-identical | n/a | CONFIRMED (read-only) | D2.34 |
 | D1–D3 | the pin rejects self-calls other than `execute`, direct target calls, unlisted targets and functions | CONFIRMED | n/a | D2.11 |
 | D4 | the pin rejects a changed or masquerading target before it runs (#4106) | CONFIRMED | CONFIRMED | D2.11, D2.13, D2.20 |
 | D5 | adding the pin didn't weaken the signer requirement in any of the 9 tested configurations | CONFIRMED | n/a | D2.11 |
@@ -1268,3 +1269,19 @@ Date: 2026-12-16. No result changed; these are wording and labelling errors foun
 - **Accounts.** D2.20 combines four runs on four accounts. They are now labelled: held signature `CC2KFRNX…5ECH`, R4/R5 `CBA7ZG46…X6FA`, session key and D4 `CBKPGPGG…GDC3`, revocation `CBKJMOLO…G3KA`.
 - **Units.** Swap amounts are in the tokens' smallest units. Explorers show 100 as 0.0000100.
 - **Wasm count.** The build produces 18 Wasm files, not 17, since `fx-oz-threshold-policy` was added.
+
+### D2.34 One signed entry in two transactions (testnet, read-only)
+
+Date: 2026-12-16. `sdk/scripts/verify-onchain.ts` now fetches the envelopes of two D2.20 transactions from Horizon and compares their authorization entries.
+
+| | `3b4473f8…` | `e1e13fe2…` |
+|---|---|---|
+| Ledger close time (UTC) | 2026-12-15 14:13:03 (6264066) | 14:13:08 (6264067) |
+| Authorization entries | 1, 700 bytes | 1, 700 bytes |
+| SHA-256 of the entry's XDR | `b4f8503f4a9d17c708b8cf2f08e3e86563851309c1923bad8a32d4cb363d7657` | identical |
+| Router code in the footprint | R1 `17946cea…`, not R2 | R2 `7350268a…`, not R1 |
+| Result | FAILED: `Error(Storage, ExceededLimit)`, "trying to access contract code outside of the footprint", for R2's code | SUCCESS: `swap` returned 0; 100 IN taken |
+
+The router was replaced at 14:12:58 (ledger 6264065, `af474df4…`), so both ran after the upgrade. The first one's footprint names R1's code and not R2's, which is the on-chain trace of its having been prepared before the upgrade. The footprint is part of the transaction, not of the account's authorization entry.
+
+Raw envelopes and diagnostic events of the key transactions are saved in `docs/evidence/tx-xdr.json` (`sdk/scripts/save-tx-xdr.ts`), because RPC keeps diagnostics for only about 7 days. `sdk/test/tx-evidence.test.ts` repeats the comparison offline and checks that it catches a different entry. SDK suite: 32 of 32.

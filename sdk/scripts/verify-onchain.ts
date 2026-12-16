@@ -3,7 +3,10 @@
  *  - each contract's current executable (RPC getLedgerEntries) equals the listed Wasm hash;
  *  - for the current (CI-built) contracts, GitHub has a build attestation for that hash
  *    from this repo's CI workflow (api.github.com/repos/<repo>/attestations/sha256:<hash>);
- *  - each transaction exists with the listed outcome (Horizon keeps full testnet history).
+ *  - each transaction exists with the listed outcome (Horizon keeps full testnet history);
+ *  - the same signed authorization entry, byte for byte, is in both transactions of
+ *    SAME_AUTH: one failed because it was prepared for the old code, the other was
+ *    re-prepared and ran the new code.
  * Usage (from sdk/): npx tsx scripts/verify-onchain.ts > ../docs/evidence/verify-onchain.json
  * Exit 1 if anything differs. Testnet is reset from time to time; after a reset these
  * entries are gone, and stellar.expert's archive plus docs/evidence/ are the record.
@@ -12,6 +15,7 @@ import { Networks } from "@stellar/stellar-sdk";
 import { Net } from "../src/net.js";
 import { executableOf } from "../src/chain.js";
 import { attestationFor, attestationUrl } from "../src/deployments.js";
+import { compareSameAuth, viewTx } from "./tx-evidence.js";
 
 const REPO = "karagozemin/CODEPIN";
 export const H = {
@@ -31,22 +35,34 @@ export const CONTRACTS: C[] = [
 export const TXS: T[] = [
   { what: "Deploy CODEPIN guard from the CI-built Wasm", hash: "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d", ok: true, ref: "D2.20" },
   { what: "Deploy CODEPIN pin from the CI-built Wasm", hash: "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a", ok: true, ref: "D2.20" },
+  { what: "2-of-3 treasury, control: guarded swap on the honest router (signers 1 and 3)", hash: "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed", hash: "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)", hash: "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b", ok: false, ref: "D2.31" },
   { what: "2-of-3 treasury, stock proposal (same signers, equivalent swap, separately signed): input lost (IN 900→800, OUT +0)", hash: "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670", ok: true, ref: "D2.31" },
   { what: "fx-router: router replaced with malicious R2", hash: "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab", ok: true, ref: "D2.20" },
-  { what: "fx-router stock signature: input lost (IN 1000→900, OUT 0)", hash: "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4", ok: true, ref: "D2.20" },
+  { what: "fx-router stock signature: held tx prepared on R1, rejected for its footprint", hash: "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75", ok: false, ref: "D2.20" },
+  { what: "fx-router stock signature: same signed entry, re-prepared on R2: input lost (IN 1000→900, OUT 0)", hash: "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4", ok: true, ref: "D2.20" },
   { what: "fx-router guarded signature: rejected by the guard (#1)", hash: "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f", ok: false, ref: "D2.20" },
   { what: "R4(B): guarded tx after the target's upgrade, rejected (#1)", hash: "c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d", ok: false, ref: "D2.20" },
   { what: "R5(B): guarded call to a masquerading target, rejected (#1)", hash: "7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3", ok: false, ref: "D2.20" },
   { what: "D4a: session swap after the router's upgrade, rejected by the pin (#4106)", hash: "5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d", ok: false, ref: "D2.20" },
   { what: "D4b: session call to a masquerading target, rejected by the pin (#4106)", hash: "c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233", ok: false, ref: "D2.20" },
+  { what: "D4 on a smart-account-kit account (v0.8.0): session swap after the upgrade, rejected by the pin (#4106)", hash: "97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757", ok: false, ref: "D2.32" },
   { what: "Session flow: install token rule (spending_limit + recipient_guard)", hash: "327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee", ok: true, ref: "D2.20" },
   { what: "Session flow: install session rule (pin)", hash: "ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08", ok: true, ref: "D2.20" },
   { what: "Session flow: session-key swap on the pinned router", hash: "b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2", ok: true, ref: "D2.20" },
   { what: "Revocation: remove session rule (planSessionRevoke)", hash: "2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278", ok: true, ref: "D2.20" },
   { what: "Revocation: remove token rule (planSessionRevoke)", hash: "b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e", ok: true, ref: "D2.20" },
 ];
+
+/** The stock swap's entry: signed once on R1, submitted twice after the upgrade to R2. */
+export const SAME_AUTH = {
+  what: "Same signed entry: rejected for its footprint (prepared on R1), then accepted on R2 after re-preparing",
+  failed: "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+  succeeded: "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+  oldCode: "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6", // fx-router R1
+  newCode: "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879", // fx-router R2
+};
 
 /** Historical: Day 1–2 runs, built locally with stellar-cli 27.0.0 (not attested). */
 export const CONTRACTS_CLI27: C[] = [
@@ -95,9 +111,25 @@ if (isMain) {
     }
     return rows;
   };
+  const horizonTx = async (hash: string) => {
+    const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+    if (!r.ok) throw new Error(`Horizon ${r.status} for ${hash}`);
+    return (await r.json()) as { successful: boolean; ledger: number; created_at: string; envelope_xdr: string };
+  };
+  const checkSameAuth = async () => {
+    const [f, k] = [await horizonTx(SAME_AUTH.failed), await horizonTx(SAME_AUTH.succeeded)];
+    const [a, b] = [viewTx(f.envelope_xdr), viewTx(k.envelope_xdr)];
+    const problems = compareSameAuth(a, b, SAME_AUTH);
+    if (f.successful) problems.push("the first transaction should have failed");
+    if (!k.successful) problems.push("the second transaction should have succeeded");
+    if (problems.length) bad++;
+    console.error(`${problems.length ? "FAIL" : "ok  "} same entry in ${SAME_AUTH.failed.slice(0, 8)} and ${SAME_AUTH.succeeded.slice(0, 8)}: ${a.authBytes[0]} bytes, sha256 ${a.authSha256[0].slice(0, 16)} / ${b.authSha256[0].slice(0, 16)} ${problems.join("; ")}`);
+    const brief = (v: typeof a, t: typeof f) => ({ successful: t.successful, ledger: t.ledger, closed_at: t.created_at, sequence: v.sequence, auth_sha256: v.authSha256, auth_bytes: v.authBytes, footprint_code: v.codeHashes });
+    return { ...SAME_AUTH, first: brief(a, f), second: brief(b, k), auth_entry_xdr: a.auth[0], problems, pass: problems.length === 0 };
+  };
   const out = {
     at: new Date().toISOString(),
-    current: { contracts: await checkContracts(CONTRACTS), txs: await checkTxs(TXS) },
+    current: { contracts: await checkContracts(CONTRACTS), txs: await checkTxs(TXS), same_auth: await checkSameAuth() },
     historical_cli27: { contracts: await checkContracts(CONTRACTS_CLI27), txs: await checkTxs(TXS_CLI27) },
     result: "",
   };

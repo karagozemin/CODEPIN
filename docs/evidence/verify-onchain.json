@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T18:32:00.823Z",
+  "at": "2026-12-16T01:47:57.867Z",
   "current": {
     "contracts": [
       {
@@ -13,8 +13,8 @@
           "http": 200,
           "subject": "codepin_guard.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
-          "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
+          "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
         },
         "pass": true
@@ -30,8 +30,8 @@
           "http": 200,
           "subject": "codepin_pin.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49591926410/attempts/1",
-          "commit": "7fa7b5b42739f2f336639e9771c98e85de6ec812",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
+          "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
         },
         "pass": true
@@ -61,6 +61,17 @@
         "pass": true
       },
       {
+        "what": "2-of-3 treasury, control: guarded swap on the honest router (signers 1 and 3)",
+        "hash": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+        "ok": true,
+        "ref": "D2.31",
+        "horizon_http": 200,
+        "successful": true,
+        "ledger": 6266780,
+        "created_at": "2026-12-15T17:59:13Z",
+        "pass": true
+      },
+      {
         "what": "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed",
         "hash": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
         "ok": true,
@@ -83,7 +94,7 @@
         "pass": true
       },
       {
-        "what": "2-of-3 treasury, stock proposal (same signatures, same timing): input lost (IN 900→800, OUT +0)",
+        "what": "2-of-3 treasury, stock proposal (same signers, equivalent swap, separately signed): input lost (IN 900→800, OUT +0)",
         "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
         "ok": true,
         "ref": "D2.31",
@@ -105,7 +116,18 @@
         "pass": true
       },
       {
-        "what": "fx-router stock signature: input lost (IN 1000→900, OUT 0)",
+        "what": "fx-router stock signature: held tx prepared on R1, rejected for its footprint",
+        "hash": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+        "ok": false,
+        "ref": "D2.20",
+        "horizon_http": 200,
+        "successful": false,
+        "ledger": 6264066,
+        "created_at": "2026-12-15T14:13:03Z",
+        "pass": true
+      },
+      {
+        "what": "fx-router stock signature: same signed entry, re-prepared on R2: input lost (IN 1000→900, OUT 0)",
         "hash": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
         "ok": true,
         "ref": "D2.20",
@@ -171,6 +193,17 @@
         "pass": true
       },
       {
+        "what": "D4 on a smart-account-kit account (v0.8.0): session swap after the upgrade, rejected by the pin (#4106)",
+        "hash": "97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757",
+        "ok": false,
+        "ref": "D2.32",
+        "horizon_http": 200,
+        "successful": false,
+        "ledger": 6267323,
+        "created_at": "2026-12-15T18:44:28Z",
+        "pass": true
+      },
+      {
         "what": "Session flow: install token rule (spending_limit + recipient_guard)",
         "hash": "327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee",
         "ok": true,
@@ -225,7 +258,51 @@
         "created_at": "2026-12-15T14:22:03Z",
         "pass": true
       }
-    ]
+    ],
+    "same_auth": {
+      "what": "Same signed entry: rejected for its footprint (prepared on R1), then accepted on R2 after re-preparing",
+      "failed": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+      "succeeded": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+      "oldCode": "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+      "newCode": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+      "first": {
+        "successful": false,
+        "ledger": 6264066,
+        "closed_at": "2026-12-15T14:13:03Z",
+        "sequence": "26903902775410689",
+        "auth_sha256": [
+          "b4f8503f4a9d17c708b8cf2f08e3e86563851309c1923bad8a32d4cb363d7657"
+        ],
+        "auth_bytes": [
+          700
+        ],
+        "footprint_code": [
+          "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+          "17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6",
+          "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d"
+        ]
+      },
+      "second": {
+        "successful": true,
+        "ledger": 6264067,
+        "closed_at": "2026-12-15T14:13:08Z",
+        "sequence": "26903902775410690",
+        "auth_sha256": [
+          "b4f8503f4a9d17c708b8cf2f08e3e86563851309c1923bad8a32d4cb363d7657"
+        ],
+        "auth_bytes": [
+          700
+        ],
+        "footprint_code": [
+          "0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3",
+          "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+          "7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d"
+        ]
+      },
+      "auth_entry_xdr": "AAAAAQAAAAG0osW3j6hvBQQNPEImIW8lFOo7owjMuQlmFKoQ2XuQfny1R0D0H6LpAF+oiAAAABEAAAABAAAAAgAAAA8AAAAQY29udGV4dF9ydWxlX2lkcwAAABAAAAABAAAAAgAAAAMAAAAAAAAAAwAAAAAAAAAPAAAAB3NpZ25lcnMAAAAAEQAAAAEAAAABAAAAEAAAAAEAAAADAAAADwAAAAhFeHRlcm5hbAAAABIAAAABJe6GXqUqfQx/5BQw0mCKeJ3MnnAthqewqznrndzA9zUAAAANAAAAIFfbZl5+HQeyZOKha+kTbfIAuFfzFv5HSFSKbeFcoV1xAAAADQAAAEAZreNRkjhHSwx0LfDipf/EsNU5M5sryJlxzpq/YE4NGJHafwMW+FNe2omoUt4tUzQAVYXVi4z5K9oU0X8zDUYJAAAAAAAAAAEzp/H0gQ+G3qyE4IFc3rp9vnCZuQdpZOVzN9nkWV3NDgAAAARzd2FwAAAABQAAABIAAAABtKLFt4+obwUEDTxCJiFvJRTqO6MIzLkJZhSqENl7kH4AAAASAAAAAY9G+JqfblD88epG/Kha9D8MxwYvMcis2VPQAN0IkwPCAAAAEgAAAAFTQCS3C5tSoUCqyqhUA7bF5QAqS38qp/kHYP35a8uLkAAAAAoAAAAAAAAAAAAAAAAAAABkAAAACgAAAAAAAAAAAAAAAAAAAL4AAAABAAAAAAAAAAGPRvian25Q/PHqRvyoWvQ/DMcGLzHIrNlT0ADdCJMDwgAAAAh0cmFuc2ZlcgAAAAMAAAASAAAAAbSixbePqG8FBA08QiYhbyUU6jujCMy5CWYUqhDZe5B+AAAAEgAAAAEzp/H0gQ+G3qyE4IFc3rp9vnCZuQdpZOVzN9nkWV3NDgAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+      "problems": [],
+      "pass": true
+    }
   },
   "historical_cli27": {
     "contracts": [

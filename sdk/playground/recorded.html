@@ -27,6 +27,16 @@
     <p class="note">The codes in brackets are tests in the <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md">test log</a>. Testnet only, not audited. This page is static: no keys, no server, nothing is sent. Source: <a href="https://github.com/karagozemin/CODEPIN">github.com/karagozemin/CODEPIN</a>.</p>
   </div>
 
+  <div class="card">
+    <h2>The problem, in one signature</h2>
+    <p>Two testnet transactions carry the same signed authorization entry, byte for byte (700 bytes, SHA-256 <code>b4f8503f4a9d17c7…</code>). It was signed while a router ran its honest code, and both were submitted after that code was replaced.</p>
+    <table class="rec">
+      <tr><td><a class="tx" href="https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75" target="_blank" rel="noopener">3b4473f8…</a></td><td>Entry <code>b4f8503f…</code>, prepared to load the old code <code>17946cea…</code></td><td>Failed: the network refused to load the new code, which wasn't in the transaction's footprint</td></tr>
+      <tr><td><a class="tx" href="https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4" target="_blank" rel="noopener">e1e13fe2…</a></td><td>Entry <code>b4f8503f…</code> (identical), prepared to load the new code <code>7350268a…</code></td><td><strong>Succeeded on the new code: 100 IN taken, nothing paid</strong></td></tr>
+    </table>
+    <p class="note">The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can prepare it again for the new code. <code>sdk/scripts/verify-onchain.ts</code> fetches both transactions and compares the entries.</p>
+  </div>
+
   <div class="card intro">
     <h2>New here? The problem in plain words</h2>
     <p>When you sign a Stellar smart-contract transaction, your signature covers <em>which contract</em> you call, <em>which function</em> and <em>which arguments</em>, but not the contract's <em>code</em>. If the code is replaced between the moment you sign and the moment the transaction runs, your signature still works, now on code you never saw.</p>
