@@ -21,6 +21,15 @@ The exposure lasts from signing until the entry is used or expires. It matters m
 
 **Short expiry is the baseline.** A signature that expires soon leaves little time for the code to change, and that is probably enough for most cases ([design input](docs/design-input.md)). CODEPIN complements it where an authorization has to stay valid for longer. Use both: expiry limits when an entry can run, and the hash limits what code it can run on.
 
+### When it matters: who controls the upgrade
+
+The question that decides whether CODEPIN is useful is the trust model: does the signer control the target's upgrades?
+
+- **No, someone else does.** This is the case CODEPIN is for. The code behind a signature can change without the signer's agreement. Examples are a third-party router or vault, and a contract whose code comes from a CAP-85 reference that another contract owns. For a vault, CODEPIN covers only the signed call, not the funds that stay there afterwards (section 7).
+- **Yes, the signer does.** An example is a DAO that controls the upgrades of the contract it calls. The security risk is then small, because the attacker would have to be the signer. The check can still catch a mistake, such as a proposal that runs after an upgrade its signers had forgotten.
+
+This framing comes from [feedback by Jacob Lindahl](docs/design-input.md).
+
 ### Actors
 
 | Actor | What they can do | Example in the tests |

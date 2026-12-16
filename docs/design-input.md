@@ -53,6 +53,16 @@ Earlier public evidence of the need: he opened [stellar-protocol discussion #159
 - The frame behaviour he described matches R2 and R3. The pin on `execute`: D4.
 - Short expiry: [ARCHITECTURE.md, section 1](../ARCHITECTURE.md#what-an-authorization-covers). The alternatives: [section 10](../ARCHITECTURE.md#10-alternatives-and-related-work).
 
+## Jacob Lindahl, formerly at Templar Protocol
+
+**Where:** private conversation, December 12-13, 2026.
+
+**Said:** If a DAO controls the target's upgrades itself, the risk is small. It becomes a real security issue when the entity that controls upgrades is not the one that signs or executes, so "the relevant question is the trust model". The check is useful anyway, to prevent mistakes.
+
+**Changed:** The threat model is framed around this split. CODEPIN matters when the signer does not control the target's upgrades: a third-party router or vault, or the owner of a CAP-85 reference.
+
+**Evidence:** [ARCHITECTURE.md, section 1](../ARCHITECTURE.md#when-it-matters-who-controls-the-upgrade), and the README's [Who it's for](../README.md#who-its-for). A changed CAP-85 reference: G8.
+
 ## Özgün Özerk, OpenZeppelin
 
 **Where:** private conversation.
