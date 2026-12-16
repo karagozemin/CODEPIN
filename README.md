@@ -2,7 +2,7 @@
 
 # CODEPIN
 
-**A normal Stellar signature stays valid even after the contract it approves is upgraded. CODEPIN binds it to the exact Wasm you reviewed, so swapped code is refused before it can run.**
+**A normal Stellar signature stays valid even after the contract it approves is upgraded. CODEPIN's guard binds it to the exact Wasm you reviewed, so swapped code is refused before it can run.**
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![build: attested](https://img.shields.io/badge/build-attested-14171a)](https://github.com/karagozemin/CODEPIN/attestations)
@@ -22,12 +22,11 @@
 
 When you sign a Stellar smart-contract call, your signature names the contract, the function and the arguments, but not the code that will run. If the contract is upgraded before your signature is used, the signature is still valid and can run code you never reviewed (R1). This matters when time passes between signing and execution: multisig approvals collected over hours or days, or signed entries held by a sponsor or relayer. Session keys have a similar gap: their permission names a contract, not its code.
 
-CODEPIN adds the missing check. You approve a contract **and the exact version of its code** (its Wasm hash). On chain, before the call, CODEPIN compares the contract's code with that version. If it differs, the call is refused and that code never runs.
+The same signed authorization entry, 700 bytes and identical in both transactions, [failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) while its transaction was still prepared for a router's old code, and [succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) once it was prepared again for the replaced code ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
 
-It has two parts:
+**The guard** adds the missing check for one-off signatures. You sign the call together with **the exact version of the contract's code**, its Wasm hash. On chain, before the call, the guard compares the contract's code with the hash you signed. If it differs, the call is refused and that code never runs (R4, R5).
 
-- **Guard**, for one-off signatures. The expected hash is part of what you sign.
-- **Session pin**, for session keys on OpenZeppelin smart accounts. The approved hash is in the account's rules, and the key's call is refused if the contract's code doesn't match it at the check.
+**The session pin** is a separate capability, for session keys on OpenZeppelin smart accounts, and its guarantees are weaker. The approved hash is in the account's rules, not in what the key signs. The key chooses the arguments (D8), and another policy on the account can still change the contract after the check (D7). [How it works](#how-it-works) compares the two.
 
 Both are deployed on testnet from an attested CI build. The guard was tested with a 2-of-3 test treasury ([below](#the-treasury-run)); the session pin separately (D4). What CODEPIN does not cover is listed [below](#what-codepin-does-not-protect).
 
