@@ -285,5 +285,5 @@ fn demo_guarded_signature_fails_after_malicious_upgrade() {
         balances(&w)
     );
     assert_eq!(r.err(), Some(Ok(MISMATCH)));
-    assert_eq!(balances(&w), (1_000, 0), "nothing moved");
+    assert_eq!(balances(&w), (1_000, 0), "no tokens moved");
 }

@@ -16,7 +16,7 @@
  * 4. Guarded: the relayer's simulation is rejected with the guard's #1. The same
  *    entry is then sent anyway, skipping simulation (as a careless or hostile
  *    relayer could), with the footprint of the step-0 control plus the new
- *    nonce key: it fails on chain with #1 and nothing moves.
+ *    nonce key: it fails on chain with #1 and no tokens move (the relayer still pays the fee).
  * 5. Stock: the relayer simulates and submits; it succeeds on R2 and the
  *    treasury loses 100 IN for 0 OUT.
  *
@@ -278,7 +278,7 @@ try {
   const gForce = await forceSend(pG, { data: prepared0.sim.transactionData, minResourceFee: prepared0.sim.minResourceFee, nonce: p0.nonce }, "guarded: sent without simulation (2 of 3 signatures)");
   const bGa = await balances();
   out.step4_guarded = { simulation: brief(gSim), forced: brief(gForce), balances: { before: bG, after: bGa } };
-  expect("4b guarded: sent anyway", "FAILED on chain with #1; nothing moved", { ...brief(gForce), bG, bGa }, !gForce.ok && gForce.status === "FAILED" && gForce.errorCodes.includes(1) && bGa.IN === bG.IN && bGa.OUT === bG.OUT);
+  expect("4b guarded: sent anyway", "FAILED on chain with #1; no tokens moved", { ...brief(gForce), bG, bGa }, !gForce.ok && gForce.status === "FAILED" && gForce.errorCodes.includes(1) && bGa.IN === bG.IN && bGa.OUT === bG.OUT);
 
   // ---- 5. stock
   const bS = await balances();

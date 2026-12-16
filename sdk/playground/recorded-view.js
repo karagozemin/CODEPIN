@@ -19,11 +19,23 @@
     }).join(", ");
   }
 
+  // On-chain steps show the ledger close time; off-chain steps show the client's own clock, labelled as such.
+  const utc = (t) => `${t.slice(0, 10)} ${t.slice(11, 19)} UTC`;
+  const timeNote = (s) =>
+    s.closedAt ? `<div class="note">Ledger ${s.ledger} closed ${utc(s.closedAt)}</div>`
+      : s.clientTime ? `<div class="note">${utc(s.clientTime)} by the signing client's clock (not verifiable on chain)</div>` : "";
+  // A run can hold several scenarios on different accounts: name the account at each change.
+  function scenarioRow(r, s, i) {
+    if (!r.scenarios || (i > 0 && r.steps[i - 1].scenario === s.scenario)) return "";
+    const c = r.scenarios[s.scenario];
+    return `<tr><td colspan="3" class="sc"><strong>${esc(c.name)}</strong>${c.account ? `<br>account <a class="tx" href="${EXPERT}/contract/${c.account}" target="_blank" rel="noopener">${esc(c.account)}</a>` : ""}</td></tr>`;
+  }
+
   /** opts: { blob?: string, fullHash?: boolean } */
   function recordedHTML(d, opts = {}) {
     return d.runs.map((r) => `<section class="run" id="run-${esc(r.id)}"><h3>${esc(r.id)}: ${esc(r.title)}</h3>` +
       `<dl class="ids">${Object.entries(r.contracts).map(([k, v]) => `<dt>${esc(k)}</dt><dd><a href="${EXPERT}/contract/${v}" target="_blank" rel="noopener">${esc(v)}</a></dd>`).join("")}</dl>` +
-      `<table class="rec">${r.steps.map((s) => `<tr><td class="o"><span class="dot ${OUT[s.outcome] || "neutral"}"></span></td><td>${esc(s.what)}${s.detail ? `<div class="note">${esc(s.detail)}</div>` : ""}</td>` +
+      `<table class="rec">${r.steps.map((s, i) => `${scenarioRow(r, s, i)}<tr><td class="o"><span class="dot ${OUT[s.outcome] || "neutral"}"></span></td><td>${esc(s.what)}${s.detail ? `<div class="note">${esc(s.detail)}</div>` : ""}${timeNote(s)}</td>` +
         `<td class="r"><span class="st ${s.status === "SUCCESS" ? "ok" : /^SIGNED/.test(s.status) ? "na" : "bad"}">${esc(s.status)}</span>${s.tx ? ` ${txLink(s.tx, opts.fullHash)}` : ""}</td></tr>`).join("")}</table>` +
       `<div class="note">Raw output: ${sources(r.source, opts.blob)}</div></section>`).join("");
   }

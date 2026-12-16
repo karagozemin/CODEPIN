@@ -33,7 +33,7 @@ export const TXS: T[] = [
   { what: "Deploy CODEPIN pin from the CI-built Wasm", hash: "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a", ok: true, ref: "D2.20" },
   { what: "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed", hash: "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)", hash: "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b", ok: false, ref: "D2.31" },
-  { what: "2-of-3 treasury, stock proposal (same signatures, same timing): input lost (IN 900→800, OUT +0)", hash: "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670", ok: true, ref: "D2.31" },
+  { what: "2-of-3 treasury, stock proposal (same signers, equivalent swap, separately signed): input lost (IN 900→800, OUT +0)", hash: "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670", ok: true, ref: "D2.31" },
   { what: "fx-router: router replaced with malicious R2", hash: "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab", ok: true, ref: "D2.20" },
   { what: "fx-router stock signature: input lost (IN 1000→900, OUT 0)", hash: "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4", ok: true, ref: "D2.20" },
   { what: "fx-router guarded signature: rejected by the guard (#1)", hash: "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f", ok: false, ref: "D2.20" },

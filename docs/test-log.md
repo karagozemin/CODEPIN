@@ -660,7 +660,7 @@ Policies that come after the pin (later in the same rule, or on later contexts s
 | Policy order on the self rule | Result |
 |---|---|
 | pin, then `MutatorPolicy` (upgrades the router to R2 inside `enforce`) | **succeeds, and R2 runs**: t_in 1000 → 900, t_out 0. The pin saw R1; the mutator swapped the code before the invoke. |
-| `MutatorPolicy`, then pin | rejected, `#4106`; nothing moved |
+| `MutatorPolicy`, then pin | rejected, `#4106`; no tokens moved |
 
 Limitation, recorded: D's guarantee holds only if every policy that runs after the pin on the same authorization is trusted not to change the target. In B, only host code runs between the guard's hash check and the invoke; D has no such property. Verifiers run before all policies, so a verifier can't act after the pin within the same `__check_auth`.
 
@@ -781,7 +781,7 @@ Two relayer keys each prepare and hold one transaction. The router is then repla
 | Stock | FAILED on-chain, tx `856ac91e…e009deb7`, no contract error code (as in R1: footprint) | **SUCCESS**, tx `e83e592d…13143e3ce3`: R2 took the input and paid nothing | 1000 → **900**, 0 → **0** |
 | Guarded | FAILED on-chain, tx `9f27c56e…dbc22559`, guard `#1` | rejected in simulation, `#1` | 900 → 900, 0 → 0 |
 
-So on testnet, a stock signature held by a relayer loses its input after a malicious upgrade, while the guarded signature fails and nothing moves. This confirms the local D2.10 result.
+So on testnet, a stock signature held by a relayer loses its input after a malicious upgrade, while the guarded signature fails and no tokens move (network fees are still charged). This confirms the local D2.10 result.
 
 **Scenario D, same world, router restored to R1 (tx `cf69171c…85833a6bf`):**
 
@@ -1204,18 +1204,20 @@ Date: 2026-12-15. Testnet. `sdk/scripts/testnet-treasury.ts` with `GAP_SECONDS=1
 - The policy is the new fixture `fx-oz-threshold-policy`, a verbatim copy of OZ's `examples/multisig-smart-account/threshold-policy` at `1f88887` (`contract.rs` byte-identical). Deployed at `CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L`; `get_threshold(0, treasury)` returned 2.
 - Router `CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ` on R1 (fx-router v1); 1000 IN minted to the treasury.
 
-**Run.** Every signature is a real Ed25519 signature over the OZ auth digest. The two signers of each proposal sign the same digest at different times.
+**Run.** Every signature is a real Ed25519 signature over the OZ auth digest. Within one proposal, both signers sign the same digest at different times. The stock and guarded proposals have the same signers and equivalent swap parameters, but are separately signed: different nonces, authorization trees and signature bytes.
+
+**Times.** For steps that are transactions, the time is the ledger close time (Horizon `created_at`). Signing is off-chain, so its times are the script's own clock and can't be verified on chain. An earlier version of this table gave the upgrade as 17:59:20, which was the script's clock after confirmation; the ledger closed at 17:59:18.
 
 | Step | Time (UTC) | Result | Tx |
 |---|---|---|---|
-| 0. Control: guarded 2-of-3 swap on R1 (signers 1 and 3) | 17:59 | SUCCESS; IN 1000 → 900, OUT 0 → 200 | `ecd5ebdcea6f…` |
-| 1. Proposal: `swap(100 IN, min_out 190)`, once stock (`directCall`) and once guarded (`guardedCall`, pinned to R1 `17946cea…`). Each has its own nonce and expiry ledger +5000. Signer 1 signs both | 17:59:16.447 | signed off-chain | n/a |
+| 0. Control: guarded 2-of-3 swap on R1 (signers 1 and 3) | 17:59:13 (ledger) | SUCCESS; IN 1000 → 900, OUT 0 → 200 | `ecd5ebdcea6f…` |
+| 1. Proposal: `swap(100 IN, min_out 190)`, once stock (`directCall`) and once guarded (`guardedCall`, pinned to R1 `17946cea…`). Each has its own nonce and expiry ledger +5000. Signer 1 signs both | 17:59:16.447 (client) | signed off-chain | n/a |
 | 1c. Control: the stock proposal with only signer 1's signature | 17:59 | rejected in simulation, `#3202` (OZ `simple_threshold`: threshold not met) | none sent |
-| 2. `router.upgrade(R2)` (test fixture: unauthenticated upgrade) | 17:59:20 | SUCCESS; router runs R2 | `2da7edff60f1…` |
-| 3. Wait 1800 s; signer 2 signs both proposals | 18:29:22.620 | signed off-chain; **gap 1806.2 s** after signer 1; the router still ran R2 | n/a |
+| 2. `router.upgrade(R2)` (test fixture: unauthenticated upgrade) | 17:59:18 (ledger) | SUCCESS; router runs R2 | `2da7edff60f1…` |
+| 3. Wait 1800 s; signer 2 signs both proposals | 18:29:22.620 (client) | signed off-chain; **gap 1806.2 s** after signer 1; the router still ran R2 | n/a |
 | 4a. Guarded proposal (signers 1 + 2), relayer simulates | 18:29 | rejected in simulation, `#1` (guard) | none sent |
-| 4b. The same guarded entry sent without simulation | 18:29 | **FAILED, `#1`**; balances unchanged (IN 900, OUT 200) | `84080dd223ee…` |
-| 5. Stock proposal (signers 1 + 2), relayer simulates and submits | 18:29 | **SUCCESS on R2**; `swap` returned 0; IN 900 → 800, OUT 200 → 200 | `921d740b9e1f…` |
+| 4b. The same guarded entry sent without simulation | 18:29:28 (ledger) | **FAILED, `#1`**; no tokens moved (IN 900, OUT 200); the relayer paid the fee | `84080dd223ee…` |
+| 5. Stock proposal (signers 1 + 2), relayer simulates and submits | 18:29:38 (ledger) | **SUCCESS on R2**; `swap` returned 0; IN 900 → 800, OUT 200 → 200 | `921d740b9e1f…` |
 
 **Attribution** (`docs/evidence/treasury-testnet-diag.txt`, decoded from `getTransaction`):
 - 4b: `guard.call` → the treasury's `__check_auth` with `context_rule_ids [0,0,0]`. The verifier's `verify` ran twice, returning `true` both times (signers 1 and 2). `simple_threshold.enforce` emitted `simple_enforced` with `signer_ids [0,1]` for all three contexts: `guard.call`, `router.swap` and `IN.transfer`. `__check_auth` returned. The guard then failed with `Error(Contract, #1)`, and no `swap` call appears. So the account accepted the two signatures, and the guard refused R2 before it ran.
@@ -1255,3 +1257,14 @@ Date: 2026-12-15. Testnet. `examples/smart-account-kit/run.ts`, now with a step 
 
 Raw output: `docs/evidence/smart-account-kit-testnet-d4.json` (`d4.pass: true`). The earlier D2.30 run stays in `docs/evidence/smart-account-kit-testnet.json`.
 
+
+### D2.33 Corrections to how earlier results were described
+
+Date: 2026-12-16. No result changed; these are wording and labelling errors found in review and checked against Horizon.
+
+- **D2.31 proposals.** Described in places as having the "same signatures". They have the same signers and equivalent swap parameters, but were signed separately: different nonces, trees and bytes.
+- **D2.31 upgrade time.** Given as 17:59:20 UTC, which was the script's clock after confirmation. The ledger closed at 17:59:18. All published times now say which clock they come from.
+- **"Nothing moves".** Now "no tokens move": a failed transaction still costs its sender the network fee (for example 18,244 stroops for `84080dd2…`).
+- **Accounts.** D2.20 combines four runs on four accounts. They are now labelled: held signature `CC2KFRNX…5ECH`, R4/R5 `CBA7ZG46…X6FA`, session key and D4 `CBKPGPGG…GDC3`, revocation `CBKJMOLO…G3KA`.
+- **Units.** Swap amounts are in the tokens' smallest units. Explorers show 100 as 0.0000100.
+- **Wasm count.** The build produces 18 Wasm files, not 17, since `fx-oz-threshold-policy` was added.

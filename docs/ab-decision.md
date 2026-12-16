@@ -33,7 +33,7 @@ Otherwise B ships alone, provided B's own criteria hold. The scope doesn't grow.
 - **Callee-side pins are bypassable (R2).** Confirmed on the local host; consistent with the independent host probe on host v28.0.2 and v30.0.1.
 - **B rejects before invocation (R4(B), R5(B)).** On-chain failures with guard error #1; the masquerading code never ran. Testnet txs `5648b6e1…66dc` and `36df5b05…1429`.
 - **B is opt-in (G6b).** A signer can always sign a direct entry that skips the guard. This is a limitation, not a defect.
-- **Demo premise on fx-router (D2.10, local).** A stock signature made while the router ran v1, submitted after an upgrade to v2: input taken, nothing paid. The same swap signed through the guard fails with #1, and nothing moves.
+- **Demo premise on fx-router (D2.10, local).** A stock signature made while the router ran v1, submitted after an upgrade to v2: input taken, nothing paid. The same swap signed through the guard fails with #1, and no tokens move.
 - **D's check runs before the target's frame (D4, local).** A router upgraded to R2 and the masquerade fixture are both rejected with `#4106` before their code runs. A reset done earlier in the transaction passes, and the pinned code then really runs (same as G5).
 - **D doesn't weaken signers (D5, local).** Every signer set rejected without the pin is rejected with it.
 - **D's nested auth (D6, local).** A signed `token.transfer` child directly under `execute`, plus a token rule for the key, is required. `spending_limit` on that rule runs. That token rule also allows direct transfers unless a `recipient_guard` limits recipients to the pinned targets.

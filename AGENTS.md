@@ -27,10 +27,10 @@ The Day 1–2 Wasm hashes in `docs/test-log.md` must still reproduce with stella
 ## Commands
 
 ```bash
-./scripts/build-fixtures.sh
-cargo test -p codepin-tests -- --test-threads=1
-python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm <env.json>
-cd sdk && npm ci && npm test && npx tsc --noEmit -p .
+make setup    # npm ci in sdk/
+make build    # every Wasm (./scripts/build-fixtures.sh)
+make test-rust   # only: cargo test -p codepin-tests -- --test-threads=1
+make test     # Rust tests, SDK typecheck + tests, and the guard import check (finds env.json itself)
 ```
 
 ## Commits

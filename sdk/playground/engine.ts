@@ -233,7 +233,7 @@ export class Playground {
     const after = await this.balances();
     const delta = `IN ${before.tIn}→${after.tIn}, OUT ${before.tOut}→${after.tOut}`;
     const label = which === "stock" ? "Stock signature" : "CODEPIN-guarded signature";
-    const summary = final.ok ? `${label} accepted. ${delta}.` : `${label} rejected; nothing moved. ${delta}.`;
+    const summary = final.ok ? `${label} accepted. ${delta}.` : `${label} rejected; no tokens moved (network fees are still charged). ${delta}.`;
     return this.ev(`submit-${which}`, final.ok, summary, final, steps);
   }
 

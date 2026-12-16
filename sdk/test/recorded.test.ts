@@ -15,10 +15,11 @@ const recorded = JSON.parse(readFileSync(new URL("../playground/recorded.json", 
 test("recorded run: every tx hash and contract ID appears in docs/evidence", () => {
   let n = 0;
   for (const run of recorded.runs) {
-    for (const id of Object.values(run.contracts) as string[]) assert.ok(evidence.includes(id), `contract ${id} (${run.id})`);
+    for (const id of [...Object.values(run.contracts), ...(run.scenarios ?? []).flatMap((x: { account?: string }) => x.account ?? [])] as string[]) assert.ok(evidence.includes(id), `contract ${id} (${run.id})`);
     for (const s of run.steps) {
       if (!s.tx) continue;
       assert.match(s.tx, /^[0-9a-f]{64}$/);
+      assert.ok(s.closedAt && s.ledger, `ledger close time of ${s.tx}`);
       assert.ok(evidence.includes(s.tx), `tx ${s.tx} (${run.id}: ${s.what})`);
       n++;
     }

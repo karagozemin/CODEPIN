@@ -1,9 +1,9 @@
 {
- "note": "Recorded testnet runs. Every hash below appears in docs/evidence/ (checked by sdk/test/recorded.test.ts). Viewing this creates nothing on chain. D2.31 is the 2-of-3 treasury with delayed signing. D2.20 uses the CI-built, attested guard and pin; D2.13/D2.14 used the earlier stellar-cli 27.0.0 builds.",
+ "note": "Recorded testnet runs. Every hash below appears in docs/evidence/ (checked by sdk/test/recorded.test.ts). Viewing this creates nothing on chain. D2.31 is the 2-of-3 treasury with delayed signing. D2.20 uses the CI-built, attested guard and pin; D2.13/D2.14 used the earlier stellar-cli 27.0.0 builds. Amounts are in the tokens' smallest units (100 is shown as 0.0000100 by explorers).",
  "runs": [
   {
    "id": "D2.31",
-   "title": "2-of-3 treasury: signer 1 signs, the router is replaced, signer 2 signs 30 minutes later (Route Guard, B)",
+   "title": "2-of-3 treasury: signer 1 signs, the router is replaced, signer 2 signs 30 minutes later (guard)",
    "source": "docs/evidence/treasury-testnet.json, treasury-testnet-diag.txt",
    "contracts": {
     "guard (CI-built, attested)": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
@@ -16,19 +16,25 @@
      "what": "Deploy the treasury: OZ smart account, 3 signers, simple_threshold 2",
      "outcome": "neutral",
      "tx": "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6266775,
+     "closedAt": "2026-12-15T17:58:48Z"
     },
     {
      "what": "Control: guarded 2-of-3 swap on the honest router (signers 1 and 3)",
      "outcome": "neutral",
      "tx": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
      "status": "SUCCESS",
-     "detail": "IN 1000→900, OUT 0→200"
+     "detail": "IN 1000→900, OUT 0→200",
+     "ledger": 6266780,
+     "closedAt": "2026-12-15T17:59:13Z"
     },
     {
-     "what": "Proposal: swap(100 IN, min_out 190), once stock and once through the guard pinned to R1. Signer 1 signs both at 17:59:16 UTC",
+     "what": "Two proposals for the same swap, swap(100 IN, min_out 190): one stock, one through the guard pinned to R1. Signer 1 signs each proposal",
      "outcome": "neutral",
-     "status": "SIGNED (off-chain)"
+     "status": "SIGNED (off-chain)",
+     "clientTime": "2026-12-15T17:59:16.447Z",
+     "detail": "same swap parameters, but separately signed: each proposal has its own nonce, authorization tree and signature bytes"
     },
     {
      "what": "Control: the stock proposal with only signer 1's signature",
@@ -37,30 +43,37 @@
      "detail": "#3202 OZ simple_threshold: threshold not met; no transaction sent"
     },
     {
-     "what": "Router replaced with malicious R2 (17:59:20 UTC)",
+     "what": "Router replaced with malicious R2",
      "outcome": "neutral",
      "tx": "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6266781,
+     "closedAt": "2026-12-15T17:59:18Z"
     },
     {
-     "what": "Signer 2 signs both at 18:29:22 UTC, 30 min 6 s after signer 1",
+     "what": "Signer 2 signs each proposal",
      "outcome": "neutral",
      "status": "SIGNED (off-chain)",
-     "detail": "signer 2 signs the same digest as signer 1"
+     "detail": "1806.2 s (30 min 6 s) after signer 1 by the same client clock; for each proposal, the same digest signer 1 signed",
+     "clientTime": "2026-12-15T18:29:22.620Z"
     },
     {
      "what": "Guarded proposal (2 of 3 signatures)",
      "outcome": "ok",
      "tx": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
      "status": "FAILED",
-     "detail": "#1 CODEPIN guard: both signatures verified and the threshold passed, then the guard refused R2; swap never ran, nothing moved. The relayer's simulation had already refused it; this is the same entry sent without simulation"
+     "detail": "#1 CODEPIN guard: both signatures verified and the threshold passed, then the guard refused R2; swap never ran, no tokens moved (network fees are still charged). The relayer's simulation had already refused it; this is the same entry sent without simulation",
+     "ledger": 6267143,
+     "closedAt": "2026-12-15T18:29:28Z"
     },
     {
      "what": "Stock proposal (2 of 3 signatures)",
      "outcome": "bad",
      "tx": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
      "status": "SUCCESS",
-     "detail": "R2 took 100 IN and paid nothing (IN 900→800, OUT 200→200)"
+     "detail": "R2 took 100 IN and paid nothing (IN 900→800, OUT 200→200)",
+     "ledger": 6267145,
+     "closedAt": "2026-12-15T18:29:38Z"
     }
    ]
   },
@@ -70,120 +83,186 @@
    "source": "docs/evidence/playground-testnet-ci.json, d-testnet-ci.json, revoke-testnet-ci.json",
    "contracts": {
     "guard (CI-built, attested)": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
-    "pin (CI-built, attested)": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
-    "account (B scenario)": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
-    "router (B scenario)": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM"
+    "pin (CI-built, attested)": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S"
    },
    "steps": [
     {
      "what": "Deploy the guard from the CI-built Wasm",
      "outcome": "neutral",
      "tx": "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264043,
+     "closedAt": "2026-12-15T14:11:08Z",
+     "scenario": 0
     },
     {
      "what": "Deploy the pin from the CI-built Wasm",
      "outcome": "neutral",
      "tx": "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264045,
+     "closedAt": "2026-12-15T14:11:18Z",
+     "scenario": 0
     },
     {
      "what": "Router replaced with malicious R2",
      "outcome": "neutral",
      "tx": "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264065,
+     "closedAt": "2026-12-15T14:12:58Z",
+     "scenario": 1
     },
     {
      "what": "Stock signature: held tx (prepared on R1)",
      "outcome": "neutral",
      "tx": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
      "status": "FAILED",
-     "detail": "footprint lacked R2's code; no contract error"
+     "detail": "footprint lacked R2's code; no contract error",
+     "ledger": 6264066,
+     "closedAt": "2026-12-15T14:13:03Z",
+     "scenario": 1
     },
     {
      "what": "Stock signature: same signed entry, re-simulated and submitted",
      "outcome": "bad",
      "tx": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
      "status": "SUCCESS",
-     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
+     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)",
+     "ledger": 6264067,
+     "closedAt": "2026-12-15T14:13:08Z",
+     "scenario": 1
     },
     {
      "what": "Guarded signature: held tx",
      "outcome": "ok",
      "tx": "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
      "status": "FAILED",
-     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
+     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; no tokens moved (network fees are still charged)",
+     "ledger": 6264068,
+     "closedAt": "2026-12-15T14:13:13Z",
+     "scenario": 1
     },
     {
      "what": "R4(B): guarded tx after the target's upgrade",
      "outcome": "ok",
      "tx": "c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d",
      "status": "FAILED",
-     "detail": "#1 CODEPIN guard"
+     "detail": "#1 CODEPIN guard",
+     "ledger": 6264198,
+     "closedAt": "2026-12-15T14:24:03Z",
+     "scenario": 2
     },
     {
      "what": "R5(B): guarded call to a masquerading target",
      "outcome": "ok",
      "tx": "7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3",
      "status": "FAILED",
-     "detail": "#1 CODEPIN guard; the masquerade code never ran (last = 0)"
+     "detail": "#1 CODEPIN guard; the masquerade code never ran (last = 0)",
+     "ledger": 6264202,
+     "closedAt": "2026-12-15T14:24:23Z",
+     "scenario": 2
     },
     {
      "what": "Session key: install token rule (spending_limit 300 + recipient_guard [router])",
      "outcome": "neutral",
      "tx": "327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264094,
+     "closedAt": "2026-12-15T14:15:23Z",
+     "scenario": 3
     },
     {
      "what": "Session key: install session rule (pin {router → R1, swap})",
      "outcome": "neutral",
      "tx": "ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264095,
+     "closedAt": "2026-12-15T14:15:28Z",
+     "scenario": 3
     },
     {
      "what": "Session key swap 100",
      "outcome": "ok",
      "tx": "b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264100,
+     "closedAt": "2026-12-15T14:15:53Z",
+     "scenario": 3
     },
     {
      "what": "Session key: swap 150 (over the 300 limit after two swaps)",
      "outcome": "ok",
      "status": "REJECTED IN SIMULATION",
-     "detail": "#3221 OZ spending_limit"
+     "detail": "#3221 OZ spending_limit",
+     "scenario": 3
     },
     {
      "what": "Session key: direct IN transfer to a non-router address",
      "outcome": "ok",
      "status": "REJECTED IN SIMULATION",
-     "detail": "#3245 OZ recipient_guard"
+     "detail": "#3245 OZ recipient_guard",
+     "scenario": 3
     },
     {
      "what": "D4a: session swap prepared on R1, submitted after the router's upgrade",
      "outcome": "ok",
      "tx": "5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d",
      "status": "FAILED",
-     "detail": "#4106 CODEPIN pin; balances unchanged"
+     "detail": "#4106 CODEPIN pin; balances unchanged",
+     "ledger": 6264104,
+     "closedAt": "2026-12-15T14:16:13Z",
+     "scenario": 3
     },
     {
      "what": "D4b: session call to a masquerading target",
      "outcome": "ok",
      "tx": "c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233",
      "status": "FAILED",
-     "detail": "#4106 CODEPIN pin; the masquerade code never ran"
+     "detail": "#4106 CODEPIN pin; the masquerade code never ran",
+     "ledger": 6264110,
+     "closedAt": "2026-12-15T14:16:43Z",
+     "scenario": 3
     },
     {
      "what": "Revocation (planSessionRevoke): remove session rule",
      "outcome": "neutral",
      "tx": "2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6264173,
+     "closedAt": "2026-12-15T14:21:58Z",
+     "scenario": 4
     },
     {
      "what": "Revocation (planSessionRevoke): remove token rule",
      "outcome": "neutral",
      "tx": "b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e",
      "status": "SUCCESS",
-     "detail": "afterwards no rule names the key; all 6 later attempts rejected (19/19 checks)"
+     "detail": "afterwards no rule names the key; all 6 later attempts rejected (19/19 checks)",
+     "ledger": 6264174,
+     "closedAt": "2026-12-15T14:22:03Z",
+     "scenario": 4
+    }
+   ],
+   "scenarios": [
+    {
+     "name": "Deployments"
+    },
+    {
+     "name": "Held signature vs malicious upgrade",
+     "account": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH"
+    },
+    {
+     "name": "Guard against an upgraded and a masquerading target (R4, R5)",
+     "account": "CBA7ZG46D4J6NEDGLNB6EK2JUZCRVYYFXWWBKU2OEIZVUCKNLDXPX6FA"
+    },
+    {
+     "name": "Session key and D4",
+     "account": "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3"
+    },
+    {
+     "name": "Revocation (a separate world, with its own session key)",
+     "account": "CBKJMOLOINUW55RGQ2BCSIMLWZQSDH7Q4SV2WHU6MURZEP3VDLKIG3KA"
     }
    ]
   },
@@ -202,41 +281,53 @@
      "what": "Router replaced with malicious R2",
      "outcome": "neutral",
      "tx": "80d14533ebb3af3ee27f3c0ec38ed814aeb495f62699f34883aaace584681efb",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254683,
+     "closedAt": "2026-12-15T01:11:08Z"
     },
     {
      "what": "Stock signature: held tx (prepared on R1)",
      "outcome": "neutral",
      "tx": "856ac91e3ef61e72dd7b1cbcb5628676736b73eb273935720245f421e009deb7",
      "status": "FAILED",
-     "detail": "footprint lacked R2's code; no contract error"
+     "detail": "footprint lacked R2's code; no contract error",
+     "ledger": 6254684,
+     "closedAt": "2026-12-15T01:11:13Z"
     },
     {
      "what": "Stock signature: same signed entry, re-simulated and submitted",
      "outcome": "bad",
      "tx": "e83e592d2acec22809fadab2ea0f0f9584a994c35e2edf374839ed13143e3ce3",
      "status": "SUCCESS",
-     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)"
+     "detail": "R2 took 100 IN and paid nothing (IN 1000→900, OUT 0→0)",
+     "ledger": 6254685,
+     "closedAt": "2026-12-15T01:11:18Z"
     },
     {
      "what": "Guarded signature: held tx",
      "outcome": "ok",
      "tx": "9f27c56e5d134ed513a055801cbd4aa7ed55b8449203cc7f97a59262dbc22559",
      "status": "FAILED",
-     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; nothing moved"
+     "detail": "#1 CODEPIN guard: target executable differs from the signed hash; no tokens moved (network fees are still charged)",
+     "ledger": 6254686,
+     "closedAt": "2026-12-15T01:11:23Z"
     },
     {
      "what": "Router restored to R1",
      "outcome": "neutral",
      "tx": "cf69171cc2a13d0b5020943530a32034885833a6bf43999ff7a0a2a4b8bdc89d",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254687,
+     "closedAt": "2026-12-15T01:11:28Z"
     },
     {
      "what": "Session key swap 100 on R1",
      "outcome": "ok",
      "tx": "627c24491ca292d2d94851acc2318721f2be84a4b8bfc41e787615292bdee1d7",
      "status": "SUCCESS",
-     "detail": "IN 900→800, OUT 0→200"
+     "detail": "IN 900→800, OUT 0→200",
+     "ledger": 6254692,
+     "closedAt": "2026-12-15T01:11:53Z"
     },
     {
      "what": "Session key direct IN transfer elsewhere",
@@ -248,7 +339,9 @@
      "what": "Router replaced with R2 again",
      "outcome": "neutral",
      "tx": "1f728fa320b50624055aff2a5ddda6fa9e13f3f618cc8222396da1b226b4ef9c",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254693,
+     "closedAt": "2026-12-15T01:11:58Z"
     },
     {
      "what": "Session key swap on R2",
@@ -273,71 +366,93 @@
      "what": "Install token rule (spending_limit 300 + recipient_guard [router])",
      "outcome": "neutral",
      "tx": "1c4a21362b8ef7b4ae1876e7a0107f6b0cd0dcbc7c0a5cf13e39b93b0f467005",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254588,
+     "closedAt": "2026-12-15T01:03:13Z"
     },
     {
      "what": "Install session rule (pin {router → R1, swap})",
      "outcome": "neutral",
      "tx": "6aa5082d30ce3b4589837817f6ea48ba2848fc72988eec9e4d521176308f6c1b",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254589,
+     "closedAt": "2026-12-15T01:03:18Z"
     },
     {
      "what": "codepin check: bad rule added",
      "outcome": "neutral",
      "tx": "013bfa0cd5c89c0fb415e9e7a03ff9d52b3fe4f41a1d29bf2baf0886e8ad7ef6",
      "status": "SUCCESS",
-     "detail": "checker then reports KEY_HAS_TARGET_RULE"
+     "detail": "checker then reports KEY_HAS_TARGET_RULE",
+     "ledger": 6254590,
+     "closedAt": "2026-12-15T01:03:23Z"
     },
     {
      "what": "codepin check: bad rule removed",
      "outcome": "neutral",
      "tx": "a60a5f70953b1736c388d3b37bac50027c7314bbe57a1065174a5c0504e6bdc4",
      "status": "SUCCESS",
-     "detail": "checker OK again"
+     "detail": "checker OK again",
+     "ledger": 6254591,
+     "closedAt": "2026-12-15T01:03:28Z"
     },
     {
      "what": "Session key swap 100",
      "outcome": "ok",
      "tx": "e2c6295271130476aeaca5624f689dd40926ff6276dabb86635917edb5c05426",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254593,
+     "closedAt": "2026-12-15T01:03:38Z"
     },
     {
      "what": "Session key swap 100 (second)",
      "outcome": "ok",
      "tx": "ee0cd98cb95823b89fc9b801a897ef4fecab4e39bb4775eb44b129ee7d797987",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254594,
+     "closedAt": "2026-12-15T01:03:43Z"
     },
     {
      "what": "D4a: router upgraded to R2",
      "outcome": "neutral",
      "tx": "5fe59034f94286b2f3dc8d93cdd0232c1324a17eaa0ca18e5f2df50d78f046e8",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254596,
+     "closedAt": "2026-12-15T01:03:53Z"
     },
     {
      "what": "D4a: session swap prepared on R1, submitted after the upgrade",
      "outcome": "ok",
      "tx": "88c49745303c11de0f5ad0d08a29b7b3585e8f1a6067e5f362e485cacd22c108",
      "status": "FAILED",
-     "detail": "#4106 CODEPIN pin; balances unchanged"
+     "detail": "#4106 CODEPIN pin; balances unchanged",
+     "ledger": 6254597,
+     "closedAt": "2026-12-15T01:03:58Z"
     },
     {
      "what": "D4b: masquerading target, session execute",
      "outcome": "ok",
      "tx": "afb9f1c0e181c61e45d9f8b98288a79c12f4d063530276786085c9f9b38c3735",
      "status": "FAILED",
-     "detail": "#4106 CODEPIN pin; the masquerade code never ran"
+     "detail": "#4106 CODEPIN pin; the masquerade code never ran",
+     "ledger": 6254603,
+     "closedAt": "2026-12-15T01:04:28Z"
     },
     {
      "what": "Owner revokes the session rule",
      "outcome": "neutral",
      "tx": "4950260465e2ed44243bb317b1a20ff28f10fdef1fe8b23247da23af763cb8de",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254605,
+     "closedAt": "2026-12-15T01:04:38Z"
     },
     {
      "what": "Owner swap (owner path unaffected)",
      "outcome": "ok",
      "tx": "ab0d2d9991775d7de25068273d4ad16df9ba6f497e1629ae082efd173a7c9c17",
-     "status": "SUCCESS"
+     "status": "SUCCESS",
+     "ledger": 6254606,
+     "closedAt": "2026-12-15T01:04:43Z"
     }
    ]
   }

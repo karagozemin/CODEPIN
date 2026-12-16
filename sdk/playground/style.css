@@ -59,6 +59,7 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 table.rec { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.rec td { border-top: 1px solid #e5e2dc; padding: 6px 8px 6px 0; vertical-align: top; overflow-wrap: anywhere; }
 table.rec td.o { width: 10px; }
+table.rec td.sc { padding-top: 14px; }
 dl.ids { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; margin: 8px 0 12px; }
 dl.ids dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); }
 td.r { white-space: normal; max-width: 46%; }
