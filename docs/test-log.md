@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.42)
+## Summary (as of D2.43)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -310,7 +310,7 @@ C1 and C3 were re-run in the same script and passed again (txs in the evidence f
 
 ### D2.3 Independent host-level self-swap probe
 
-- `wasm-pin-self-swap.patch` was shared privately by an independent Stellar developer. It is a different patch from the `wasm-pin-probe.patch` searched for on Day 1, which stays unavailable. The patch file is not committed, and attribution waits for the author's consent.
+- `wasm-pin-self-swap.patch` was shared privately by an independent Stellar developer. It is a different patch from the `wasm-pin-probe.patch` searched for on Day 1, which stays unavailable. The patch file is not committed, and attribution waits for the author's consent. *(Added 2026-12-16: the author, Tyler van der Hoeven, agreed to be named. The patch is in `docs/evidence/kalepail-self-swap.patch`.)*
 - It applies cleanly to `stellar/rs-soroban-env` at **v28.0.2** (`5061e9c`, our local host) and **v30.0.1** (`59925c1`, matching testnet core 30.0.0).
 - `cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe` **passes on both**:
   - `before = Wasm(7013ae53…)`, the code the contract is actually running;
@@ -1397,7 +1397,7 @@ Date: 2026-12-16. `npm run app` in `e2e/`: the production build of `app/`, serve
 
 ### D2.40 Hosted app and the transaction list (testnet)
 
-Date: 2026-12-16. The app is hosted on Vercel at https://codepin-nu.vercel.app/. The walkthrough now shows each transaction as it lands and ends with a list of all of them, each linked to the explorer. The same end-to-end test as in D2.39 ran on this version twice, again in headless Chrome 159 with a virtual WebAuthn authenticator. It has one new check: the list links the run's 9 transactions, in order.
+Date: 2026-12-16. The app is hosted on Vercel at https://codepin-nu.vercel.app/ *(address at the time of this run; it has since moved, see D2.42)*. The walkthrough now shows each transaction as it lands and ends with a list of all of them, each linked to the explorer. The same end-to-end test as in D2.39 ran on this version twice, again in headless Chrome 159 with a virtual WebAuthn authenticator. It has one new check: the list links the run's 9 transactions, in order.
 
 | | From localhost | From the hosted app |
 |---|---|---|
@@ -1415,7 +1415,7 @@ Before the hosted run, the test waited until the site served the same entry file
 
 ### D2.41 Walkthrough by hand with Touch ID, on the hosted app (testnet)
 
-Date: 2026-12-16. The project owner completed the walkthrough on https://codepin-nu.vercel.app/ in Chrome on a Mac and approved the passkey prompts with Touch ID. Two things rest on the owner's report: the use of Touch ID and the final screen ("It doesn't fit.", balance 900.00 TUSD, seen in a screenshot that isn't published). The transactions were then looked up on testnet from the router's address. This was the version before the transaction list (D2.40).
+Date: 2026-12-16. The project owner completed the walkthrough on https://codepin-nu.vercel.app/ *(address at the time; see D2.42)* in Chrome on a Mac and approved the passkey prompts with Touch ID. Two things rest on the owner's report: the use of Touch ID and the final screen ("It doesn't fit.", balance 900.00 TUSD, seen in a screenshot that isn't published). The transactions were then looked up on testnet from the router's address. This was the version before the transaction list (D2.40).
 
 | Closed at (UTC) | What | Result on chain | Tx |
 |---|---|---|---|
@@ -1457,3 +1457,13 @@ The README's Timeline section is unchanged. Earlier entries in this log that nam
 **Checks on the documents.** A script compared the hashes, contract IDs, error codes, section numbers and Rust test names in the README, `ARCHITECTURE.md` and the moved pages with this log, the test sources and `docs/evidence/`. Nothing was without a source. Besides the app's address, no mismatch was found. All external links returned HTTP 200, and all relative links and anchors resolve. The five Mermaid diagrams (one in the README, four in `ARCHITECTURE.md`) were opened on github.com and render there. SDK suite: 44 of 44.
 
 SEP-55 and SEP-58 both have the status Draft, and CAP-68 and CAP-85 are Final, as read on this date.
+
+### D2.43 README snippet, design input and the credited probe patch
+
+Date: 2026-12-16. No new testnet transactions.
+
+- **README snippet.** The code under "Use it in your app" is in `examples/guarded-call/guarded-call.ts`. `npm test` in `sdk/` now compiles that file, and two new tests check that the README shows the same code, and that the entry it signs has `guard.call` as its root with the expected hash, and the swap and the token transfer as its children. SDK suite: 46 of 46. The snippet itself was not submitted to testnet; the same calls were in D2.20 and D2.31.
+- **Probe patch.** `docs/evidence/kalepail-self-swap.patch` is the patch from D2.3 with a header naming its author. `git apply --check` accepts it on `rs-soroban-env` v28.0.2 (`5061e9c`) and v30.0.1 (`59925c1`). The test itself was not run again; its results are in D2.3.
+- **Design input.** `docs/design-input.md` records who gave feedback, what changed, and where the evidence is. It replaces the unnamed entries in `docs/ab-decision.md`, section 3.1, as the current record.
+- **Old app address.** `codepin-nu.vercel.app` still redirects (307) to `codepin-app.vercel.app`. The places that still name the old address are this log (D2.40 to D2.43) and `docs/evidence/app/live/run.json`, the raw record of D2.40.
+- **Sources read for the documents.** CAP-68 is Final, protocol 23, created 2025-01-17. CAP-85 is Final, protocol 28, created 2026-06-30. CAP-90 is a Draft for protocol 31, created 2026-10-21.
