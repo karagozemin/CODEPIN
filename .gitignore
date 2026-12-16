@@ -2,6 +2,7 @@
 /target
 **/*.rs.bk
 node_modules/
+/verify-onchain.out.json
 dist/
 
 # Stellar CLI local config and any key material

@@ -1,13 +1,31 @@
-# One path from a fresh clone: make setup -> make build -> make test -> make demo
+# From a fresh clone, each of these installs or builds what it needs first:
+#   make app             the web app; needs only Node
+#   make demo            the playground without passkeys; needs all prerequisites
+#   make test            every test; needs all prerequisites
+#   make verify-onchain  re-checks the testnet evidence; needs only Node
 # Prerequisites: Node >= 22.12, Rust 1.95.0 + wasm32v1-none (rust-toolchain.toml
 # pins it), any recent stellar-cli (>= 25.2.0; CI uses 30.0.1), python3.
 # `make prereqs` checks them. Point at a specific CLI with STELLAR=/path/to/stellar.
 # Tests don't depend on Wasm hashes. To check the deployed contracts against this
 # source, `make verify-build` (needs stellar-cli 30.0.1) or the CI attestations.
 
-.PHONY: all prereqs setup build verify-build check-hashes-cli27 test test-rust test-sdk test-app app demo demo-cli clean
+.PHONY: all prereqs setup build verify-build verify-onchain check-hashes-cli27 test test-rust test-sdk test-app app demo demo-cli clean
 
 all: setup build test
+
+# Installed packages and built Wasm, made only when missing (or when a lockfile changed).
+sdk/node_modules: sdk/package-lock.json
+	cd sdk && npm ci
+	@touch $@
+
+app/node_modules: app/package-lock.json
+	cd app && npm ci
+	@touch $@
+
+# The last file build-fixtures.sh makes, so a build that stopped halfway runs again.
+WASM := target/wasm32v1-none/release/fx_oz_threshold_policy.wasm
+$(WASM):
+	$(MAKE) prereqs build
 
 prereqs:
 	@./scripts/check-prereqs.sh
@@ -24,35 +42,41 @@ build:
 verify-build:
 	STELLAR=$${STELLAR:-stellar} ./scripts/verify-build.sh
 
+# Re-check the recorded testnet transactions, contracts and attestations. The
+# summary goes to the terminal, the full JSON to verify-onchain.out.json.
+verify-onchain: sdk/node_modules
+	cd sdk && npx tsx scripts/verify-onchain.ts > ../verify-onchain.out.json
+	@echo "Everything matched. Details: verify-onchain.out.json"
+
 # Historical: only a stellar-cli 27.0.0 build matches the Day 1–2 records.
 check-hashes-cli27:
 	./scripts/check-hashes.sh
 
-test: test-rust test-sdk test-app
+test: $(WASM) test-rust test-sdk test-app
 	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
 	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
 
-test-rust:
+test-rust: $(WASM)
 	cargo test -p codepin-tests -- --test-threads=1
 
-test-sdk:
+test-sdk: sdk/node_modules
 	cd sdk && npx tsc --noEmit -p . && npm test
 
-test-app:
+test-app: app/node_modules
 	cd app && npx tsc --noEmit && npm test
 
 # The web app (app/) on http://localhost:5175, against testnet.
-app:
+app: app/node_modules
 	cd app && npm run dev
 
 # Web playground on http://127.0.0.1:5173. Creates a fresh testnet world per
 # visitor (friendbot-funded). No funds or friendbot? Open the recorded run:
 # http://127.0.0.1:5173/#recorded (creates nothing).
-demo:
+demo: sdk/node_modules $(WASM)
 	cd sdk && npm run playground
 
 # The same demo as a script: one full B + D scenario on testnet, JSON to stdout.
-demo-cli:
+demo-cli: sdk/node_modules $(WASM)
 	@cd sdk && npx tsx playground/run-scenario.ts
 
 clean:
