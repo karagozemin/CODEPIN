@@ -81,6 +81,7 @@ const OWNER = "ext:V:00";
 function snap(over: Partial<AccountSnapshot> = {}): AccountSnapshot {
   return {
     account: "ACC",
+    gaps: [],
     rules: [
       { id: 0, type: { kind: "Default" }, signers: [OWNER], policies: [] },
       { id: 1, type: { kind: "CallContract", contract: "TOKEN" }, signers: [K], policies: ["RG", "SL"] },
@@ -89,6 +90,8 @@ function snap(over: Partial<AccountSnapshot> = {}): AccountSnapshot {
     policyWasm: { PIN: KNOWN_WASM.codepinPin, RG: KNOWN_WASM.ozRecipientGuardPolicy, SL: KNOWN_WASM.ozSpendingLimitPolicy, FAKE_RG: "ff".repeat(32), X: "ee".repeat(32) },
     pinConfig: { 2: [{ contract: "ROUTER", wasmHashes: ["11".repeat(32)], fns: ["swap"] }] },
     recipients: { 1: ["ROUTER"] },
+    spendingLimits: { 1: { limit: 300n, periodLedgers: 17280 } },
+    fnAddressArgs: { ROUTER: { swap: [] } },
     ...over,
   };
 }
@@ -96,7 +99,9 @@ const codes = (s: AccountSnapshot) => checkSession(s).findings.map((f) => f.code
 
 test("checker: installer-shaped config passes", () => {
   const r = checkSession(snap());
-  assert.equal(r.ok, true, JSON.stringify(r.findings));
+  assert.equal(r.verdict, "PASS", JSON.stringify([r.findings, r.gaps, r.warnings]));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.tokenRules, [{ ruleId: 1, token: "TOKEN", recipients: ["ROUTER"], spendingLimit: { limit: 300n, periodLedgers: 17280 } }]);
   assert.deepEqual(r.sessionRules, [2]);
   assert.deepEqual(r.pinnedTargets, ["ROUTER"]);
 });
@@ -150,4 +155,45 @@ test("orphanTokenRules finds a revoked key's leftover token rule", () => {
   s.rules = s.rules.filter((r) => r.id !== 2); // session rule removed, token rule 1 left
   assert.deepEqual(orphanTokenRules(s, [K]), [1]);
   assert.deepEqual(orphanTokenRules(snap(), [K]), []);
+});
+
+// ---------------------------------------------------------------- verdicts
+
+test("installer: a token rule without a spending limit needs an explicit opt-out", () => {
+  const p = plan();
+  const { token, recipientGuard } = p.tokenRules[0];
+  p.tokenRules = [{ token, recipientGuard } as any];
+  assert.throws(() => planSessionInstall(p), /no spending limit: refusing/);
+  p.tokenRules = [{ token, recipientGuard, unlimitedSpending: true }];
+  assert.equal(planSessionInstall(p).length, 2);
+  p.tokenRules = [{ token, recipientGuard, unlimitedSpending: true, spendingLimit: { policy: v.spending_limit, limit: 1n, periodLedgers: 1 } } as any];
+  assert.throws(() => planSessionInstall(p), /both/);
+  p.tokenRules = [{ token, recipientGuard, spendingLimit: { policy: v.spending_limit, limit: 0n, periodLedgers: 17280 } }];
+  assert.throws(() => planSessionInstall(p), /must be positive/);
+});
+
+test("verdict WARN: no spending limit, or a policy the checker doesn't know", () => {
+  const s = snap({ spendingLimits: {} });
+  s.rules[1].policies = ["RG"];
+  const r = checkSession(s);
+  assert.deepEqual([r.verdict, r.ok, r.warnings.map((w) => w.code), r.tokenRules[0].spendingLimit], ["WARN", true, ["NO_SPENDING_LIMIT"], null]);
+  const t = snap();
+  t.rules[1].policies = ["RG", "SL", "X"];
+  assert.deepEqual([checkSession(t).verdict, checkSession(t).warnings.map((w) => w.code)], ["WARN", ["UNRECOGNISED_POLICY"]]);
+});
+
+test("verdict INCOMPLETE: any gap, an unread limit, list or spec, or no recognised pin", () => {
+  const verdictAndGaps = (s: AccountSnapshot) => [checkSession(s).verdict, checkSession(s).ok, checkSession(s).gaps.map((g) => g.code)];
+  assert.deepEqual(verdictAndGaps(snap({ gaps: [{ code: "RULES_MISSING", message: "m" }] })), ["INCOMPLETE", false, ["RULES_MISSING"]]);
+  assert.deepEqual(verdictAndGaps(snap({ spendingLimits: {} })), ["INCOMPLETE", false, ["SPENDING_LIMIT_UNREADABLE"]]);
+  assert.deepEqual(verdictAndGaps(snap({ recipients: {} })), ["INCOMPLETE", false, ["RECIPIENTS_UNREADABLE"]]);
+  assert.deepEqual(verdictAndGaps(snap({ fnAddressArgs: undefined })), ["INCOMPLETE", false, ["PINNED_FN_SPEC_UNAVAILABLE"]]);
+  const none = snap();
+  none.policyWasm.PIN = "ab".repeat(32);
+  assert.deepEqual(verdictAndGaps(none), ["INCOMPLETE", false, ["NO_PINNED_RULE"]]);
+});
+
+test("verdict FAIL wins over gaps and warnings", () => {
+  const s = snap({ gaps: [{ code: "RULES_MISSING", message: "m" }], recipients: { 1: ["THIEF"] } });
+  assert.equal(checkSession(s).verdict, "FAIL");
 });

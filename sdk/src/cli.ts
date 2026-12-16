@@ -1,27 +1,38 @@
 #!/usr/bin/env node
 /**
- * codepin check <account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--json]
+ * codepin check <account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--sl-wasm H,..] [--json]
  *
- * Exit 0: no findings. Exit 1: findings (D is not safe on this account).
- * Warnings (WARN lines) do not change the exit code: they state what the pin
- * does not constrain, such as address arguments of a pinned function.
+ * Last line: the verdict. Exit code:
+ *   PASS 0        everything was read; nothing to report
+ *   WARN 0        everything was read; no unsafe configuration found, warnings to review
+ *   FAIL 1        an unsafe configuration was found
+ *   INCOMPLETE 3  something couldn't be read, or there is no recognised pin to check
  * Exit 2: usage or network error. `--source` is any existing account, used
  * only as the simulation source for read-only calls (default: $CODEPIN_SOURCE).
  */
 import { Keypair, Networks } from "@stellar/stellar-sdk";
 import { Net } from "./net.js";
 import { fetchAccountSnapshot } from "./chain.js";
-import { KNOWN_PIN_WASM, KNOWN_RG_WASM, checkSession } from "./session.js";
+import { KNOWN_PIN_WASM, KNOWN_RG_WASM, KNOWN_SL_WASM, checkSession, type SpendingLimitInfo, type Verdict } from "./session.js";
 
 function arg(name: string, def?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : def;
 }
 
+const EXIT: Record<Verdict, number> = { PASS: 0, WARN: 0, FAIL: 1, INCOMPLETE: 3 };
+
+/** Ledgers close about every 5 seconds; the time is an estimate. */
+function limitText(l: SpendingLimitInfo | null): string {
+  if (!l) return "none recognised";
+  const h = (l.periodLedgers * 5) / 3600;
+  return `${l.limit} (smallest units) per ${l.periodLedgers} ledgers (about ${h >= 1 ? `${+h.toFixed(1)} h` : `${Math.round(h * 60)} min`})`;
+}
+
 async function main(): Promise<number> {
   const [cmd, account] = process.argv.slice(2);
   if (cmd !== "check" || !account || !account.startsWith("C")) {
-    console.error("usage: codepin check <C... account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--json]");
+    console.error("usage: codepin check <C... account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--sl-wasm H,..] [--json]");
     return 2;
   }
   const source = arg("source", process.env.CODEPIN_SOURCE);
@@ -34,18 +45,21 @@ async function main(): Promise<number> {
   const list = (v?: string) => v?.split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
   const pinWasm = list(arg("pin-wasm")) ?? [...KNOWN_PIN_WASM];
   const rgWasm = list(arg("rg-wasm")) ?? [...KNOWN_RG_WASM];
-  const snap = await fetchAccountSnapshot(net, Keypair.fromPublicKey(source), account, pinWasm, rgWasm);
-  const res = checkSession(snap, { pinWasm, recipientGuardWasm: rgWasm });
+  const slWasm = list(arg("sl-wasm")) ?? [...KNOWN_SL_WASM];
+  const snap = await fetchAccountSnapshot(net, Keypair.fromPublicKey(source), account, pinWasm, rgWasm, slWasm);
+  const res = checkSession(snap, { pinWasm, recipientGuardWasm: rgWasm, spendingLimitWasm: slWasm });
   if (process.argv.includes("--json")) {
-    console.log(JSON.stringify({ account, ...res, rules: snap.rules }, null, 2));
+    console.log(JSON.stringify({ account, ledgers: snap.ledgers, ...res, rules: snap.rules }, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2));
   } else {
-    console.log(`account ${account}: ${snap.rules.length} rules, session rules [${res.sessionRules.join(", ")}], pinned targets [${res.pinnedTargets.join(", ")}]`);
-    if (res.sessionRules.length === 0) console.log("no CODEPIN session rules found");
-    for (const f of res.findings) console.log(`FAIL ${f.code} (rule ${f.ruleId}): ${f.message}`);
-    for (const w of res.warnings) console.log(`WARN ${w.code} (rule ${w.ruleId}, ${w.target}.${w.fn}): ${w.message}`);
-    console.log(res.ok ? "OK" : `${res.findings.length} finding(s)`);
+    const at = (id?: number) => (id === undefined ? "" : ` (rule ${id})`);
+    console.log(`account ${account}: ${snap.rules.length} rules, session rules [${res.sessionRules.join(", ")}], pinned targets [${res.pinnedTargets.join(", ")}], read at ledgers ${snap.ledgers?.from}-${snap.ledgers?.to}`);
+    for (const t of res.tokenRules) console.log(`token rule ${t.ruleId} for ${t.token}: spending limit ${limitText(t.spendingLimit)}; recipients [${(t.recipients ?? []).join(", ")}]`);
+    for (const f of res.findings) console.log(`FAIL ${f.code}${at(f.ruleId)}: ${f.message}`);
+    for (const g of res.gaps) console.log(`INCOMPLETE ${g.code}${at(g.ruleId)}: ${g.message}`);
+    for (const w of res.warnings) console.log(`WARN ${w.code}${at(w.ruleId)}: ${w.message}`);
+    console.log(`VERDICT ${res.verdict}`);
   }
-  return res.ok ? 0 : 1;
+  return EXIT[res.verdict];
 }
 
 main().then(

@@ -4,7 +4,8 @@
  */
 import { Address, scValToNative, xdr, type Keypair } from "@stellar/stellar-sdk";
 import { Net, SimulationError, field } from "./net.js";
-import type { AccountSnapshot, PinTarget, RuleInfo, RuleType } from "./session.js";
+import { codesFromSim } from "./ops.js";
+import { KNOWN_SL_WASM, type AccountSnapshot, type Gap, type PinTarget, type RuleInfo, type RuleType, type SpendingLimitInfo } from "./session.js";
 import { addressArgs, type AddressArg } from "./spec.js";
 
 type Source = Pick<Keypair, "publicKey">;
@@ -68,30 +69,55 @@ function ruleType(t: any[]): RuleType {
   return { kind: "Other", name: String(t[0]) };
 }
 
+/** OZ SmartAccountError::ContextRuleNotFound. */
+const CONTEXT_RULE_NOT_FOUND = 3000;
+
 /**
  * Reads every context rule of an OZ smart account (ids 0..NextId, skipping
  * removed ones), the Wasm hash of every policy on them, the CODEPIN pin config
- * of rules whose policy has `pinWasm`, and the recipient_guard allowlist of
- * rules whose policy has `recipientGuardWasm`.
+ * of rules whose policy has `pinWasm`, the recipient_guard allowlist and the
+ * spending limit of rules whose policy has a recognised Wasm hash, and the
+ * specs of the pinned code.
+ *
+ * Whatever can't be read becomes an entry in `gaps`. A rule id is skipped as
+ * removed only on the account's own ContextRuleNotFound error, and the number of
+ * rules read is compared with the account's own count. Network errors are thrown.
  */
 export async function fetchAccountSnapshot(
   net: Net,
   source: Source,
   account: string,
-  pinWasm: string[],
-  recipientGuardWasm: string[],
+  pinWasm: readonly string[],
+  recipientGuardWasm: readonly string[],
+  spendingLimitWasm: readonly string[] = KNOWN_SL_WASM,
 ): Promise<AccountSnapshot> {
+  const gaps: Gap[] = [];
+  const from = await net.latestLedger();
+  /** Read-only call; a failed simulation returns the error instead of throwing. */
+  const tryRead = async (contract: string, fn: string, args: xdr.ScVal[] = []): Promise<{ val: xdr.ScVal } | { err: SimulationError }> => {
+    try {
+      return { val: await net.read(source, contract, fn, args) };
+    } catch (e) {
+      if (e instanceof SimulationError) return { err: e };
+      throw e;
+    }
+  };
+
   const nextIdVal = await instanceValue(net, account, xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("NextId")]));
+  const countRes = await tryRead(account, "get_context_rules_count");
+  const count = "val" in countRes ? Number(scValToNative(countRes.val)) : undefined;
+  if (nextIdVal === undefined || count === undefined) {
+    gaps.push({ code: "RULE_COUNT_UNREADABLE", message: `could not read how many rules ${account} has; is it an OpenZeppelin smart account?` });
+  }
   const nextId = nextIdVal ? Number(scValToNative(nextIdVal)) : 0;
   const rules: RuleInfo[] = [];
   for (let id = 0; id < nextId; id++) {
-    let raw: any;
-    try {
-      raw = scValToNative(await net.read(source, account, "get_context_rule", [xdr.ScVal.scvU32(id)]));
-    } catch (e) {
-      if (e instanceof SimulationError) continue; // removed rule (ContextRuleNotFound)
-      throw e;
+    const res = await tryRead(account, "get_context_rule", [xdr.ScVal.scvU32(id)]);
+    if ("err" in res) {
+      if (!codesFromSim(res.err).includes(CONTEXT_RULE_NOT_FOUND)) gaps.push({ code: "RULE_UNREADABLE", ruleId: id, message: `could not read rule ${id}: ${res.err.message.slice(0, 120)}` });
+      continue;
     }
+    const raw = scValToNative(res.val) as any;
     rules.push({
       id,
       type: ruleType(raw.context_type),
@@ -99,43 +125,68 @@ export async function fetchAccountSnapshot(
       policies: (raw.policies as any[]).map(String),
     });
   }
+  if (count !== undefined && rules.length !== count) {
+    gaps.push({ code: "RULES_MISSING", message: `the account reports ${count} rules, but ${rules.length} were read` });
+  }
   const policies = [...new Set(rules.flatMap((r) => r.policies))];
   const inst = await instances(net, policies);
   const policyWasm: Record<string, string | null> = {};
   for (const p of policies) {
+    if (!inst.has(p)) gaps.push({ code: "POLICY_UNREADABLE", message: `policy contract ${p} was not found on the ledger (missing or archived)` });
     const d = inst.has(p) ? describeExecutable(field(inst.get(p), "executable")) : null;
     policyWasm[p] = d?.startsWith("wasm:") ? d.slice(5) : null;
   }
   const pinConfig: Record<number, PinTarget[]> = {};
   const recipients: Record<number, string[]> = {};
+  const spendingLimits: Record<number, SpendingLimitInfo> = {};
   const acct = Address.fromString(account).toScVal();
   for (const r of rules) {
+    const rid = xdr.ScVal.scvU32(r.id);
     for (const p of r.policies) {
       const w = policyWasm[p] ?? "";
       if (pinWasm.includes(w)) {
-        const v = await net.read(source, p, "config", [acct, xdr.ScVal.scvU32(r.id)]);
-        pinConfig[r.id] = pinTargetsFromScVal(v);
+        const v = await tryRead(p, "config", [acct, rid]);
+        if ("val" in v) pinConfig[r.id] = pinTargetsFromScVal(v.val);
+        else gaps.push({ code: "PIN_CONFIG_UNREADABLE", ruleId: r.id, message: "could not read the pin's configuration" });
       } else if (recipientGuardWasm.includes(w)) {
-        const v = await net.read(source, p, "get_recipients", [xdr.ScVal.scvU32(r.id), acct]);
-        recipients[r.id] = (scValToNative(v) as any[]).map(String);
+        const v = await tryRead(p, "get_recipients", [rid, acct]);
+        if ("val" in v) recipients[r.id] = (scValToNative(v.val) as any[]).map(String);
+        else gaps.push({ code: "RECIPIENTS_UNREADABLE", ruleId: r.id, message: "could not read the recipient_guard's list" });
+      } else if (spendingLimitWasm.includes(w)) {
+        const v = await tryRead(p, "get_spending_limit_data", [rid, acct]);
+        if ("val" in v) {
+          const d = scValToNative(v.val) as { spending_limit: bigint; period_ledgers: number };
+          spendingLimits[r.id] = { limit: BigInt(d.spending_limit), periodLedgers: Number(d.period_ledgers) };
+        } else gaps.push({ code: "SPENDING_LIMIT_UNREADABLE", ruleId: r.id, message: "could not read the spending limit" });
       }
     }
   }
-  // Address-typed arguments of every pinned function, from the target's on-chain spec.
+  // Address-typed arguments of every pinned function, from the spec of each *pinned*
+  // Wasm (by hash), not of whatever the target runs now: only pinned code can be called.
+  const byHash = new Map<string, Uint8Array | null>();
+  const wasmOf = async (h: string) => {
+    if (!byHash.has(h)) byHash.set(h, await net.server.getContractWasmByHash(Buffer.from(h, "hex")).catch(() => null));
+    return byHash.get(h)!;
+  };
   const fnAddressArgs: Record<string, Record<string, AddressArg[] | null>> = {};
   for (const cfg of Object.values(pinConfig)) {
     for (const t of cfg) {
-      let wasm: Uint8Array | null = null;
-      try {
-        wasm = await net.server.getContractWasmByContractId(t.contract);
-      } catch {
-        wasm = null;
-      }
       const per = (fnAddressArgs[t.contract] ??= {});
-      for (const fn of t.fns) per[fn] = wasm ? addressArgs(wasm, fn) : null;
+      for (const fn of t.fns) {
+        const union = new Map<string, AddressArg>();
+        let readable = per[fn] !== null;
+        for (const a of per[fn] ?? []) union.set(a.name, a);
+        for (const h of t.wasmHashes) {
+          const w = await wasmOf(h);
+          const args = w ? addressArgs(w, fn) : null;
+          if (args === null) readable = false;
+          for (const a of args ?? []) union.set(a.name, a);
+        }
+        per[fn] = readable ? [...union.values()] : null;
+      }
     }
   }
-  return { account, rules, policyWasm, pinConfig, recipients, fnAddressArgs };
+  return { account, gaps, ledgers: { from, to: await net.latestLedger() }, rules, policyWasm, pinConfig, recipients, spendingLimits, fnAddressArgs };
 }
 
 function pinTargetsFromScVal(v: xdr.ScVal): PinTarget[] {

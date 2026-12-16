@@ -3,7 +3,8 @@
  *
  * - `planSessionInstall` builds the owner's `add_context_rule` calls for a
  *   session key: token rules first (each with an OZ `recipient_guard` limited
- *   to the pinned targets, optionally `spending_limit`), then the session rule
+ *   to the pinned targets and, unless the caller opts out with
+ *   `unlimitedSpending: true`, a `spending_limit`), then the session rule
  *   on `CallContract(<account>)` with the CODEPIN pin as its only (so last)
  *   policy. It refuses plans that would leave a key with a token rule but no
  *   recipient guard, or with a rule covering a pinned target.
@@ -52,6 +53,12 @@ export const KNOWN_RG_WASM: readonly string[] = [
   KNOWN_WASM.ozRecipientGuardPolicy,
 ];
 
+/** OZ spending_limit example builds recognised by default: CI-built and stellar-cli 27.0.0. */
+export const KNOWN_SL_WASM: readonly string[] = [
+  "5d581ad3793546a20d505df0a42de86f0c2ea428a13ee9be00a4f099d7d389c2",
+  KNOWN_WASM.ozSpendingLimitPolicy,
+];
+
 /** OZ `smart_account::MAX_NAME_SIZE` at 1f88887. */
 export const OZ_MAX_NAME_BYTES = 20;
 
@@ -61,12 +68,23 @@ export interface PinTarget {
   fns: string[];
 }
 
-export interface TokenRulePlan {
+export interface SpendingLimitPlan {
+  /** Deployed OZ spending_limit policy contract. */
+  policy: string;
+  /** Most the key can transfer per period, in the token's smallest unit. */
+  limit: bigint;
+  periodLedgers: number;
+}
+
+/**
+ * Restrictive by default: a token rule needs a recipient guard and a spending
+ * limit. The limit can only be left out by writing `unlimitedSpending: true`.
+ */
+export type TokenRulePlan = {
   token: string;
   /** Deployed OZ recipient_guard policy contract. Required: the installer refuses without it. */
   recipientGuard: string;
-  spendingLimit?: { policy: string; limit: bigint; periodLedgers: number };
-}
+} & ({ spendingLimit: SpendingLimitPlan; unlimitedSpending?: false } | { spendingLimit?: undefined; unlimitedSpending: true });
 
 export interface SessionPlan {
   account: string;
@@ -156,6 +174,15 @@ export function planSessionInstall(p: SessionPlan): PlannedCall[] {
   const tokens = new Set<string>();
   for (const r of p.tokenRules) {
     if (!r.recipientGuard) throw new PlanError(`token rule for ${r.token} has no recipient_guard: refusing (a session key's token rule allows direct transfers)`);
+    // The type already says this; plans also arrive from untyped JavaScript.
+    const { spendingLimit: sl, unlimitedSpending } = r as { spendingLimit?: SpendingLimitPlan; unlimitedSpending?: boolean };
+    if (sl && unlimitedSpending) throw new PlanError(`token rule for ${r.token} has both a spending limit and unlimitedSpending`);
+    if (!sl && unlimitedSpending !== true) {
+      throw new PlanError(`token rule for ${r.token} has no spending limit: refusing. The pin doesn't constrain arguments, so nothing else caps what the key can spend. Set unlimitedSpending: true to opt out`);
+    }
+    if (sl && (sl.limit <= 0n || !Number.isInteger(sl.periodLedgers) || sl.periodLedgers <= 0)) {
+      throw new PlanError(`token rule for ${r.token}: the spending limit and its period must be positive`);
+    }
     if (targets.has(r.token)) throw new PlanError(`token ${r.token} is also a pinned target: the key would get a direct rule for a pinned target`);
     if (r.token === p.account) throw new PlanError("token rule on the account itself");
     if (tokens.has(r.token)) throw new PlanError(`duplicate token rule ${r.token}`);
@@ -231,8 +258,35 @@ export interface RuleInfo {
   policies: string[];
 }
 
+export type GapCode =
+  | "RULE_COUNT_UNREADABLE"
+  | "RULE_UNREADABLE"
+  | "RULES_MISSING"
+  | "POLICY_UNREADABLE"
+  | "PIN_CONFIG_UNREADABLE"
+  | "RECIPIENTS_UNREADABLE"
+  | "SPENDING_LIMIT_UNREADABLE"
+  | "PINNED_FN_SPEC_UNAVAILABLE"
+  | "NO_PINNED_RULE";
+
+/** Something the check needed but couldn't read. Any gap makes the verdict INCOMPLETE (or FAIL). */
+export interface Gap {
+  code: GapCode;
+  ruleId?: number;
+  message: string;
+}
+
+export interface SpendingLimitInfo {
+  limit: bigint;
+  periodLedgers: number;
+}
+
 export interface AccountSnapshot {
   account: string;
+  /** What could not be read. An empty list is the reader's statement that the snapshot is complete. */
+  gaps: Gap[];
+  /** Latest ledger before the first and after the last read: the reads are not atomic. */
+  ledgers?: { from: number; to: number };
   rules: RuleInfo[];
   /** Wasm hash (hex) of each policy contract seen on the account's rules; null if not Wasm. */
   policyWasm: Record<string, string | null>;
@@ -240,10 +294,12 @@ export interface AccountSnapshot {
   pinConfig: Record<number, PinTarget[]>;
   /** recipient_guard allowlist per rule id (from `get_recipients`). */
   recipients: Record<number, string[]>;
+  /** spending_limit configuration per rule id (from `get_spending_limit_data`). */
+  spendingLimits: Record<number, SpendingLimitInfo>;
   /**
-   * Address-typed arguments of each pinned function, read from the target's
-   * on-chain spec: `fnAddressArgs[target][fn]`. null: spec or function not found.
-   * Absent: not fetched (no argument warnings are produced).
+   * Address-typed arguments of each pinned function, read from the spec of
+   * every pinned Wasm: `fnAddressArgs[target][fn]`. null: spec or function not found.
+   * Absent: not fetched, which is reported as a gap.
    */
   fnAddressArgs?: Record<string, Record<string, AddressArg[] | null>>;
 }
@@ -263,28 +319,50 @@ export interface Finding {
   message: string;
 }
 
-export type WarningCode = "PINNED_FN_TAKES_ADDRESS" | "PINNED_FN_SPEC_UNAVAILABLE";
+export type WarningCode = "PINNED_FN_TAKES_ADDRESS" | "NO_SPENDING_LIMIT" | "UNRECOGNISED_POLICY";
 
-/** Not a configuration error: `ok` is unaffected. States what the pin does not constrain. */
+/** Not an unsafe configuration by itself: something the check can't rule out or the pin doesn't constrain. */
 export interface Warning {
   code: WarningCode;
   ruleId: number;
-  target: string;
-  fn: string;
+  target?: string;
+  fn?: string;
   message: string;
+}
+
+/**
+ * FAIL: an unsafe configuration was found.
+ * INCOMPLETE: none was found, but something couldn't be read, so one could have been missed.
+ * WARN: everything was read and nothing unsafe was found, but there are warnings to review.
+ * PASS: everything was read; no findings and no warnings.
+ */
+export type Verdict = "PASS" | "WARN" | "INCOMPLETE" | "FAIL";
+
+/** What a session key may do through one of its token rules. */
+export interface TokenRuleReport {
+  ruleId: number;
+  token: string;
+  recipients: string[] | null;
+  /** null: no recognised spending_limit policy on the rule. */
+  spendingLimit: SpendingLimitInfo | null;
 }
 
 export interface CheckOptions {
   pinWasm?: string[];
   recipientGuardWasm?: string[];
+  spendingLimitWasm?: string[];
 }
 
 export interface CheckResult {
+  verdict: Verdict;
+  /** Shorthand for verdict PASS or WARN. */
   ok: boolean;
   sessionRules: number[];
   sessionKeys: string[];
   pinnedTargets: string[];
+  tokenRules: TokenRuleReport[];
   findings: Finding[];
+  gaps: Gap[];
   warnings: Warning[];
 }
 
@@ -296,21 +374,39 @@ export interface CheckResult {
  * - any other CallContract rule of the key lacks an OZ recipient_guard, or the
  *   guard allows a recipient that is not a pinned target (D6).
  * Policies are recognised by Wasm hash, not by a caller-supplied address.
+ * INCOMPLETE when the snapshot has gaps, or when no rule has a recognised pin
+ * (there was nothing to check, or the pin is a build this SDK doesn't know).
  */
 export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckResult {
   const pinWasm = new Set(o.pinWasm ?? KNOWN_PIN_WASM);
   const rgWasm = new Set(o.recipientGuardWasm ?? KNOWN_RG_WASM);
   const isPin = (p: string) => pinWasm.has(s.policyWasm[p] ?? "");
   const isRg = (p: string) => rgWasm.has(s.policyWasm[p] ?? "");
+  const slWasm = new Set(o.spendingLimitWasm ?? KNOWN_SL_WASM);
+  const isSl = (p: string) => slWasm.has(s.policyWasm[p] ?? "");
   const isSelf = (r: RuleInfo) => r.type.kind === "CallContract" && r.type.contract === s.account;
 
   const findings: Finding[] = [];
   const sessionRules = s.rules.filter((r) => isSelf(r) && r.policies.some(isPin));
   const keys = new Set(sessionRules.flatMap((r) => r.signers));
   const targets = new Set<string>();
+  const gaps: Gap[] = [...s.gaps];
+  const warnings: Warning[] = [];
+  const tokenRules: TokenRuleReport[] = [];
+  const hasGap = (code: GapCode, ruleId: number) => gaps.some((g) => g.code === code && g.ruleId === ruleId);
+  if (sessionRules.length === 0) {
+    gaps.push({ code: "NO_PINNED_RULE", message: "no rule has a recognised CODEPIN pin: either no session key is installed, or the pin is a build this check doesn't know (--pin-wasm)" });
+  }
+  const unknownPolicies = (r: RuleInfo) => {
+    for (const p of r.policies) {
+      if (isPin(p) || isRg(p) || isSl(p) || !s.policyWasm[p]) continue;
+      warnings.push({ code: "UNRECOGNISED_POLICY", ruleId: r.id, message: `policy ${p} (Wasm ${s.policyWasm[p]}) is not one this check knows; what it does was not inspected` });
+    }
+  };
   for (const r of sessionRules) {
+    unknownPolicies(r);
     const cfg = s.pinConfig[r.id];
-    if (!cfg || cfg.length === 0) findings.push({ code: "PIN_NOT_CONFIGURED", ruleId: r.id, message: "pin installed but no config readable" });
+    if ((!cfg || cfg.length === 0) && !hasGap("PIN_CONFIG_UNREADABLE", r.id)) findings.push({ code: "PIN_NOT_CONFIGURED", ruleId: r.id, message: "the pin has no configuration for this rule" });
     for (const t of cfg ?? []) targets.add(t.contract);
     if (!isPin(r.policies[r.policies.length - 1])) {
       findings.push({ code: "PIN_NOT_LAST", ruleId: r.id, message: "the pin must be the last policy on its rule" });
@@ -327,7 +423,20 @@ export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckRes
     } else if (r.type.kind === "CallContract" && targets.has(r.type.contract)) {
       findings.push({ code: "KEY_HAS_TARGET_RULE", ruleId: r.id, message: `a session key has a direct rule for pinned target ${r.type.contract} (D2)` });
     } else if (r.type.kind === "CallContract") {
+      unknownPolicies(r);
       const rg = r.policies.filter(isRg);
+      const spendingLimit = s.spendingLimits[r.id] ?? null;
+      tokenRules.push({ ruleId: r.id, token: r.type.contract, recipients: s.recipients[r.id] ?? null, spendingLimit });
+      if (rg.length > 0 && !s.recipients[r.id] && !hasGap("RECIPIENTS_UNREADABLE", r.id)) {
+        gaps.push({ code: "RECIPIENTS_UNREADABLE", ruleId: r.id, message: "the recipient_guard's list was not read" });
+      }
+      if (!spendingLimit) {
+        if (r.policies.some(isSl)) {
+          if (!hasGap("SPENDING_LIMIT_UNREADABLE", r.id)) gaps.push({ code: "SPENDING_LIMIT_UNREADABLE", ruleId: r.id, message: "the spending limit was not read" });
+        } else {
+          warnings.push({ code: "NO_SPENDING_LIMIT", ruleId: r.id, message: `rule for ${r.type.contract} has no recognised spending limit: nothing caps how much the session key can move to the allowed recipients` });
+        }
+      }
       if (rg.length === 0) {
         findings.push({ code: "TOKEN_RULE_WITHOUT_RECIPIENT_GUARD", ruleId: r.id, message: `rule for ${r.type.contract} lets a session key call it directly without a recipient_guard` });
       } else {
@@ -339,34 +448,37 @@ export function checkSession(s: AccountSnapshot, o: CheckOptions = {}): CheckRes
       }
     }
   }
-  const warnings: Warning[] = [];
-  if (s.fnAddressArgs) {
-    for (const r of sessionRules) {
-      for (const t of s.pinConfig[r.id] ?? []) {
-        for (const fn of t.fns) {
-          const args = s.fnAddressArgs[t.contract]?.[fn];
-          if (args === null || args === undefined) {
-            warnings.push({ code: "PINNED_FN_SPEC_UNAVAILABLE", ruleId: r.id, target: t.contract, fn, message: `could not read the spec of ${t.contract}.${fn}; its arguments were not inspected` });
-          } else if (args.length > 0) {
-            const list = args.map((a) => `${a.name}: ${a.type}`).join(", ");
-            warnings.push({
-              code: "PINNED_FN_TAKES_ADDRESS",
-              ruleId: r.id,
-              target: t.contract,
-              fn,
-              message: `${fn} takes address arguments (${list}). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). The loss is bounded only by the token rule's spending limit.`,
-            });
-          }
+  const capped = tokenRules.length > 0 && tokenRules.every((t) => t.spendingLimit);
+  const cap = tokenRules.length === 0 ? "This key has no token rule." : capped ? "Its token rules' spending limits cap what it can move." : "At least one of its token rules has no readable spending limit, so nothing caps the loss.";
+  for (const r of sessionRules) {
+    for (const t of s.pinConfig[r.id] ?? []) {
+      for (const fn of t.fns) {
+        const args = s.fnAddressArgs?.[t.contract]?.[fn];
+        if (!args) {
+          gaps.push({ code: "PINNED_FN_SPEC_UNAVAILABLE", ruleId: r.id, message: `could not read ${fn} in the spec of every Wasm pinned for ${t.contract}; its arguments were not inspected` });
+        } else if (args.length > 0) {
+          const list = args.map((a) => `${a.name}: ${a.type}`).join(", ");
+          warnings.push({
+            code: "PINNED_FN_TAKES_ADDRESS",
+            ruleId: r.id,
+            target: t.contract,
+            fn,
+            message: `${fn} takes address arguments (${list}). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). ${cap}`,
+          });
         }
       }
     }
   }
+  const verdict: Verdict = findings.length ? "FAIL" : gaps.length ? "INCOMPLETE" : warnings.length ? "WARN" : "PASS";
   return {
-    ok: findings.length === 0,
+    verdict,
+    ok: verdict === "PASS" || verdict === "WARN",
     sessionRules: sessionRules.map((r) => r.id),
     sessionKeys: [...keys],
     pinnedTargets: [...targets],
+    tokenRules,
     findings,
+    gaps,
     warnings,
   };
 }

@@ -16,7 +16,7 @@ try {
   say("submit guarded", (await p.submit("guarded")).summary);
   await p.upgradeRouter("R1");
   await p.installSession();
-  say("check", (await p.check()).ok);
+  say("check", (await p.check()).verdict);
   say("session swap", (await p.sessionSwap()).summary);
   say("session steal", (await p.sessionSteal()).summary);
   await p.upgradeRouter("R2");

@@ -31,9 +31,10 @@ test("spec: address inside a struct or map is found (pin's own install params)",
   assert.ok(names.includes("install_params") && names.includes("smart_account"), names.join(","));
 });
 
-function snap(fnAddressArgs?: AccountSnapshot["fnAddressArgs"]): AccountSnapshot {
+function snap(fnAddressArgs: AccountSnapshot["fnAddressArgs"] = { ROUTER: { swap: [] } }): AccountSnapshot {
   return {
     account: "ACC",
+    gaps: [],
     rules: [
       { id: 0, type: { kind: "Default" }, signers: ["owner"], policies: [] },
       { id: 1, type: { kind: "CallContract", contract: "TOKEN" }, signers: ["k"], policies: ["RG", "SL"] },
@@ -42,22 +43,23 @@ function snap(fnAddressArgs?: AccountSnapshot["fnAddressArgs"]): AccountSnapshot
     policyWasm: { PIN: KNOWN_WASM.codepinPin, RG: KNOWN_WASM.ozRecipientGuardPolicy, SL: KNOWN_WASM.ozSpendingLimitPolicy },
     pinConfig: { 2: [{ contract: "ROUTER", wasmHashes: ["11".repeat(32)], fns: ["swap"] }] },
     recipients: { 1: ["ROUTER"] },
+    spendingLimits: { 1: { limit: 300n, periodLedgers: 17280 } },
     fnAddressArgs,
   };
 }
 
-test("checker: a pinned function with address arguments warns, and ok is unaffected", () => {
+test("checker: a pinned function with address arguments gives WARN, and ok stays true", () => {
   const r = checkSession(snap({ ROUTER: { swap: [{ name: "to", type: "Address" }] } }));
-  assert.equal(r.ok, true);
+  assert.deepEqual([r.verdict, r.ok], ["WARN", true]);
   assert.equal(r.findings.length, 0);
   assert.deepEqual(r.warnings.map((w) => [w.code, w.ruleId, w.target, w.fn]), [["PINNED_FN_TAKES_ADDRESS", 2, "ROUTER", "swap"]]);
   assert.match(r.warnings[0].message, /to: Address/);
-  assert.match(r.warnings[0].message, /spending limit/);
+  assert.match(r.warnings[0].message, /spending limits cap/);
 });
 
-test("checker: no address arguments, no warning; unreadable spec warns; not fetched, silent", () => {
+test("checker: no address arguments, no warning; unreadable spec is a gap", () => {
   assert.deepEqual(checkSession(snap({ ROUTER: { swap: [] } })).warnings, []);
-  assert.deepEqual(checkSession(snap({ ROUTER: { swap: null } })).warnings.map((w) => w.code), ["PINNED_FN_SPEC_UNAVAILABLE"]);
+  assert.deepEqual(checkSession(snap({ ROUTER: { swap: null } })).gaps.map((w) => w.code), ["PINNED_FN_SPEC_UNAVAILABLE"]);
   assert.deepEqual(checkSession(snap()).warnings, []);
 });
 

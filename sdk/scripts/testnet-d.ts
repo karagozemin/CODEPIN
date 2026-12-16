@@ -198,9 +198,9 @@ async function main() {
 
   const check = async (label: string) => {
     // The checker trusts policies by Wasm hash: give it the builds this run uses.
-    const snap = await fetchAccountSnapshot(net, relayer, account, [H.pin], [H.rg]);
-    const res = checkSession(snap, { pinWasm: [H.pin], recipientGuardWasm: [H.rg] });
-    say("check", label, res.ok, res.findings.map((f) => f.code));
+    const snap = await fetchAccountSnapshot(net, relayer, account, [H.pin], [H.rg], [H.sl]);
+    const res = checkSession(snap, { pinWasm: [H.pin], recipientGuardWasm: [H.rg], spendingLimitWasm: [H.sl] });
+    say("check", label, res.verdict, res.findings.map((f) => f.code));
     return json({ ...res, rules: snap.rules });
   };
   log.check_after_install = await check("after install");

@@ -262,13 +262,16 @@ export class Playground {
 
   /** The checker trusts policies by Wasm hash: give it the builds this world uses. */
   private checkOpts() {
-    return { pinWasm: [this.h.pin], recipientGuardWasm: [this.h.rg] };
+    return { pinWasm: [this.h.pin], recipientGuardWasm: [this.h.rg], spendingLimitWasm: [this.h.sl] };
   }
 
   async check() {
-    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg]);
+    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg], [this.h.sl]);
     const res = checkSession(snap, this.checkOpts());
-    this.ev("check", res.ok, res.ok ? "codepin check: OK" : `codepin check: ${res.findings.length} finding(s)`, undefined, [...res.findings.map((f) => `${f.code}: ${f.message}`), ...res.warnings.map((w) => `warning ${w.code} (${w.fn}): ${w.message}`)]);
+    this.ev("check", res.ok, `codepin check: ${res.verdict}`, undefined, [
+      ...res.tokenRules.map((t) => `token rule ${t.ruleId}: ${t.spendingLimit ? `spending limit ${t.spendingLimit.limit} per ${t.spendingLimit.periodLedgers} ledgers` : "no recognised spending limit"}`),
+      ...[...res.findings, ...res.gaps, ...res.warnings].map((x) => `${x.code}: ${x.message}`),
+    ]);
     return res;
   }
 
@@ -310,7 +313,7 @@ export class Playground {
 
   /** Session rules, session keys and orphan token rules as read from the ledger now. */
   async sessionView(formerKeys: string[] = []) {
-    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg]);
+    const snap = await fetchAccountSnapshot(this.net, this.payer, this.c.account, [this.h.pin], [this.h.rg], [this.h.sl]);
     const res = checkSession(snap, this.checkOpts());
     return { snapshot: snap, check: res, orphans: orphanTokenRules(snap, formerKeys, this.checkOpts()) };
   }

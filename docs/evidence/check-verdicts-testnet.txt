@@ -1,0 +1,41 @@
+# codepin check verdicts on testnet accounts (read-only), test log D2.35. 2026-12-16T01:50:49Z
+
+$ codepin check CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P --source G…
+account CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P: 3 rules, session rules [2], pinned targets [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6], read at ledgers 6272439-6272439
+token rule 1 for CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS: spending limit 300 (smallest units) per 17280 ledgers (about 24 h); recipients [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6]
+WARN PINNED_FN_TAKES_ADDRESS (rule 2): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). Its token rules' spending limits cap what it can move.
+VERDICT WARN
+exit 0
+
+$ codepin check CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH --source G…
+account CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH: 3 rules, session rules [2], pinned targets [CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM], read at ledgers 6272440-6272440
+token rule 1 for CCHUN6E2T5XFB7HR5JDPZKC26Q7QZRYGF4Y4RLGZKPIABXIISMB4ETAN: spending limit 300 (smallest units) per 17280 ledgers (about 24 h); recipients [CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM]
+WARN PINNED_FN_TAKES_ADDRESS (rule 2): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). Its token rules' spending limits cap what it can move.
+VERDICT WARN
+exit 0
+
+$ codepin check CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS --source G…
+account CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS: 0 rules, session rules [], pinned targets [], read at ledgers 6272440-6272441
+INCOMPLETE RULE_COUNT_UNREADABLE: could not read how many rules CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS has; is it an OpenZeppelin smart account?
+INCOMPLETE NO_PINNED_RULE: no rule has a recognised CODEPIN pin: either no session key is installed, or the pin is a build this check doesn't know (--pin-wasm)
+VERDICT INCOMPLETE
+exit 3
+
+$ codepin check CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P --source G… --sl-wasm ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+account CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P: 3 rules, session rules [2], pinned targets [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6], read at ledgers 6272441-6272441
+token rule 1 for CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS: spending limit none recognised; recipients [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6]
+WARN UNRECOGNISED_POLICY (rule 1): policy CCGVI6JDNQWNPHHA62NZAHQXVAYNJNR2G2URPXYJR6552YHQOHGF44XW (Wasm 566bb5e10522298ac4a2be87bb9ba2e604fa4974499bbe3d420361275534790b) is not one this check knows; what it does was not inspected
+WARN NO_SPENDING_LIMIT (rule 1): rule for CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS has no recognised spending limit: nothing caps how much the session key can move to the allowed recipients
+WARN PINNED_FN_TAKES_ADDRESS (rule 2): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). At least one of its token rules has no readable spending limit, so nothing caps the loss.
+VERDICT WARN
+exit 0
+
+$ codepin check CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P --source G… --rg-wasm ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+account CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P: 3 rules, session rules [2], pinned targets [CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6], read at ledgers 6272442-6272442
+token rule 1 for CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS: spending limit 300 (smallest units) per 17280 ledgers (about 24 h); recipients []
+FAIL TOKEN_RULE_WITHOUT_RECIPIENT_GUARD (rule 1): rule for CBDMIKZV2KQLXFV7FA5EEVBUHGNCVJFVXP7LYXZPZVSX2RCAZIYRPNCS lets a session key call it directly without a recipient_guard
+WARN UNRECOGNISED_POLICY (rule 1): policy CDTH2QJRTZGSOII25FC566FZQJW3ISMZ7CQWNBUH7S64BELWSQFGCZ2R (Wasm 00f88ab35bd05e3d9ad94c508cb9cbca5d0344e23d8654747ddbe9a4925dd3d9) is not one this check knows; what it does was not inspected
+WARN PINNED_FN_TAKES_ADDRESS (rule 2): swap takes address arguments (user: Address, token_in: Address, token_out: Address). The pin does not constrain arguments: a session key can pass any address here, for example a recipient other than the account, and any amount or minimum (such as min_out = 0). Its token rules' spending limits cap what it can move.
+VERDICT FAIL
+exit 1
+

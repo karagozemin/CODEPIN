@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.34)
+## Summary (as of D2.35)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -1285,3 +1285,37 @@ Date: 2026-12-16. `sdk/scripts/verify-onchain.ts` now fetches the envelopes of t
 The router was replaced at 14:12:58 (ledger 6264065, `af474df4…`), so both ran after the upgrade. The first one's footprint names R1's code and not R2's, which is the on-chain trace of its having been prepared before the upgrade. The footprint is part of the transaction, not of the account's authorization entry.
 
 Raw envelopes and diagnostic events of the key transactions are saved in `docs/evidence/tx-xdr.json` (`sdk/scripts/save-tx-xdr.ts`), because RPC keeps diagnostics for only about 7 days. `sdk/test/tx-evidence.test.ts` repeats the comparison offline and checks that it catches a different entry. SDK suite: 32 of 32.
+
+### D2.35 Checker verdicts, snapshot completeness and a stricter installer
+
+Date: 2026-12-16. SDK only; the contracts are unchanged.
+
+**What was wrong.** `codepin check` printed `OK` in cases where it had not seen everything:
+- if the account's rule counter couldn't be read (for example, a contract that isn't an OZ account), it saw zero rules and passed;
+- any simulation error while reading a rule was taken to mean "rule removed";
+- a token rule with no spending limit was not mentioned, and neither was an unknown policy;
+- argument types were read from the code the target runs now, not from the pinned code.
+
+**Now.**
+- The last line is a verdict: PASS, WARN, INCOMPLETE or FAIL (exit codes 0, 0, 3, 1). FAIL wins over INCOMPLETE, and INCOMPLETE over WARN.
+- A rule id is skipped only on the account's own `#3000` `ContextRuleNotFound`. The number of rules read must equal `get_context_rules_count`. Anything unreadable is listed as a gap and makes the verdict INCOMPLETE. So does finding no recognised pin.
+- Each token rule's spending limit, period and recipients are reported. A missing limit and an unrecognised policy are warnings.
+- Pinned functions' arguments are read from each pinned Wasm, by hash.
+- The installer refuses a token rule without a spending limit unless the plan says `unlimitedSpending: true`. It also refuses limits or periods that aren't positive.
+
+**Testnet, read-only** (`docs/evidence/check-verdicts-testnet.txt`):
+
+| Account | Options | Verdict | Why |
+|---|---|---|---|
+| `CDRMJHE6…WA2P` (D2.32) | default | WARN, exit 0 | limit 300 per 17,280 ledgers; `swap` takes address arguments |
+| `CC2KFRNX…5ECH` (D2.20) | default | WARN, exit 0 | same |
+| the guard contract, not an account | default | INCOMPLETE, exit 3 | rule count unreadable; no pin |
+| `CDRMJHE6…WA2P` | spending-limit hash set to an unknown value | WARN, exit 0 | unrecognised policy; no recognised limit |
+| `CDRMJHE6…WA2P` | recipient-guard hash set to an unknown value | FAIL, exit 1 | token rule without a recognised recipient guard |
+
+PASS is covered only by unit tests: every testnet session pins `swap`, which takes addresses, so it gets WARN. A full playground run on a fresh testnet account (`CBLOD5NU…XGCI`) gave verdict WARN and the same swap outcomes as before.
+
+**Limits.** The reads are not atomic: the checker prints the ledger range it read, and a rule could change during or after it. Earlier log entries that say "checker OK" used the old output.
+
+SDK suite: 40 of 40 (`sdk/test/session.test.ts`, `spec.test.ts`, `chain.test.ts`).
+

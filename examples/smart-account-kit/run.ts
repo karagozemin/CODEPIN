@@ -249,10 +249,10 @@ async function main() {
   say("session swap", sr.ok ? "SUCCESS" : "FAILED", sr.hash);
 
   // 4b. codepin check on the account (the CLI, with this world's policy hashes).
-  const snap = await fetchAccountSnapshot(net, payer, c.account, [pin.wasm], [h.rg]);
-  out.check = checkSession(snap, { pinWasm: [pin.wasm], recipientGuardWasm: [h.rg] });
+  const snap = await fetchAccountSnapshot(net, payer, c.account, [pin.wasm], [h.rg], [h.sl]);
+  out.check = checkSession(snap, { pinWasm: [pin.wasm], recipientGuardWasm: [h.rg], spendingLimitWasm: [h.sl] });
   const sdkDir = new URL("../../sdk/", import.meta.url).pathname;
-  out.checkCli = execFileSync("npx", ["tsx", "src/cli.ts", "check", c.account, "--source", payer.publicKey(), "--pin-wasm", pin.wasm, "--rg-wasm", h.rg], { cwd: sdkDir, encoding: "utf8" }).trim().split("\n");
+  out.checkCli = execFileSync("npx", ["tsx", "src/cli.ts", "check", c.account, "--source", payer.publicKey(), "--pin-wasm", pin.wasm, "--rg-wasm", h.rg, "--sl-wasm", h.sl], { cwd: sdkDir, encoding: "utf8" }).trim().split("\n");
 
   // 5. D4 on the kit's v0.8.0 account: the router is replaced, and the session key's
   //    swap must be rejected by the pin (#4106) before the router's new code runs.
@@ -296,7 +296,7 @@ async function main() {
   out.contracts = c;
   out.wasm = h;
   out.txs = ops.txLog;
-  console.log(JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(out, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2));
 }
 
 main().catch((e) => {

@@ -392,7 +392,7 @@
      "outcome": "neutral",
      "tx": "a60a5f70953b1736c388d3b37bac50027c7314bbe57a1065174a5c0504e6bdc4",
      "status": "SUCCESS",
-     "detail": "checker OK again",
+     "detail": "checker reports no findings again",
      "ledger": 6254591,
      "closedAt": "2026-12-15T01:03:28Z"
     },
