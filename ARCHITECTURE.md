@@ -19,6 +19,8 @@ Two things are not covered:
 
 The exposure lasts from signing until the entry is used or expires. It matters most when that time is long: multisig signatures collected over hours or days, entries held by a relayer or sponsor, and standing session keys.
 
+**Short expiry is the baseline.** A signature that expires soon leaves little time for the code to change, and that is probably enough for most cases ([design input](docs/design-input.md)). CODEPIN complements it where an authorization has to stay valid for longer. Use both: expiry limits when an entry can run, and the hash limits what code it can run on.
+
 ### Actors
 
 | Actor | What they can do | Example in the tests |
@@ -312,6 +314,7 @@ A Content Security Policy limits connections to the app's own host, the testnet 
 | **A. Custom account** | A modified OpenZeppelin account with an `execute_pinned` function | Not built, so not measured. It would need users to adopt a new account contract |
 | **B. Guard** | A separate stateless contract that checks, then calls | **Shipped** for one-off signatures. The hash is signed, and only host code runs between the check and the call |
 | **C. Callee-side policy** | A policy on the account's rule for the target, run during the target's `require_auth` | **Rejected.** Malicious code can show the approved hash first (R2; section 2) |
+| **On-chain collection with invoker auth** | Signers approve in a contract on chain. That contract checks the executable, then calls the target and authorizes as the caller | Not built. Suggested by Dmytro ([design input](docs/design-input.md)). Like the guard, it checks before the call. But the collecting contract itself must hold the authority, and each approval becomes a transaction. CODEPIN works with the off-chain signatures of an existing account |
 | **D. Pin policy on `execute`** | A policy on an unmodified account's own `execute` rule | **Shipped** for session keys, with an installer and a checker, because its safety depends on the account's configuration |
 
 B and D cover different cases. B binds the hash to a signature, which suits a person or a multisig approving one action. D binds it to configuration, which suits a key that acts repeatedly without its owner. The full record, including the conditions under which D ships, is in [`docs/ab-decision.md`](docs/ab-decision.md).
@@ -320,4 +323,10 @@ B and D cover different cases. B binds the hash to a signature, which suits a pe
 
 **Related work.** We are not aware of prior Stellar tooling that pins the callee's executable inside the signed authorization. It complements spending-limit policies rather than replacing them: a spending limit bounds how much can be spent, whatever code receives it, while CODEPIN bounds which code can run, whatever the amount.
 
-**Future work.** A protocol-level version would bind an authorization to the target's Wasm hash as of the start of the transaction (ecosystem feedback). Checking the executable at `require_auth` time inside the host would not be enough, for the reason in section 2.
+### Protocol-level routes
+
+CODEPIN builds none of these.
+
+- **An executable hash in the signed invocation.** Judged not safe today in the [feedback we received](docs/design-input.md): a contract can fake an update inside its own frame, so a host check at `require_auth` time would fail for the reason in section 2.
+- **The Wasm hash as of the start of the transaction.** An idea Dmytro floated in the same feedback. It would help only immediate operations. It is an open question, and not our proposal.
+- **A custom signature payload.** [CAP-90 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0090.md) would let an account require extra signed data and read it in `__check_auth`. Open question: could that payload carry an executable hash, so that a check on the account's own `execute` is bound to the signature instead of to configuration? We haven't tested this. For a direct call to the target, the account would still read the hash too late (section 2).
