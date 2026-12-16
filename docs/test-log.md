@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.40)
+## Summary (as of D2.41)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -44,7 +44,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
-| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; passkey on a physical device NOT RUN) | D2.39, D2.40 |
+| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID) | D2.39, D2.40, D2.41 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1412,3 +1412,18 @@ Date: 2026-12-16. The app is hosted on Vercel at https://codepin-nu.vercel.app/.
 Before the hosted run, the test waited until the site served the same entry file as the local build. App unit tests: 12 of 12. SDK suite: 44 of 44.
 
 **Not tested:** a passkey on a physical device, Safari and Firefox.
+
+### D2.41 Walkthrough by hand with Touch ID, on the hosted app (testnet)
+
+Date: 2026-12-16. The project owner completed the walkthrough on https://codepin-nu.vercel.app/ in Chrome on a Mac and approved the passkey prompts with Touch ID. Two things rest on the owner's report: the use of Touch ID and the final screen ("It doesn't fit.", balance 900.00 TUSD, seen in a screenshot that isn't published). The transactions were then looked up on testnet from the router's address. This was the version before the transaction list (D2.40).
+
+| Closed at (UTC) | What | Result on chain | Tx |
+|---|---|---|---|
+| 04:23:53 | Passkey wallet `CBOZSSELYKOMHMG7JXDKNHBOPXWGEJTRXEH5GTGRHYZERIKDIMJTMPTU` deployed | success | `165ed72cf9f767ba67c7b301a3f048ae4116532abf2d3bd4ae681f08e7a4ee00` |
+| 04:24:48 | Code of router `CAZVFHJ5X6UQBU3M2K4RAHLNGCFYRDIESWJXFKJ7252IGYPFLSVI2IRM` replaced | success | `dc455d30b3fd5d4e7feb1eb2a6c24d3cd67ec442b5df544f94315f82157b1b2c` |
+| 04:24:58 | Normal signature sent | success: 100 TUSD to the router, no other token movement | `e3d7de5a3cb9bfa98a90a61b9ea27b0dd74236056d4910133d7e313c666eed88` |
+| 04:25:08 | Pinned signature sent | failed: the first contract error is #1 from the guard, and the router's `swap` didn't start | `6c4f5bc1a3994a9bcc5a341386f1b026a163dc55c6ab61217a4749b57d2bbe74` |
+
+From the wallet's deployment to the refusal: 75 seconds.
+
+**Not tested:** other devices and authenticators, Safari and Firefox.
