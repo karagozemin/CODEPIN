@@ -1,3 +1,5 @@
+<img src="codepin.png" width="140" alt="CODEPIN logo: a black bird holding a yellow key in its beak">
+
 # CODEPIN
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)

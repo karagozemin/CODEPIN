@@ -33,8 +33,9 @@ button, input, select { font: inherit; color: inherit; }
 .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 
 .stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
-.logo svg { width: 24px; height: 24px; fill: var(--ink); } .logo .k { fill: var(--gold); transition: transform .35s var(--ease); } .logo:hover .k { transform: translateY(2px); }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 750; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
+/* the brightness lifts the picture's background onto --bg, so no square shows */
+.logo img { filter: brightness(1.016); display: block; width: 44px; height: 44px; margin: -6px 0; border-radius: 10px; transition: transform .35s var(--ease); } .logo:hover img { transform: rotate(-6deg); }
 
 /* entry page */
 .home { position: relative; z-index: 1; pointer-events: none; }

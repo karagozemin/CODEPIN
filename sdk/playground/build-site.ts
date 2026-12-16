@@ -71,6 +71,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(out, { recursive: true });
   writeFileSync(`${out}/index.html`, html);
   copyFileSync(here("./style.css"), `${out}/style.css`);
+  copyFileSync(here("./logo.png"), `${out}/logo.png`);
   copyFileSync(here("./recorded.json"), `${out}/recorded.json`);
   copyFileSync(here("../../deployments/testnet.json"), `${out}/deployments.json`);
   const txs = recorded.runs.flatMap((r) => r.steps.filter((s) => s.tx)).length;

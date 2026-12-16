@@ -15,6 +15,7 @@ const page = () => readFileSync(new URL("./index.html", import.meta.url));
 const STATIC: Record<string, [URL, string]> = {
   "/recorded.json": [new URL("./recorded.json", import.meta.url), "application/json; charset=utf-8"],
   "/recorded-view.js": [new URL("./recorded-view.js", import.meta.url), "text/javascript; charset=utf-8"],
+  "/logo.png": [new URL("./logo.png", import.meta.url), "image/png"],
   "/style.css": [new URL("./style.css", import.meta.url), "text/css; charset=utf-8"],
   "/deployments.json": [new URL("../../deployments/testnet.json", import.meta.url), "application/json; charset=utf-8"],
 };

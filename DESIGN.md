@@ -18,6 +18,10 @@ Three colours carry meaning, everywhere:
 
 Never use yellow for a warning about someone else's action, or red as decoration.
 
+## Logo
+
+`codepin.png` at the repo root is the original. The app and the evidence page use it only scaled down (`app/public/logo.png`, `app/public/logo-512.png`, `sdk/playground/logo.png`), on its own light background with rounded corners. Don't redraw, recolour or crop it. In the app, CSS brightens it by 1.6% so that its background meets the page colour. Next to the name it is 44 px in the app and 56 px on the evidence page.
+
 ## Colour
 
 | Token | Value | Use |
