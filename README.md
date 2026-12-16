@@ -12,7 +12,7 @@
 
 > **For judges**
 > - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
-> - **One-command demo:** `make app` in a clone, with only Node.js installed. See [How to run](#how-to-run).
+> - **One-command demo:** `make app` in a clone. It needs only Node.js and `make`. See [How to run](#how-to-run).
 > - **Check the evidence:** `make verify-onchain`. The treasury pair: [normal signature, 100 IN lost](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) and [CODEPIN signature, refused](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b).
 > - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [Why it's new](#why-its-new). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
 > - **Code quality:** [CI](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml), [tests](tests/tests), [invariants with their tests](ARCHITECTURE.md#6-invariants), [known limitations](ARCHITECTURE.md#7-known-limitations).
@@ -28,9 +28,9 @@ It has two parts:
 - **Guard**, for one-off signatures. The expected hash is part of what you sign.
 - **Session pin**, for session keys on OpenZeppelin smart accounts. The approved hash is in the account's rules, and the key's call is refused if the contract's code doesn't match it at the check.
 
-Both are deployed on testnet from an attested CI build. The guard was tested there with a 2-of-3 test treasury: same swap, same upgrade. The normal signature lost 100 test tokens; the CODEPIN signature was refused. The session pin was tested separately (D4). What CODEPIN does not cover is listed [below](#what-codepin-does-not-protect).
+Both are deployed on testnet from an attested CI build. The guard was tested with a 2-of-3 test treasury ([below](#the-treasury-run)); the session pin separately (D4). What CODEPIN does not cover is listed [below](#what-codepin-does-not-protect).
 
-## In 30 seconds
+## The treasury run
 
 A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved a swap of 100 IN for at least 190 OUT, the router's code was replaced with a malicious version, and signer 2 signed 30 minutes later. The same swap was proposed twice, once each way, and each proposal was signed separately.
 
@@ -128,7 +128,7 @@ Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [
 |---|---|---|---|
 | 1. Rebuild | `make verify-build STELLAR=/path/to/stellar` (stellar-cli 30.0.1 exactly) | The deployed guard and pin are built from this source, without trusting GitHub | That the source is safe |
 | 2. Attestation | `stellar contract info build --contract-id <C…> --network testnet` (stellar-cli 30 or newer) | Which commit and CI run built each deployed contract, according to GitHub | Anything if you don't trust GitHub |
-| 3. Transactions | `make verify-onchain` (Node.js only) | The listed transactions ended as this repo says. For 12 key ones, also which tokens moved and which contract refused | Anything else about a transaction |
+| 3. Transactions | `make verify-onchain` (needs only Node.js and `make`) | The listed transactions ended as this repo says. For 12 key ones, also which tokens moved and which contract refused | Anything else about a transaction |
 
 | Contract (testnet) | ID |
 |---|---|
@@ -143,7 +143,7 @@ Wasm hashes, attestations, the measured claims with their transactions, and two 
 git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
 ```
 
-This installs the packages and serves the web app on http://localhost:5175, against testnet. It needs Node.js 22.12 or newer, `make`, and a browser with passkeys. No environment variables are needed.
+This installs the packages and serves the web app on http://localhost:5175, against testnet. It needs only Node.js (22.12 or newer) and `make`, and a browser with passkeys to use the app. No environment variables are needed.
 
 Measured once on a Mac with an empty npm cache, the page was up 37 seconds after the command started: 18 for the clone, 19 for the install and start. The clone time depends on your connection. The [end-to-end test](e2e/app.e2e.ts) then passed on that clone, 39 of 39 checks (test log D2.45). `--depth 1` leaves out the git history; `git fetch --unshallow` adds it.
 
@@ -152,7 +152,7 @@ The other commands also need Rust (rustup installs the pinned 1.95.0), stellar-c
 ```bash
 make demo             # playground without passkeys, on http://127.0.0.1:5173 (testnet)
 make test             # Rust tests with real Ed25519 signatures, SDK and app tests, guard import check
-make verify-onchain   # re-check the testnet evidence (needs only Node.js)
+make verify-onchain   # re-check the testnet evidence (needs only Node.js and make)
 ```
 
 Optional variables: `STELLAR` (path to the stellar-cli to build with) and `PORT` (the playground's port). Only two scripts that record new testnet evidence need a secret key; they are in [`docs/development.md`](docs/development.md), with the pinned versions and the [smart-account-kit example](examples/smart-account-kit). The contracts in `fixtures/` are test code, and some are deliberately unsafe; don't copy them.
@@ -174,7 +174,7 @@ New code never gets more authority than the signed call tree contains, with or w
 
 Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said what, and what changed: [`docs/design-input.md`](docs/design-input.md).
 
-- **Tyler van der Hoeven** (kalepail), SDF: his probe showed how a check on the callee's side can be fooled, so the check moved to the caller's side.
+- **Tyler van der Hoeven** (kalepail), SDF: his probe showed how a check on the callee's side can be fooled, so the check moved to the caller's side. He also reviewed the [smart-account-kit example](examples/smart-account-kit) on testnet and pointed out a wrong explanation, since fixed (D2.44). At his request, [stellar/smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51) was opened.
 - **Alex Mootz** (mootz12), SDF, co-author of CAP-85: he didn't see a real DAO risk today, so the focus moved from governance to pending smart-account authorizations.
 - **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits, so the guarantee covers only operations that finish inside the transaction.
 - **Jacob Lindahl**, formerly at Templar Protocol: pointed out that the risk is real when signing and upgrading are in different hands, so the threat model starts from that split.
@@ -185,6 +185,15 @@ Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said
 - A submission for Stellar Hacks: Full Orbit. Deployed on testnet only and not audited; don't use it on mainnet.
 - Both parts are built: the guard (design B) and the session pin (design D). Why these two: [`docs/ab-decision.md`](docs/ab-decision.md).
 - [`docs/test-log.md`](docs/test-log.md) is the source of all results, with commands, contract IDs and transaction hashes. Anything not in the test log is not a result.
+
+## What's next
+
+Plans only; none of this is built.
+
+- **Session keys in smart-account-kit:** sign `execute` through the kit, if [#51](https://github.com/stellar/smart-account-kit/issues/51) leads to a way to do it.
+- **OpenZeppelin:** open the suggested issue on their repository.
+- **Clear signing:** explore whether clear-signing descriptors, which a [draft proposal](https://github.com/orgs/stellar/discussions/2026) binds to a contract's Wasm hash, could use the same pin.
+- **Mainnet:** only after an audit.
 
 ## Timeline
 

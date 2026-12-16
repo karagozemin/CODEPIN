@@ -19,7 +19,7 @@ Everyone below agreed to be named. Roles are as shown on the Stellar Discord. Wh
 
 **Later:** Reviewed the smart-account-kit example on testnet (Dec 16, 2026). He pointed out two things:
 - Our explanation of why the kit signs the guarded call was inaccurate. Fixed in [`30d2818`](https://github.com/karagozemin/CODEPIN/commit/30d2818) (test log D2.44).
-- The kit's `signAuthEntryWithSigners` refuses `execute`, so it can't sign a session key's call through the pin. The example signs that entry with the CODEPIN SDK instead. We opened an issue in the kit's repository: [#51](https://github.com/stellar/smart-account-kit/issues/51).
+- The kit's `signAuthEntryWithSigners` refuses `execute`, so it can't sign a session key's call through the pin. The example signs that entry with the CODEPIN SDK instead. At his request, an issue was opened in the kit's repository: [#51](https://github.com/stellar/smart-account-kit/issues/51).
 
 Earlier public evidence of the need: he opened [stellar-protocol discussion #1595](https://github.com/stellar/stellar-protocol/discussions/1595) in December 2024, asking for a way to determine whether a contract has been upgraded.
 
