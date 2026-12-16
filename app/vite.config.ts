@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// Published at /CODEPIN/app/ next to the evidence pages; relative URLs work anywhere.
+// Relative URLs, so the build works at any path (Vercel, or a subfolder of a static host).
 export default defineConfig({
   base: "./",
   plugins: [react()],

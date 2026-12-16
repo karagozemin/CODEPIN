@@ -6,7 +6,7 @@ import shared from "../../../deployments/testnet-app.json";
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const PASSPHRASE = Networks.TESTNET;
 export const EXPLORER = "https://stellar.expert/explorer/testnet";
-export const EVIDENCE_URL = "../";
+export const EVIDENCE_URL = "https://karagozemin.github.io/CODEPIN/";
 export const REPO_URL = "https://github.com/karagozemin/CODEPIN";
 
 /** CI-built, attested CODEPIN contracts. */
