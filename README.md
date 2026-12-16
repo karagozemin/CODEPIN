@@ -132,6 +132,14 @@ const entry = await signOzAuthEntry({
 
 Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [entry])`. The imports are in the [package README](sdk/README.md). CI compiles and tests this code ([`examples/guarded-call`](examples/guarded-call/guarded-call.ts)), and it ran on testnet with the package installed from npm (D2.46). For passkeys, see the [smart-account-kit example](examples/smart-account-kit).
 
+**To see it run**, start in an empty folder. The [quickstart](examples/quickstart/quickstart.mjs) makes funded testnet accounts and test contracts, sends a guarded swap, replaces the router's code, and shows the guard refusing the swap you had already signed. It takes about a minute and needs no keys (D2.48):
+
+```bash
+npm install codepin-sdk
+curl -O https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quickstart/quickstart.mjs
+node quickstart.mjs
+```
+
 ## Built on what Stellar shipped
 
 - **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified, in the tests and the treasury run. Accounts made with `smart-account-kit` run v0.8.0; what was tested on them is in the test log (D2.30, D2.32, D2.39).
@@ -236,7 +244,7 @@ More detail: [`docs/timeline.md`](docs/timeline.md).
 contracts/    codepin-guard and codepin-pin, the two on-chain parts
 sdk/          TypeScript SDK, the codepin check CLI, testnet scripts and the playground
 app/          web app (testnet)
-examples/     a guarded call with the SDK, and a smart-account-kit wallet
+examples/     a quickstart, a guarded call with the SDK, and a smart-account-kit wallet
 tests/        Rust tests with real signatures and explicit authorization trees
 e2e/          end-to-end test of the web app in Chrome
 fixtures/     test-only contracts, some deliberately unsafe

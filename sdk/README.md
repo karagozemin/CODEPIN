@@ -17,6 +17,17 @@ npm install codepin-sdk
 
 It needs Node.js 22.12 or newer. It is an ES module and is tested with `@stellar/stellar-sdk` 17.4.0, which it installs at exactly that version. In a browser, provide a global `Buffer`.
 
+## Quickstart
+
+In the folder where you installed the package:
+
+```bash
+curl -O https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quickstart/quickstart.mjs
+node quickstart.mjs
+```
+
+[The script](https://github.com/karagozemin/CODEPIN/blob/main/examples/quickstart/quickstart.mjs) makes funded testnet accounts and test contracts, sends a guarded swap, replaces the router's code, and shows the guard refusing the swap you had already signed. It takes about a minute and needs no keys.
+
 ## Sign a guarded call
 
 This signs a swap of 100 in for at least 190 out. It holds only while the router runs the code you reviewed:

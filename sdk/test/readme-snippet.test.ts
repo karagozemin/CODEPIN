@@ -36,3 +36,13 @@ test("the README's snippet signs guard.call with the expected hash, and the swap
   const transfer = node(swap.subInvocations[0]);
   assert.deepEqual([transfer.at, transfer.fn, transfer.args], [tokenIn, "transfer", [account, router, 100n]]);
 });
+
+test("examples/quickstart imports only codepin-sdk, the Stellar SDK it installs, and names the package exports", async () => {
+  const src = read("../../examples/quickstart/quickstart.mjs");
+  const names = src.match(/import \{([^}]*)\} from "codepin-sdk"/)![1].split(",").map((n) => n.trim()).filter(Boolean);
+  const sdk: Record<string, unknown> = await import("../src/index.js");
+  assert.ok(names.length > 5);
+  assert.deepEqual(names.filter((n) => !(n in sdk)), []);
+  const froms = [...src.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(froms, ["codepin-sdk", "@stellar/stellar-sdk"]);
+});

@@ -31,6 +31,9 @@ const ITEMS: [string, xdr.LedgerKey][] = [
   ["pin Wasm", code(d.pin.wasm)],
   ["fx-router R1 Wasm", code("17946cea4aa903fed859280613255e75ed7dfe548f452e6dc6303ef701f3fff6")],
   ["fx-router R2 Wasm", code("7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879")],
+  // Used by examples/quickstart
+  ["OZ account example Wasm", code("0f9489e1a2cd45ef90bbaf38b8b3d439f1aced270224bbfe37985f3435ae69d3")],
+  ["OZ Ed25519 verifier example Wasm", code("7b813eae23b0f181ab813c77cf78585249cd5f23ac14da3ab56e57cf602d4e0d")],
   ["OZ recipient_guard Wasm (CI build)", code(KNOWN_RG_WASM[0])],
   ["OZ spending_limit Wasm (CI build)", code(KNOWN_SL_WASM[0])],
   ["app: shared recipient_guard instance", instance(app.recipientGuard.id)],

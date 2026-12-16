@@ -10,7 +10,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.46)
+## Summary (as of D2.48)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -48,6 +48,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
 | Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID). One later automated run failed at revoking the key; the next three passed | D2.39, D2.40, D2.41, D2.42, D2.45 |
 | npm package `codepin-sdk` 0.1.0 | installed from npm in an empty folder, the README's guarded swap runs on the reviewed code and fails with #1 after the router is replaced | n/a | CONFIRMED | D2.46 |
+| Quickstart | from an empty folder with only the npm package: a guarded swap succeeds; after another account replaces the router's code, the next one, already signed, fails with #1 | n/a | CONFIRMED (two runs) | D2.48 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1561,3 +1562,34 @@ Date: 2026-12-16.
 `npx codepin-sdk check` also ran from the installed package. It reported INCOMPLETE, as it should: this account has no session key.
 
 Output: `docs/evidence/npm-package-testnet.json`. The session-key functions were not run from the npm package.
+
+### D2.47 Fixes after the second independent review
+
+Date: 2026-12-16.
+
+**Attestation lookup.** Every CI run that builds the same bytes adds an attestation, newest first, 30 per page. The lookup read only the first page and reported the first match. By now 49 attestations match each contract, so the first page no longer includes commit `8e435cc`, which the contracts were deployed from.
+- The lookup now reads every page, lists all matching commits and requires the deployed one.
+- The output and the docs say that it reads the provenance statement, and that `gh attestation verify` is the full check, with the signature.
+- The web app shows the deployed commit for the guard and the pin, and how many other builds gave the same code.
+
+**`make verify-onchain` (testnet, read-only).** It now ends with where each result came from. In this run everything matched, and nothing was taken from the saved copies: contract code and transaction errors came from RPC, outcomes and token movements from Horizon, provenance statements from GitHub. Output: `docs/evidence/verify-onchain.json`.
+
+**Makefile.** The Wasm now depends on the sources of the contracts and fixtures. Before, `make test` built it only when it was missing, so after a contract change it would have tested the old Wasm. Dry runs: with nothing changed, `make -n test` schedules no build; `make -n -W contracts/codepin-guard/src/lib.rs test` schedules `./scripts/build-fixtures.sh` before the tests.
+
+### D2.48 Quickstart from an empty folder (testnet)
+
+Date: 2026-12-16.
+
+`examples/quickstart/quickstart.mjs`, run with Node.js 24.22.2 in an empty folder after `npm install codepin-sdk`, which installed version 0.1.0 and `@stellar/stellar-sdk` 17.4.0. It was copied there from this repository; nothing else was. It makes its own keys, funds two with friendbot, and creates the account, verifier, router and tokens, from code already on testnet. It ends with an error unless the guard refuses with #1.
+
+| Step | Run 1 | Run 2 |
+|---|---|---|
+| Guarded swap while the router runs the signed code | SUCCESS `28dae8a5c9045d39cf2cf1a164293f287b99a7080e33dac13c6913c229df37bd` | SUCCESS `edae5993aa945987435c2a9baaed44efaf99c47696772f6618215336f4ebcc27` |
+| Another account replaces the router's code | SUCCESS `8508f32afcd949abd52e83f10b4848eb9f8fad714ef147e8fabb98718ae9def1` | SUCCESS `b8aeff6fbbd53eb256344ce26a1551e8fdfbad02d7ea5ada3a34886e9a8a8bf1` |
+| Second guarded swap, signed and prepared before the replacement, sent after it | FAILED, #1 `93c1b9ac7a55a3e809cde5161cd5cd406fd64966bc6c39bfdd5e5e972160e7f1` | FAILED, #1 `7669c7bd8299b88997dd87958afddcb6c780a48253e18f3e006c9c09c3e074b1` |
+
+In both runs the account went from 1000 IN and 0 OUT to 900 and 200 with the first swap, and the failed one moved nothing. Run 1 took 63 seconds without the install; run 2 was not timed. Output of run 2: `docs/evidence/quickstart-testnet.txt`.
+
+The account and verifier code would have been archived in about 5 days, so its lifetime was extended to about 173 days, as in D2.38: `d88aa99652b6045211ea1e90ecd76d4cf0664b0f5dc49d0f5bcdcadd42401045`, `docs/evidence/extend-ttl-quickstart-testnet.json`.
+
+A new test checks that the script imports only names the SDK exports. SDK suite: 52 of 52; app suite: 13 of 13.
