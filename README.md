@@ -8,7 +8,7 @@
 [![build: attested](https://img.shields.io/badge/build-attested-14171a)](https://github.com/karagozemin/CODEPIN/attestations)
 [![network: testnet](https://img.shields.io/badge/network-testnet-14171a)](#status)
 
-[Live app](https://codepin-nu.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · Video (not recorded yet)
+[Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · Video (not recorded yet)
 
 ## In 30 seconds
 
@@ -26,7 +26,7 @@ Every step, with times and what the chain does and doesn't prove: [`docs/treasur
 
 ## Try it
 
-- **[Open the app](https://codepin-nu.vercel.app/)** (testnet, in your browser, with a passkey). Pin a contract's code, sign the same swap two ways, replace the code yourself, and see which signature still works.
+- **[Open the app](https://codepin-app.vercel.app/)** (testnet, in your browser, with a passkey). Pin a contract's code, sign the same swap two ways, replace the code yourself, and see which signature still works.
 - **[Read the recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough)** if you don't want to create a passkey. It steps through the treasury run above in about 90 seconds, with each step linked to its transaction.
 
 ## How it works

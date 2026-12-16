@@ -287,7 +287,7 @@ Both show where the code came from, not that it is safe. The commands and contra
 
 ## 9. Web app
 
-The app at [codepin-nu.vercel.app](https://codepin-nu.vercel.app/) is a static site. All signing, building and checking happens in the browser, with the SDK compiled from [`sdk/src`](sdk/src). There is no backend.
+The app at [codepin-app.vercel.app](https://codepin-app.vercel.app/) is a static site. All signing, building and checking happens in the browser, with the SDK compiled from [`sdk/src`](sdk/src). There is no backend.
 
 - **Account.** A passkey (WebAuthn) created through `smart-account-kit` 0.11.1 controls an OpenZeppelin smart account. A passkey belongs to the domain where it was made, so an account created on one host can't sign on another.
 - **Fees.** The app makes a testnet key in the browser, funds it with friendbot and uses it to pay for and submit transactions.
