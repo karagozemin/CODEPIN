@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16T01:47:57.867Z",
+  "at": "2026-12-16T01:55:38.048Z",
   "current": {
     "contracts": [
       {
@@ -13,8 +13,8 @@
           "http": 200,
           "subject": "codepin_guard.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
-          "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
+          "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
         },
         "pass": true
@@ -30,8 +30,8 @@
           "http": 200,
           "subject": "codepin_pin.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695563386/attempts/1",
-          "commit": "4c713f35fc06a7b6080c5863554908d2bc4774ac",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
+          "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
         },
         "pass": true
@@ -302,7 +302,379 @@
       "auth_entry_xdr": "AAAAAQAAAAG0osW3j6hvBQQNPEImIW8lFOo7owjMuQlmFKoQ2XuQfny1R0D0H6LpAF+oiAAAABEAAAABAAAAAgAAAA8AAAAQY29udGV4dF9ydWxlX2lkcwAAABAAAAABAAAAAgAAAAMAAAAAAAAAAwAAAAAAAAAPAAAAB3NpZ25lcnMAAAAAEQAAAAEAAAABAAAAEAAAAAEAAAADAAAADwAAAAhFeHRlcm5hbAAAABIAAAABJe6GXqUqfQx/5BQw0mCKeJ3MnnAthqewqznrndzA9zUAAAANAAAAIFfbZl5+HQeyZOKha+kTbfIAuFfzFv5HSFSKbeFcoV1xAAAADQAAAEAZreNRkjhHSwx0LfDipf/EsNU5M5sryJlxzpq/YE4NGJHafwMW+FNe2omoUt4tUzQAVYXVi4z5K9oU0X8zDUYJAAAAAAAAAAEzp/H0gQ+G3qyE4IFc3rp9vnCZuQdpZOVzN9nkWV3NDgAAAARzd2FwAAAABQAAABIAAAABtKLFt4+obwUEDTxCJiFvJRTqO6MIzLkJZhSqENl7kH4AAAASAAAAAY9G+JqfblD88epG/Kha9D8MxwYvMcis2VPQAN0IkwPCAAAAEgAAAAFTQCS3C5tSoUCqyqhUA7bF5QAqS38qp/kHYP35a8uLkAAAAAoAAAAAAAAAAAAAAAAAAABkAAAACgAAAAAAAAAAAAAAAAAAAL4AAAABAAAAAAAAAAGPRvian25Q/PHqRvyoWvQ/DMcGLzHIrNlT0ADdCJMDwgAAAAh0cmFuc2ZlcgAAAAMAAAASAAAAAbSixbePqG8FBA08QiYhbyUU6jujCMy5CWYUqhDZe5B+AAAAEgAAAAEzp/H0gQ+G3qyE4IFc3rp9vnCZuQdpZOVzN9nkWV3NDgAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
       "problems": [],
       "pass": true
-    }
+    },
+    "effects": [
+      {
+        "hash": "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46",
+        "moves": [
+          {
+            "asset": "INEKV5",
+            "from": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+            "to": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+            "amount": "100"
+          },
+          {
+            "asset": "OUTEKV5",
+            "from": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+            "to": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+            "amount": "200"
+          }
+        ],
+        "first_contract_error": null,
+        "first_error_text": null,
+        "calls": [
+          "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS.call",
+          "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX.__check_auth",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ.swap",
+          "CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6.transfer",
+          "CD5JYGAE7PDHGY4ZEACZRF66CZ3NNQIRTPWGPV5BY232SLPT4GDMH233.transfer"
+        ],
+        "expected": {
+          "moves": [
+            {
+              "asset": "INEKV5",
+              "from": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+              "to": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+              "amount": "100"
+            },
+            {
+              "asset": "OUTEKV5",
+              "from": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+              "to": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+              "amount": "200"
+            }
+          ],
+          "called": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+          "code": 1
+        },
+        "first_error_text": "[\"failing with contract error\",1]",
+        "calls": [
+          "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS.call",
+          "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX.__check_auth",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+            "code": 1
+          },
+          "notCalled": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670",
+        "moves": [
+          {
+            "asset": "INEKV5",
+            "from": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+            "to": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+            "amount": "100"
+          }
+        ],
+        "first_contract_error": null,
+        "first_error_text": null,
+        "calls": [
+          "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ.swap",
+          "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX.__check_auth",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CAWWZP3S5L7QN5RIRY7NMFQNAFDDWOLRKWZJC3GHEMUWKJUKNVLOXPOH.verify",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L.enforce",
+          "CAU2YKSFGKEJ6WHIL6YHEQGQDQBKEEYPDDTNQOWQL5DYZ2SLMPB7QMX6.transfer"
+        ],
+        "expected": {
+          "moves": [
+            {
+              "asset": "INEKV5",
+              "from": "CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX",
+              "to": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ",
+              "amount": "100"
+            }
+          ],
+          "called": "CCHJ3VBNZELCTIMUH56HFNKV4R2QMPCBFMHCNTBAR6JMI4XCIEUVEMFQ.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+        "moves": [],
+        "first_contract_error": null,
+        "first_error_text": "[\"trying to access contract code outside of the footprint\",{\"0\":115,\"1\":80,\"2\":38,\"3\":138,\"4\":228,\"5\":233,\"6\":218,\"7\":66,\"8\":153,\"9\":146,\"10\":160,\"11\":203,\"12\":",
+        "calls": [
+          "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM.swap"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "hostText": "trying to access contract code outside of the footprint"
+          }
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+        "moves": [
+          {
+            "asset": "INDSDT",
+            "from": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
+            "to": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM",
+            "amount": "100"
+          }
+        ],
+        "first_contract_error": null,
+        "first_error_text": null,
+        "calls": [
+          "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM.swap",
+          "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH.__check_auth",
+          "CAS65BS6UUVH2DD74QKDBUTARJ4J3TE6OAWYNJ5QVM46XHO4YD3TK2JD.verify",
+          "CCHUN6E2T5XFB7HR5JDPZKC26Q7QZRYGF4Y4RLGZKPIABXIISMB4ETAN.transfer"
+        ],
+        "expected": {
+          "moves": [
+            {
+              "asset": "INDSDT",
+              "from": "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH",
+              "to": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM",
+              "amount": "100"
+            }
+          ],
+          "called": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+          "code": 1
+        },
+        "first_error_text": "[\"failing with contract error\",1]",
+        "calls": [
+          "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS.call",
+          "CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH.__check_auth",
+          "CAS65BS6UUVH2DD74QKDBUTARJ4J3TE6OAWYNJ5QVM46XHO4YD3TK2JD.verify"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+            "code": 1
+          },
+          "notCalled": "CAZ2P4PUQEHYNXVMQTQICXG6XJ6344EZXEDWSZHFOM35TZCZLXGQ42IM.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+          "code": 1
+        },
+        "first_error_text": "[\"failing with contract error\",1]",
+        "calls": [
+          "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS.call",
+          "CBA7ZG46D4J6NEDGLNB6EK2JUZCRVYYFXWWBKU2OEIZVUCKNLDXPX6FA.__check_auth",
+          "CCSLMYVVOXTWS2SCJ7GJAKYALVA54BHUL4CC4KOHJTHFO25RJ5MBU2M4.verify"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+            "code": 1
+          },
+          "notCalled": "CCOGEZ5YSZ4IEJXOEW2NKVX4I35P5NGIUZKWJMR7MQIP3H44FAJSIOSL.act"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+          "code": 1
+        },
+        "first_error_text": "[\"failing with contract error\",1]",
+        "calls": [
+          "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS.call",
+          "CBA7ZG46D4J6NEDGLNB6EK2JUZCRVYYFXWWBKU2OEIZVUCKNLDXPX6FA.__check_auth",
+          "CCSLMYVVOXTWS2SCJ7GJAKYALVA54BHUL4CC4KOHJTHFO25RJ5MBU2M4.verify"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+            "code": 1
+          },
+          "notCalled": "CDU5CJGADJONGNPDY26HMZR2RKK5U6A2ZWJPCQHKUGNHOO2BPBUZXBGF.act"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2",
+        "moves": [
+          {
+            "asset": "ING7XI",
+            "from": "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3",
+            "to": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW",
+            "amount": "100"
+          },
+          {
+            "asset": "OUTG7XI",
+            "from": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW",
+            "to": "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3",
+            "amount": "200"
+          }
+        ],
+        "first_contract_error": null,
+        "first_error_text": null,
+        "calls": [
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.execute",
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.__check_auth",
+          "CBTKFM7GZVV3P4QSNCG4DNAWYH7HF4BUCHKBMLFR2GDT4BRYTJGFADDU.verify",
+          "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S.enforce",
+          "CBOVTJA7ON64W7NHYDCT37SNSVMZHCQTLTXQ3PH5HGHSA3TPYRQRG7XM.enforce",
+          "CBZUKFQ6KMRZYI3UFWJ5SL5TRGC5KT2OEK2N2LKOHMJKPIDCMRIFWSCH.enforce",
+          "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW.swap",
+          "CBJIVBIGJWA5OCUWF3X4ZPR4JXKDYHR3RDNPYMEQ2A4KPIIHSNBYOYX2.transfer",
+          "CCCMTAO5OU2ELIWSUNPORSKV5CXIR7BP7XMYV2HLBE6EXEBE36FE6RRU.transfer"
+        ],
+        "expected": {
+          "moves": [
+            {
+              "asset": "ING7XI",
+              "from": "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3",
+              "to": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW",
+              "amount": "100"
+            },
+            {
+              "asset": "OUTG7XI",
+              "from": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW",
+              "to": "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3",
+              "amount": "200"
+            }
+          ],
+          "called": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+          "code": 4106
+        },
+        "first_error_text": "[\"failing with contract error\",4106]",
+        "calls": [
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.execute",
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.__check_auth",
+          "CBTKFM7GZVV3P4QSNCG4DNAWYH7HF4BUCHKBMLFR2GDT4BRYTJGFADDU.verify",
+          "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S.enforce"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+            "code": 4106
+          },
+          "notCalled": "CCC4N7DN6ESSJNFSSLUNBMSFWBSSDHJHMDB6WY2ZY62X62NE6A2NL2TW.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+          "code": 4106
+        },
+        "first_error_text": "[\"failing with contract error\",4106]",
+        "calls": [
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.execute",
+          "CBKPGPGGL4C4HYUSIARTIGH4AZV32BXD2H3YJ3V7WE3GRR2PNNEQGDC3.__check_auth",
+          "CBTKFM7GZVV3P4QSNCG4DNAWYH7HF4BUCHKBMLFR2GDT4BRYTJGFADDU.verify",
+          "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S.enforce"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+            "code": 4106
+          },
+          "notCalled": "CCPHJBAWZNVUDHIJRTBGW3GEBPANRVCJBMFLAZVFHOSD3NZCTBKXGMKO.act"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      },
+      {
+        "hash": "97d73fdb8a97f632a331554a45c7b0e78bd8a258086a20eb83c3d140c3407757",
+        "moves": [],
+        "first_contract_error": {
+          "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+          "code": 4106
+        },
+        "first_error_text": "[\"failing with contract error\",4106]",
+        "calls": [
+          "CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P.execute",
+          "CDRMJHE6IRHQYSSWQN7D7TEMXIWL3VDMWRQFBYDYAJAZSMFPCDGSWA2P.__check_auth",
+          "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4.verify",
+          "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S.enforce"
+        ],
+        "expected": {
+          "moves": [],
+          "error": {
+            "contract": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+            "code": 4106
+          },
+          "notCalled": "CDPEKPKMF6AEZHQH7CV3WRUYN7JS6LKRC5PXLO2IYLMCM5U7AUHBEJV6.swap"
+        },
+        "diagnostics_source": "rpc",
+        "problems": [],
+        "pass": true
+      }
+    ]
   },
   "historical_cli27": {
     "contracts": [

@@ -7,6 +7,12 @@
  *  - the same signed authorization entry, byte for byte, is in both transactions of
  *    SAME_AUTH: one failed because it was prepared for the old code, the other was
  *    re-prepared and ran the new code.
+ *  - for the key transactions (tx-effects.ts): which tokens moved, from whom to whom
+ *    and how much (Horizon), which contract raised the first error and with what code,
+ *    and that the target's function did or didn't start (host diagnostic events).
+ *    RPC keeps diagnostics for about 7 days; after that the copies saved in
+ *    docs/evidence/tx-xdr.json are used, and each row says which source it used.
+ * It doesn't check anything else about a transaction (storage, argument meaning, fees).
  * Usage (from sdk/): npx tsx scripts/verify-onchain.ts > ../docs/evidence/verify-onchain.json
  * Exit 1 if anything differs. Testnet is reset from time to time; after a reset these
  * entries are gone, and stellar.expert's archive plus docs/evidence/ are the record.
@@ -15,7 +21,10 @@ import { Networks } from "@stellar/stellar-sdk";
 import { Net } from "../src/net.js";
 import { executableOf } from "../src/chain.js";
 import { attestationFor, attestationUrl } from "../src/deployments.js";
-import { compareSameAuth, viewTx } from "./tx-evidence.js";
+import { readFileSync } from "node:fs";
+import { rpc } from "@stellar/stellar-sdk";
+import { EFFECTS } from "./tx-effects.js";
+import { checkEffects, compareSameAuth, movesFromHorizon, viewDiagnostics, viewTx, withoutNodeTiming } from "./tx-evidence.js";
 
 const REPO = "karagozemin/CODEPIN";
 export const H = {
@@ -127,9 +136,32 @@ if (isMain) {
     const brief = (v: typeof a, t: typeof f) => ({ successful: t.successful, ledger: t.ledger, closed_at: t.created_at, sequence: v.sequence, auth_sha256: v.authSha256, auth_bytes: v.authBytes, footprint_code: v.codeHashes });
     return { ...SAME_AUTH, first: brief(a, f), second: brief(b, k), auth_entry_xdr: a.auth[0], problems, pass: problems.length === 0 };
   };
+  const server = new rpc.Server("https://soroban-testnet.stellar.org");
+  const saved = JSON.parse(readFileSync(new URL("../../docs/evidence/tx-xdr.json", import.meta.url), "utf8")).txs;
+  const checkAllEffects = async () => {
+    const rows = [];
+    for (const [hash, expected] of Object.entries(EFFECTS)) {
+      const problems: string[] = [];
+      const live = (await server.getTransaction(hash)) as any;
+      const kept: string[] = saved[hash]?.diagnostic_events_xdr ?? [];
+      const fromRpc: string[] | null = live.status === "NOT_FOUND" ? null : (live.diagnosticEventsXdr ?? []).map((e: any) => e.toXDR("base64"));
+      if (fromRpc && withoutNodeTiming(fromRpc).join() !== withoutNodeTiming(kept).join()) problems.push("the saved diagnostics differ from RPC");
+      const diag = viewDiagnostics(fromRpc ?? kept);
+      const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}/operations`);
+      const ops = r.ok ? ((await r.json()) as any)._embedded.records : [];
+      if (ops.length !== 1) problems.push(`Horizon ${r.status}: expected one operation`);
+      const moves = movesFromHorizon(ops[0]?.asset_balance_changes ?? []);
+      problems.push(...checkEffects(expected, diag, moves));
+      if (problems.length) bad++;
+      const err = diag.firstContractError;
+      console.error(`${problems.length ? "FAIL" : "ok  "} ${hash.slice(0, 10)} moved [${moves.map((m) => `${m.amount} ${m.asset}`).join(", ")}] error ${err ? `#${err.code} from ${err.contract.slice(0, 8)}…` : (diag.firstErrorText?.slice(2, 58) ?? "none")} ${problems.join("; ")}`);
+      rows.push({ hash, moves, first_contract_error: err, first_error_text: diag.firstErrorText?.slice(0, 160) ?? null, calls: diag.calls, expected, diagnostics_source: fromRpc ? "rpc" : "docs/evidence/tx-xdr.json", problems, pass: problems.length === 0 });
+    }
+    return rows;
+  };
   const out = {
     at: new Date().toISOString(),
-    current: { contracts: await checkContracts(CONTRACTS), txs: await checkTxs(TXS), same_auth: await checkSameAuth() },
+    current: { contracts: await checkContracts(CONTRACTS), txs: await checkTxs(TXS), same_auth: await checkSameAuth(), effects: await checkAllEffects() },
     historical_cli27: { contracts: await checkContracts(CONTRACTS_CLI27), txs: await checkTxs(TXS_CLI27) },
     result: "",
   };

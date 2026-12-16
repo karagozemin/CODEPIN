@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.35)
+## Summary (as of D2.36)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -1319,3 +1319,27 @@ PASS is covered only by unit tests: every testnet session pins `swap`, which tak
 
 SDK suite: 40 of 40 (`sdk/test/session.test.ts`, `spec.test.ts`, `chain.test.ts`).
 
+### D2.36 verify-onchain checks token movements and error sources (testnet, read-only)
+
+Date: 2026-12-16. Until now the script checked only hashes and whether a transaction succeeded. For 12 key transactions it now compares what happened with a written expectation (`sdk/scripts/tx-effects.ts`; contract IDs come from the recorded runs, not from the transactions being checked):
+- **Token movements:** asset, sender, recipient and amount, from Horizon's `asset_balance_changes`.
+- **Error source:** the contract that raised the first contract error, and its code, from the host's diagnostic events.
+- **Target:** whether `<target>.<function>` started, from the `fn_call` events.
+
+| Tx | Tokens moved | First error | Target's function |
+|---|---|---|---|
+| `ecd5ebdc…` treasury control on R1 | 100 IN out, 200 OUT in | none | started |
+| `84080dd2…` treasury, guarded | none | #1, guard | not started |
+| `921d740b…` treasury, stock | 100 IN out | none | started |
+| `3b4473f8…` held stock entry, old footprint | none | host: code outside the footprint | not reached: the router's code didn't load |
+| `e1e13fe2…` same entry, re-prepared | 100 IN out | none | started |
+| `8954f067…` held guarded entry | none | #1, guard | not started |
+| `c9df80e2…` R4(B), `7e9d3dd7…` R5(B) | none | #1, guard | not started |
+| `b37cdb6f…` session swap on R1 | 100 IN out, 200 OUT in | none | started |
+| `5d9d353f…` D4a, `c91a668f…` D4b, `97d73fdb…` D4 on v0.8.0 | none | #4106, pin | not started |
+
+All match (`docs/evidence/verify-onchain.json`). A failed transaction can't move tokens, so for the rejected rows the informative part is the error source and the target not starting.
+
+**Saved copies.** RPC keeps diagnostics for about 7 days. The script falls back to `docs/evidence/tx-xdr.json` after that, and while RPC still has them it checks that the two agree. The first run reported 8 differences. Three passes over all 21 saved transactions showed that the only event that ever differs is `core_metrics.invoke_time_nsecs`, which each RPC node measures itself. The comparison skips that one metric.
+
+`sdk/test/tx-evidence.test.ts` repeats the error and call checks offline, and checks that a wrong code, wrong raiser, started target or missing movement is caught. SDK suite: 42 of 42.
