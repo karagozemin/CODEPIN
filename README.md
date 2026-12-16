@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 
-**CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable at execution time.**
+**CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable of the called contract at execution time.**
 
 |   | Guard (one-off signatures) | Session pin (session keys) |
 |---|---|---|
@@ -25,22 +25,22 @@ The codes in brackets are tests in [`docs/test-log.md`](docs/test-log.md). Testn
 
 The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can prepare it again for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
 
-**See it without running anything:** [a 90-second walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) steps through the treasury run below, each step linked to its testnet transaction. The same page shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
+**See it without running anything:** [the walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough), a 90-second read, steps through the treasury run below, each step linked to a testnet transaction. The run itself took about 30 minutes: signer 2 signed about 30 minutes after signer 1. The same page shows the recorded testnet runs, each transaction linked to stellar.expert, plus the deployed guard and pin with their build attestations. It is a static page: no keys, no server.
 
 ## New here? The problem in plain words
 
 When you sign a Stellar smart-contract transaction, your signature covers *which contract* you call, *which function* and *which arguments*, but not the contract's *code*. If the code is replaced between the moment you sign and the moment the transaction runs, your signature still works, now on code you never saw.
 
 **The main story: a 2-of-3 treasury, from a real testnet run** ([D2.31](docs/test-log.md), account [`CBGN…TFOX`](https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX)). A treasury is a smart account that needs 2 of its 3 signers to approve anything. The swap: "take 100 IN from the treasury, and give back at least 190 OUT" (the honest router pays 200). To compare, the same swap is proposed twice: once as a normal authorization and once through CODEPIN. The two proposals have the same signers and equivalent swap parameters, but they are signed separately, with their own nonces, authorization trees and signature bytes.
-1. Signer 1 signs both proposals at 17:59:16 UTC (client clock), while the router still runs the honest code. One signature isn't enough, so nothing happens yet.
+1. Signer 1 signs both proposals at 17:59:16 UTC (client time), while the router still runs the honest code. One signature isn't enough, so nothing happens yet.
 2. The router's code is replaced, in the ledger that closed at 17:59:18 UTC, by a malicious version with the same functions that skips the "at least 190" check and keeps the input ([tx `2da7edff…`](https://stellar.expert/explorer/testnet/tx/2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1)).
-3. Signer 2 signs both proposals at 18:29:22 UTC (client clock), **30 minutes after signer 1**. For each proposal they sign exactly what signer 1 signed. A normal signature doesn't cover the code, so nothing in it shows the change.
+3. Signer 2 signs both proposals at 18:29:22 UTC (client time), **30 minutes after signer 1**. For each proposal they sign exactly what signer 1 signed. A normal signature doesn't cover the code, so nothing in it shows the change.
 
 Then each proposal is submitted with its two signatures:
 - **Normal authorization:** the swap goes through on the new code. The treasury loses 100 IN and gets nothing ([tx `921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670), ledger closed 18:29:38 UTC).
 - **CODEPIN authorization:** the account accepts both signatures, then the CODEPIN check sees that the router's code isn't the code named in the signed proposal. The relayer's simulation already refuses it. Sent to the network anyway, the transaction fails: no tokens move, though the sender still pays the network fee ([tx `84080dd2…`](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b), ledger closed 18:29:28 UTC).
 
-Signing happens off-chain, so the chain proves only the ledger close times; the signing times come from the script's own clock. Amounts are in the tokens' smallest units, so explorers show 100 as 0.0000100.
+Signing happens off-chain, so the chain proves only the ledger close times; the signing times are client times, from the script's own clock. Amounts are in the tokens' smallest units, so explorers show 100 as 0.0000100.
 
 Signatures for a multisig can be collected over hours or days, and the longer the gap, the longer the window for a change like this. The same thing happens with one signer whose signed transaction waits with a relayer or sponsor (D2.20, account [`CC2K…5ECH`](https://stellar.expert/explorer/testnet/contract/CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH)): after the router was replaced ([`af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab)), the normal authorization [lost 100 IN](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) and the CODEPIN one [failed with no tokens moved](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f).
 

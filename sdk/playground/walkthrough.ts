@@ -47,6 +47,7 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
   assertRun(t);
   const [[deploy], [control], [upgrade], [stock, guarded]] = walkthroughTxs(t);
   const hms = (iso: string) => iso.slice(11, 19);
+  const client = (iso: string) => `${hms(iso)} UTC (client time)`;
   const closed = (h: string) => {
     const at = steps.find((s) => s.tx === h)?.closedAt;
     if (!at) throw new Error(`walkthrough: no ledger close time for ${h}`);
@@ -67,10 +68,10 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
   const S: { tab: string; title: string; body: string }[] = [
     {
       tab: "Proposal", title: "A swap waits for its second signature",
-      body: `<p>This treasury needs 2 of its 3 signers. Signer 1 approves a swap: pay 100 IN, get at least 190 OUT back. The swap is proposed twice, once as a normal authorization and once through CODEPIN. One signature isn't enough, so both wait.</p>` +
+      body: `<p>This treasury needs 2 of its 3 signers. At ${client(t.signatures.signer1_at)}, signer 1 approves a swap: pay 100 IN, get at least 190 OUT back. The swap is proposed twice, once as a normal authorization and once through CODEPIN. One signature isn't enough, so both wait.</p>` +
         board({ sigs: "1 of 2" }) +
         `<p class="w-tx">${tx(deploy, "The treasury's deployment")}</p>` +
-        `<p class="note">Signing happens off-chain, so it has no transaction. Signer 1 signed at ${hms(t.signatures.signer1_at)} UTC by the script's own clock.</p>`,
+        `<p class="note">Signing happens off-chain, so it has no transaction. Client times come from the script's own clock; the chain can't confirm them.</p>`,
     },
     {
       tab: "Code hash", title: "Only the CODEPIN proposal names the code",
@@ -81,10 +82,10 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
     },
     {
       tab: "Upgrade", title: "The router's code is replaced",
-      body: `<p>The address and the functions stay the same. The new code takes the 100 IN and pays nothing. About 30 minutes after signer 1, signer 2 signs both proposals. Nothing in the normal one shows that the code changed.</p>` +
+      body: `<p>The address and the functions stay the same. The new code takes the 100 IN and pays nothing. At ${client(t.signatures.signer2_at)}, about 30 minutes after signer 1, signer 2 signs both proposals. Nothing in the normal one shows that the code changed.</p>` +
         board({ sigs: "2 of 2", r2: true }) +
         `<p class="w-tx">${tx(upgrade, "The upgrade")}, ledger closed ${closed(upgrade)} UTC.</p>` +
-        `<p class="note">Signer 2 signed at ${hms(t.signatures.signer2_at)} UTC by the script's own clock. The router is a test contract that anyone can upgrade, so the demo can play the attacker.</p>`,
+        `<p class="note">The router is a test contract that anyone can upgrade, so the demo can play the attacker.</p>`,
     },
     {
       tab: "Outcomes", title: "Both proposals are sent to the network",

@@ -1360,3 +1360,5 @@ Date: 2026-12-16. No new testnet transactions; the walkthrough shows the D2.31 r
 - `verify-onchain.ts` with the treasury's deployment added to its list: all match.
 
 **README.** The table of measured claims and the transaction tables (current and historical) moved to `docs/verification.md`, with four rows added that the script already checked or now checks: the treasury's deployment and control swap, `3b4473f8…`, and D4 on the kit's v0.8.0 account. The README went from about 42 KB to 25 KB. The Timeline section is unchanged.
+
+**Wording follow-up (2026-12-16).** "About 90 seconds" could be read as the length of the run. The walkthrough is now called a 90-second read, and the page and README say that the run took about 30 minutes, with signer 2 signing about 30 minutes after signer 1. Each signing time is marked "(client time)" where it appears. The headline now says "a changed executable of the called contract", because contracts that the target calls in turn aren't checked. No result changed. With the added times the walkthrough is 340 words, about 89 seconds by the same estimate. SDK suite 44 of 44, site check and the offline browser run pass.

@@ -23,7 +23,7 @@
   const utc = (t) => `${t.slice(0, 10)} ${t.slice(11, 19)} UTC`;
   const timeNote = (s) =>
     s.closedAt ? `<div class="note">Ledger ${s.ledger} closed ${utc(s.closedAt)}</div>`
-      : s.clientTime ? `<div class="note">${utc(s.clientTime)} by the signing client's clock (not verifiable on chain)</div>` : "";
+      : s.clientTime ? `<div class="note">${utc(s.clientTime)} (client time, not verifiable on chain)</div>` : "";
   // A run can hold several scenarios on different accounts: name the account at each change.
   function scenarioRow(r, s, i) {
     if (!r.scenarios || (i > 0 && r.steps[i - 1].scenario === s.scenario)) return "";
