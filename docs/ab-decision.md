@@ -65,7 +65,7 @@ Each item is recorded as stated. None of it is an endorsement, partnership or ad
   - **D's shape.** Confirmed the `execute` + Wasm-pin policy + no-target-rule route (Architecture D) as the right shape for standing permissions.
   - **Protocol-level hash.** Said a protocol-level executable hash in auth is not safe today, for the same reason as R2.
   - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited in ARCHITECTURE.md, section 10.
-- **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
+- **Tyler van der Hoeven (kalepail)** shared a host-level self-swap test (test log D2.3). [His patch](evidence/kalepail-self-swap.patch) is included with his permission. That is credit, not an endorsement.
 
 ### 3.2 Scope consequence
 

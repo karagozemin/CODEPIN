@@ -27,11 +27,16 @@ It needs testnet access and friendbot. Recorded runs: [`docs/evidence/smart-acco
 | Two copies of `@stellar/stellar-sdk` | The CODEPIN SDK and the kit each load their own copy (both 17.4.0). | XDR crosses between them as base64, which the kit documents and accepts. `sdk/src/stellar.ts` gives the example the CODEPIN SDK's own classes. |
 | Signing a guarded call | The kit's high-level `sign()` / `signAndSubmit()` take an `AssembledTransaction` from a generated contract client. CODEPIN builds a raw authorization tree. | Uses the kit's lower-level `kit.signAuthEntry(entry, { contextRuleIds })` on an unsigned entry for CODEPIN's tree, then submits with the CODEPIN SDK (which re-simulates with the larger WebAuthn signature). |
 | Creating CODEPIN's rules | `installSession` produces raw `add_context_rule` calls; the kit's admin signer needs a transaction built by the kit. | Converts each planned call into `kit.rules.add(type, name, signers, policies)` (`toKitRule` in `run.ts`) and signs with `kit.signAndSubmitAdmin`. The new rule id is read from the simulated result. |
-| Session-key `execute` | The kit's headless signer `signAuthEntryWithSigners` refuses smart-account `execute` (it treats it as a wallet mutation). | Signs the session key's `execute` entry with the CODEPIN SDK (`signOzAuthEntry`). The kit's multi-signer admin path (`kit.multiSigners.adminOperation`) might also work; this example didn't try it. |
+| Session-key `execute` | The kit's headless signer `signAuthEntryWithSigners` refuses smart-account `execute`. This is documented: it treats `execute` as a wallet mutation. | Signs the session key's `execute` entry with the CODEPIN SDK (`signOzAuthEntry`). The kit's README points to `kit.multiSigners.adminOperation()` instead, which signs and submits in one call; this example didn't try it. |
 
 **No workaround was needed for:**
 - **Nested entries.** A recording simulation of the guarded swap returned the same authorization tree that CODEPIN builds, including the nested token transfer (`recordingSimulation.sameTreeAsCodepin: true`).
-- **Mutation checks.** The kit's mutation check doesn't block the guarded call: its root is `guard.call`, not a call on the account.
+- **The kit's mutation check.** `kit.signAuthEntry` signs the guarded call, because nothing in its tree calls an account admin function. The check is [`assertWalletMutationIntent`](https://github.com/stellar/smart-account-kit/blob/v0.11.1/src/kit/auth-payload.ts#L88) in 0.11.1:
+  - It visits every call in the authorization tree, at any depth, not only the root.
+  - It looks for calls whose contract is the signing account itself and whose function is in a fixed list: `execute`, `upgrade`, and the calls that change signers, policies or context rules. If there are none, it returns and signing goes on.
+  - If it finds one, the generic signing methods refuse. The admin methods accept exactly one, and only as the root of the tree and identical to the call the transaction makes.
+
+  The guarded tree calls the guard, the router and the token, so it has none. A tree with `guard.call` as its root and `account.execute` below it is refused. `npm run mutation-check` signs or refuses these trees without a network ([recorded output](../../docs/evidence/smart-account-kit-mutation-check.txt)).
 
 ## The kit already pins its own account code
 

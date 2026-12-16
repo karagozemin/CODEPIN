@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.43)
+## Summary (as of D2.44)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -225,6 +225,8 @@ What R2 shows, and what it doesn't:
 - **Doesn't test:** the Architecture C policy spike. It does predict that P6a will see the same behavior, which matches the review's position that a callee-side policy can't prevent malicious upgraded code from starting to run.
 - Withdrawing the "callee-side pins are bypassable" claim is not warranted.
 
+See also: Tyler van der Hoeven's independent host-level probe, [`kalepail-self-swap.patch`](evidence/kalepail-self-swap.patch), which shows the hash change that this bypass uses (D2.3).
+
 #### R3: the updating frame keeps its old code
 
 **Result: CONFIRMED (local host).** Test `r3_frame_keeps_old_code_after_self_update`, PASS.
@@ -234,6 +236,8 @@ What R2 shows, and what it doesn't:
 - The next top-level call `id()` returns 11, so code B runs in new frames.
 
 This is the mechanism behind R2.
+
+See also: Tyler van der Hoeven's independent host-level probe, [`kalepail-self-swap.patch`](evidence/kalepail-self-swap.patch) (D2.3). It shows the reported hash changing inside the frame. It uses a synthetic frame, so that the old Wasm keeps running is shown by R3 only.
 
 ### 8. Day 1 summary
 
@@ -310,7 +314,7 @@ C1 and C3 were re-run in the same script and passed again (txs in the evidence f
 
 ### D2.3 Independent host-level self-swap probe
 
-- `wasm-pin-self-swap.patch` was shared privately by an independent Stellar developer. It is a different patch from the `wasm-pin-probe.patch` searched for on Day 1, which stays unavailable. The patch file is not committed, and attribution waits for the author's consent. *(Added 2026-12-16: the author, Tyler van der Hoeven, agreed to be named. The patch is in `docs/evidence/kalepail-self-swap.patch`.)*
+- `wasm-pin-self-swap.patch` was shared privately by Tyler van der Hoeven (kalepail). It is a different patch from the `wasm-pin-probe.patch` searched for on Day 1, which stays unavailable. It is in [`docs/evidence/kalepail-self-swap.patch`](evidence/kalepail-self-swap.patch), included with his permission. *(Updated 2026-12-16. This entry first left out his name and the patch, until he agreed.)*
 - It applies cleanly to `stellar/rs-soroban-env` at **v28.0.2** (`5061e9c`, our local host) and **v30.0.1** (`59925c1`, matching testnet core 30.0.0).
 - `cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe` **passes on both**:
   - `before = Wasm(7013ae53…)`, the code the contract is actually running;
@@ -1467,3 +1471,23 @@ Date: 2026-12-16. No new testnet transactions.
 - **Design input.** `docs/design-input.md` records who gave feedback, what changed, and where the evidence is. It replaces the unnamed entries in `docs/ab-decision.md`, section 3.1, as the current record.
 - **Old app address.** `codepin-nu.vercel.app` still redirects (307) to `codepin-app.vercel.app`. The places that still name the old address are this log (D2.40 to D2.43) and `docs/evidence/app/live/run.json`, the raw record of D2.40.
 - **Sources read for the documents.** CAP-68 is Final, protocol 23, created 2025-01-17. CAP-85 is Final, protocol 28, created 2026-06-30. CAP-90 is a Draft for protocol 31, created 2026-10-21.
+
+### D2.44 Correction after external review: the kit's mutation check
+
+Date: 2026-12-16. Local, no network, no testnet transactions.
+
+**What was wrong.** `examples/smart-account-kit/README.md` said that the kit's mutation check doesn't block the guarded call because "its root is `guard.call`, not a call on the account". Tyler van der Hoeven (kalepail) reviewed the example and pointed out that the reason is wrong. The results of D2.30 and D2.32 don't change.
+
+**What the kit does.** Read in `smart-account-kit` 0.11.1, `assertWalletMutationIntent` in [`src/kit/auth-payload.ts`](https://github.com/stellar/smart-account-kit/blob/v0.11.1/src/kit/auth-payload.ts#L88). It visits every call in the authorization tree and collects those on the signing account whose function is `execute`, `upgrade`, or a signer, policy or context-rule change. With none, it returns. With one or more, the generic signing methods refuse. The admin methods accept exactly one, at the root, if it matches the transaction's own call.
+
+**Measured.** `npm run mutation-check` in `examples/smart-account-kit` gives three trees to the kit's `signAuthEntryWithSigners` (output: `docs/evidence/smart-account-kit-mutation-check.txt`):
+
+| Tree | Result |
+|---|---|
+| `guard.call` → `router.swap` → `token.transfer` (`guardedCall`) | signed |
+| `account.execute` → `token.transfer` (`sessionExecute`) | refused: `ValidationError`, code 7003, "Refusing a smart-account mutation on a generic signing path. Use the dedicated admin signing method." |
+| `guard.call` → `account.execute` (made up for this test) | refused with the same error |
+
+So the guarded call is signed because nothing in its tree calls an account admin function. The third tree has the same root and is refused.
+
+The refusal of `execute` is the limitation listed in D2.30. The kit's README documents it and points to `kit.multiSigners.adminOperation()`, which signs and submits in one call. That method was not tested here.

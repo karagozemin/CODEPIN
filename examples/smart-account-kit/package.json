@@ -4,7 +4,8 @@
   "type": "module",
   "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "start": "tsx run.ts"
+    "start": "tsx run.ts",
+    "mutation-check": "tsx mutation-check.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",

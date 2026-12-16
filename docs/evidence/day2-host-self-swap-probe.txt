@@ -1,4 +1,4 @@
-# Independent host-level self-swap probe (wasm-pin-self-swap.patch, shared privately; attribution pending the author's consent) applied to stellar/rs-soroban-env
+# Independent host-level self-swap probe (wasm-pin-self-swap.patch, by Tyler van der Hoeven (kalepail); shared privately, included with his permission as kalepail-self-swap.patch) applied to stellar/rs-soroban-env
 
 ## tag v28.0.2 commit 5061e9c40ce6fc74ade9b9b3b49465b0cf7fdccb
 $ cargo test -p soroban-env-host --features testutils --lib wasm_pin_self_swap_probe -- --nocapture

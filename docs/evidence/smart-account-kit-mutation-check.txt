@@ -1,0 +1,6 @@
+ok   1. guard.call -> router.swap -> token.transfer (guardedCall)
+       signed
+ok   2. account.execute -> token.transfer (sessionExecute)
+       refused: ValidationError 7003: Refusing a smart-account mutation on a generic signing path. Use the dedicated admin signing method. {"contractId":"CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526","functions":["execute"]}
+ok   3. guard.call -> account.execute (made up, to test a nested call)
+       refused: ValidationError 7003: Refusing a smart-account mutation on a generic signing path. Use the dedicated admin signing method. {"contractId":"CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526","functions":["execute"]}

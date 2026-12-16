@@ -1,10 +1,11 @@
-Author: Tyler van der Hoeven (kalepail), SDF
+Author: Tyler van der Hoeven (kalepail). Shared privately; included with his
+permission (Dec 16, 2026).
+
 Title: wasm_pin_self_swap_probe, a host-level self-swap test (wasm-pin-self-swap.patch)
 
-Tyler shared this patch with CODEPIN in a private Discord conversation. The diff
-below is his, unchanged; this header was added by CODEPIN. It is feedback, not an
-endorsement or a review. It applies to stellar/rs-soroban-env at v28.0.2 and
-v30.0.1. Results: docs/test-log.md, D2.3.
+The diff below is his, unchanged; this header was added by CODEPIN. Credit, not an
+endorsement of CODEPIN. It applies to stellar/rs-soroban-env at v28.0.2 and v30.0.1.
+Results: docs/test-log.md, D2.3.
 
 diff --git a/soroban-env-host/src/test/lifecycle.rs b/soroban-env-host/src/test/lifecycle.rs
 index 32c026e..c96e434 100644
