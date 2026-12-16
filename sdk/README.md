@@ -22,7 +22,7 @@ It needs Node.js 22.12 or newer. It is an ES module and is tested with `@stellar
 This signs a swap of 100 in for at least 190 out. It holds only while the router runs the code you reviewed:
 
 ```ts
-import { ed25519Signer, guardedCall, i128, loadDeployments, nativeToScVal, randomNonce, signOzAuthEntry } from "codepin-sdk";
+import { ed25519Signer, guardedCall, i128, invokeOp, loadDeployments, nativeToScVal, randomNonce, signOzAuthEntry } from "codepin-sdk";
 
 const guard = loadDeployments().guard.id; // the published testnet guard
 ```
