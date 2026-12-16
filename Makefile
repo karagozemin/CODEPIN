@@ -13,7 +13,7 @@
 
 all: setup build test
 
-# Installed packages and built Wasm, made only when missing (or when a lockfile changed).
+# Installed packages, made only when missing or when a lockfile changed.
 sdk/node_modules: sdk/package-lock.json
 	cd sdk && npm ci
 	@touch $@
@@ -22,9 +22,12 @@ app/node_modules: app/package-lock.json
 	cd app && npm ci
 	@touch $@
 
-# The last file build-fixtures.sh makes, so a build that stopped halfway runs again.
-WASM := target/wasm32v1-none/release/fx_oz_threshold_policy.wasm
-$(WASM):
+# Touched only when every Wasm was built. When a source below is newer, the next
+# command that needs the Wasm builds it again, also after a build that stopped halfway.
+WASM := target/wasm32v1-none/release/.built
+WASM_SRC := $(shell find contracts fixtures -type f \( -name '*.rs' -o -name Cargo.toml \)) \
+  Cargo.toml Cargo.lock rust-toolchain.toml scripts/build-fixtures.sh
+$(WASM): $(WASM_SRC)
 	$(MAKE) prereqs build
 
 prereqs:
@@ -36,6 +39,7 @@ setup: prereqs
 
 build:
 	STELLAR=$${STELLAR:-stellar} ./scripts/build-fixtures.sh
+	@touch $(WASM)
 
 # Rebuild the guard and pin as CI does (stellar-cli 30.0.1 + SEP-0055 meta) and
 # compare with the deployed testnet contracts' on-chain Wasm hashes.

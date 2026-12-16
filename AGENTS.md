@@ -30,13 +30,13 @@ The Day 1–2 Wasm hashes in `docs/test-log.md` must still reproduce with stella
 make app             # web app on http://localhost:5175; needs only Node.js
 make test            # Rust tests, SDK and app typecheck + tests, and the guard import check (finds env.json itself)
 make test-rust       # only: cargo test -p codepin-tests -- --test-threads=1
-make build           # every Wasm (./scripts/build-fixtures.sh); run it after editing a contract
+make build           # every Wasm (./scripts/build-fixtures.sh)
 make setup           # npm ci in sdk/ and app/
 make verify-onchain  # re-checks the recorded testnet evidence; needs only Node.js
 cd e2e && npm ci && npm run app   # the app end to end (testnet, needs Chrome and a built app)
 ```
 
-`app`, `demo` and `test*` install packages and build Wasm only when they are missing.
+`app`, `demo` and `test*` install packages when they are missing. `demo` and `test*` also build the Wasm when a contract's source is newer.
 
 ## Commits
 

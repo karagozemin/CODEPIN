@@ -26,7 +26,7 @@ make test             # Rust suite (real Ed25519 signatures, local host), SDK an
 make verify-build STELLAR=/path/to/stellar-30.0.1   # deployed guard and pin == this source
 ```
 
-Each command installs the npm packages and builds the Wasm if they are missing. `make setup` and `make build` do those two steps on their own. The Wasm is not rebuilt when a contract changes: run `make build` after editing one.
+Each command installs the npm packages if they are missing, and builds the Wasm if it is missing or older than a contract's source. `make setup` and `make build` do those two steps on their own. `make -n -W contracts/codepin-guard/src/lib.rs test` shows the rebuild that a change to the guard would cause.
 
 `make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead.
 
