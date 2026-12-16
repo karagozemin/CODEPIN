@@ -1,5 +1,5 @@
 /**
- * Checks the README "Verify on chain" tables against testnet and GitHub:
+ * Checks the contracts in the README ("Verify on chain") and the tables in docs/verification.md against testnet and GitHub:
  *  - each contract's current executable (RPC getLedgerEntries) equals the listed Wasm hash;
  *  - for the current (CI-built) contracts, GitHub has a build attestation for that hash
  *    from this repo's CI workflow (api.github.com/repos/<repo>/attestations/sha256:<hash>);
@@ -44,6 +44,7 @@ export const CONTRACTS: C[] = [
 export const TXS: T[] = [
   { what: "Deploy CODEPIN guard from the CI-built Wasm", hash: "df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d", ok: true, ref: "D2.20" },
   { what: "Deploy CODEPIN pin from the CI-built Wasm", hash: "82d7a919144ee502750b4ae82330171160f84ad582b9ceffe13dafb30d544f9a", ok: true, ref: "D2.20" },
+  { what: "2-of-3 treasury: deploy the account (3 signers, threshold 2)", hash: "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury, control: guarded swap on the honest router (signers 1 and 3)", hash: "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed", hash: "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)", hash: "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b", ok: false, ref: "D2.31" },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Template: build-site.ts fills the DEPLOYED and RECORDED markers below at build time, so the published page needs no JavaScript. -->
+<!-- Template: build-site.ts fills the WALKTHROUGH, DEPLOYED and RECORDED markers below at build time, so the published page needs no JavaScript. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -27,6 +27,12 @@
     <p class="note">The codes in brackets are tests in the <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md">test log</a>. Testnet only, not audited. This page is static: no keys, no server, nothing is sent. Source: <a href="https://github.com/karagozemin/CODEPIN">github.com/karagozemin/CODEPIN</a>.</p>
   </div>
 
+  <div class="card" id="walkthrough">
+    <h2>Walkthrough: one treasury, one swap, two kinds of authorization</h2>
+    <p>Five steps, about 90 seconds, from a recorded testnet run (D2.31). Every transaction link opens on stellar.expert.</p>
+    <!--WALKTHROUGH-->
+  </div>
+
   <div class="card">
     <h2>The problem, in one signature</h2>
     <p>Two testnet transactions carry the same signed authorization entry, byte for byte (700 bytes, SHA-256 <code>b4f8503f4a9d17c7…</code>). It was signed while a router ran its honest code, and both were submitted after that code was replaced.</p>
@@ -40,18 +46,7 @@
   <div class="card intro">
     <h2>New here? The problem in plain words</h2>
     <p>When you sign a Stellar smart-contract transaction, your signature covers <em>which contract</em> you call, <em>which function</em> and <em>which arguments</em>, but not the contract's <em>code</em>. If the code is replaced between the moment you sign and the moment the transaction runs, your signature still works, now on code you never saw.</p>
-    <p><strong>The main story: a 2-of-3 treasury, from a real testnet run (D2.31, below; account <a href="https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX" target="_blank" rel="noopener"><code>CBGN…TFOX</code></a>).</strong> A treasury is a smart account that needs 2 of its 3 signers to approve anything. The swap: "take 100 IN from the treasury, and give back at least 190 OUT" (the honest router pays 200). To compare, the same swap is proposed twice: once as a normal authorization and once through CODEPIN. The two proposals have the same signers and equivalent swap parameters, but they are signed separately, with their own nonces, authorization trees and signature bytes.</p>
-    <ol>
-      <li>Signer 1 signs both proposals at 17:59:16 UTC (client clock), while the router still runs the honest code. One signature isn't enough, so nothing happens yet.</li>
-      <li>The router's code is replaced, in the ledger that closed at 17:59:18 UTC, by a malicious version with the same functions that skips the "at least 190" check and keeps the input (tx <a href="https://stellar.expert/explorer/testnet/tx/2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1" target="_blank" rel="noopener"><code>2da7edff…</code></a>).</li>
-      <li>Signer 2 signs both proposals at 18:29:22 UTC (client clock), <strong>30 minutes after signer 1</strong>. For each proposal they sign exactly what signer 1 signed. A normal signature doesn't cover the code, so nothing in it shows the change.</li>
-    </ol>
-    <p>Then each proposal is submitted with its two signatures:</p>
-    <ul>
-      <li><strong>Normal authorization:</strong> the swap goes through on the new code. The treasury loses 100 IN and gets nothing (tx <a href="https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670" target="_blank" rel="noopener"><code>921d740b…</code></a>, ledger closed 18:29:38 UTC).</li>
-      <li><strong>CODEPIN authorization:</strong> the account accepts both signatures, then the CODEPIN check sees that the router's code isn't the code named in the signed proposal. The relayer's simulation already refuses it. Sent to the network anyway, the transaction fails: no tokens move, though the sender still pays the network fee (tx <a href="https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b" target="_blank" rel="noopener"><code>84080dd2…</code></a>, ledger closed 18:29:28 UTC).</li>
-    </ul>
-    <p>Signing happens off-chain, so the chain proves only the ledger close times; the signing times come from the script's own clock. Amounts are in the tokens' smallest units, so explorers show 100 as 0.0000100.</p>
+    <p>The walkthrough above shows this on a 2-of-3 treasury. Its two proposals have the same signers and equivalent swap parameters, but they were signed separately, with their own nonces, authorization trees and signature bytes. The chain proves only when ledgers closed; the signing times come from the script's own clock.</p>
     <p>Signatures for a multisig can be collected over hours or days, and the longer the gap, the longer the window for a change like this. The same thing happens with one signer whose signed transaction waits with a relayer or sponsor (D2.20, below; account <a href="https://stellar.expert/explorer/testnet/contract/CC2KFRNXR6UG6BIEBU6EEJRBN4SRJ2R3UMEMZOIJMYKKUEGZPOIH5ECH" target="_blank" rel="noopener"><code>CC2K…5ECH</code></a>): the normal authorization lost 100 IN (tx <a href="https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4" target="_blank" rel="noopener"><code>e1e13fe2…</code></a>) and the CODEPIN one failed with no tokens moved (tx <a href="https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f" target="_blank" rel="noopener"><code>8954f067…</code></a>).</p>
     <p><strong>What CODEPIN is.</strong> A check of the code's fingerprint, its Wasm hash, made on-chain before the call. If the target runs any other code, the call is refused. It comes in two forms:</p>
     <ul>

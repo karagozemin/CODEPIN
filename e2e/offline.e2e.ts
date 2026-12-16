@@ -5,6 +5,9 @@
  *   2. a friendbot failure (simulated: a local endpoint answering 429) shows a clear
  *      message, creates nothing on chain, and offers the recorded run.
  *
+ *   3. the static page renders without the server's API, and its treasury walkthrough
+ *      works with JavaScript switched off (mouse and arrow keys).
+ *
  * Usage (from e2e/): npm ci && npm run offline
  * Output: ../docs/evidence/playground-screenshots/offline-*.png and offline-run.json
  */
@@ -84,6 +87,27 @@ try {
   await page.screenshot({ path: new URL("offline-3-static-recorded-page.png", OUT).pathname, fullPage: true });
   result.static_page = { runs: sRuns, tx_links: sLinks, attestation_links: attest, posts: [...posts], api_calls: apiCalls };
   console.error(`[e2e] static page: ${sRuns.length} runs, ${sLinks} tx links, ${attest} attestation links, ${posts.length} POST, ${apiCalls.length} /api calls`);
+  // 4. The treasury walkthrough with JavaScript switched off, by mouse and by keyboard.
+  const noJs = await browser.newContext({ viewport: { width: 1200, height: 900 }, javaScriptEnabled: false });
+  const wp = await noJs.newPage();
+  await wp.goto(`http://127.0.0.1:${PORT}/recorded.html#walkthrough`);
+  const shown: number[][] = [];
+  const visible = async () => {
+    const v: number[] = [];
+    for (let i = 1; i <= 5; i++) if (await wp.locator(`#walk-${i}`).isVisible()) v.push(i);
+    shown.push(v);
+  };
+  await visible();
+  for (let i = 1; i < 5; i++) {
+    await wp.locator(`#walk-${i} .w-nav .next`).click();
+    await visible();
+    await wp.locator("#walkthrough").screenshot({ path: new URL(`walkthrough-${i + 1}.png`, OUT).pathname });
+  }
+  await wp.keyboard.press("ArrowLeft");
+  await visible();
+  result.walkthrough = { javascript: false, steps_shown: shown };
+  console.error(`[e2e] walkthrough without JavaScript: steps shown ${JSON.stringify(shown)}`);
+  if (JSON.stringify(shown) !== "[[1],[2],[3],[4],[5],[4]]") fail("walkthrough steps not as expected");
   if (sLinks < 30 || attest !== 2 || posts.length || apiCalls.length) fail("static recorded page not as expected");
 } finally {
   writeFileSync(new URL("offline-run.json", OUT), JSON.stringify({ at: new Date().toISOString(), ...result }, null, 2));

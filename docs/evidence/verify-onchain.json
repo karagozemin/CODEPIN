@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16T01:55:38.048Z",
+  "at": "2026-12-16T01:59:51.802Z",
   "current": {
     "contracts": [
       {
@@ -13,8 +13,8 @@
           "http": 200,
           "subject": "codepin_guard.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
-          "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
+          "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363"
         },
         "pass": true
@@ -30,8 +30,8 @@
           "http": 200,
           "subject": "codepin_pin.wasm",
           "workflow": ".github/workflows/ci.yml@refs/heads/main",
-          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49695925038/attempts/1",
-          "commit": "aedb7d99da4d0cce5920f82c33b251ef60308e7b",
+          "run": "https://github.com/karagozemin/CODEPIN/actions/runs/49697027771/attempts/1",
+          "commit": "f254a63ff7d92b72f2cdb62e3c050a24a4e62b0b",
           "url": "https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a"
         },
         "pass": true
@@ -58,6 +58,17 @@
         "successful": true,
         "ledger": 6264045,
         "created_at": "2026-12-15T14:11:18Z",
+        "pass": true
+      },
+      {
+        "what": "2-of-3 treasury: deploy the account (3 signers, threshold 2)",
+        "hash": "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d",
+        "ok": true,
+        "ref": "D2.31",
+        "horizon_http": 200,
+        "successful": true,
+        "ledger": 6266775,
+        "created_at": "2026-12-15T17:58:48Z",
         "pass": true
       },
       {

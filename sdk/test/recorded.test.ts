@@ -61,10 +61,35 @@ test("friendbot: other 4xx is not retried", async () => {
 
 test("static site: pre-rendered HTML passes the check; the check catches Loading, a missing hash and a script", async () => {
   const { renderSite, checkSite } = await import("../playground/build-site.js");
-  const { html, recorded, deployments } = renderSite();
-  assert.deepEqual(checkSite(html, recorded, deployments), []);
+  const { html, recorded, deployments, treasury } = renderSite();
+  assert.deepEqual(checkSite(html, recorded, deployments, treasury), []);
   const tx = recorded.runs[0].steps.find((s: { tx?: string }) => s.tx)!.tx!;
-  assert.ok(checkSite(html.replace("</main>", "Loading…</main>"), recorded, deployments).some((p) => p.includes("Loading")));
-  assert.ok(checkSite(html.split(tx).join("0".repeat(64)), recorded, deployments).some((p) => p.includes(tx)));
-  assert.ok(checkSite(html.replace("</body>", "<script></script></body>"), recorded, deployments).some((p) => p.includes("script")));
+  assert.ok(checkSite(html.replace("</main>", "Loading…</main>"), recorded, deployments, treasury).some((p) => p.includes("Loading")));
+  assert.ok(checkSite(html.split(tx).join("0".repeat(64)), recorded, deployments, treasury).some((p) => p.includes(tx)));
+  assert.ok(checkSite(html.replace("</body>", "<script></script></body>"), recorded, deployments, treasury).some((p) => p.includes("script")));
+});
+
+test("walkthrough: each step links its tx, a missing link is caught, and a run with other outcomes is refused", async () => {
+  const { renderSite, checkSite } = await import("../playground/build-site.js");
+  const { walkthroughHTML, walkthroughTxs } = await import("../playground/walkthrough.js");
+  const { html, recorded, deployments, treasury } = renderSite();
+  const steps = recorded.runs.find((r) => r.id === "D2.31")!.steps;
+  const part = walkthroughHTML(treasury, steps);
+  assert.ok(html.includes(part));
+  const [upgrade] = walkthroughTxs(treasury)[2];
+  const broken = html.replace(part, part.split(upgrade).join("0".repeat(64)));
+  assert.deepEqual(checkSite(broken, recorded, deployments, treasury), [`walkthrough step 3 lacks its tx link: ${upgrade}`]);
+  const moved = structuredClone(treasury);
+  moved.step4_guarded.balances.after.IN = 800;
+  assert.throws(() => walkthroughHTML(moved, steps), /moved nothing/);
+});
+
+test("docs/verification.md lists every transaction verify-onchain checks, and the walkthrough links only checked ones", async () => {
+  const { TXS, TXS_CLI27 } = await import("../scripts/verify-onchain.js");
+  const { renderSite } = await import("../playground/build-site.js");
+  const { walkthroughTxs } = await import("../playground/walkthrough.js");
+  const doc = readFileSync(new URL("../../docs/verification.md", import.meta.url), "utf8");
+  for (const t of [...TXS, ...TXS_CLI27]) assert.ok(doc.includes(`/tx/${t.hash}`), `${t.what} ${t.hash}`);
+  const checked = new Set(TXS.map((t) => t.hash));
+  for (const h of walkthroughTxs(renderSite().treasury).flat()) assert.ok(checked.has(h), h);
 });

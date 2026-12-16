@@ -76,3 +76,49 @@ table.gt { table-layout: fixed; margin-bottom: 12px; font-size: 14px; }
 table.gt th { text-align: left; font-weight: 600; padding: 8px 12px 8px 0; vertical-align: top; }
 table.gt tr + tr th { border-top: 1px solid #e5e2dc; font-weight: 400; }
 table.gt td { padding: 8px 12px 8px 0; }
+/* Treasury walkthrough: radio inputs drive the steps, so it needs no script. Without CSS every step is shown. */
+.walk { position: relative; }
+.walk > input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.w-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+.w-tabs label { border-top: 3px solid var(--line); padding: 8px 0; color: var(--muted); font-size: 14px; cursor: pointer; }
+.w-tabs b { margin-right: 6px; }
+.w-tabs label:hover { color: var(--accent); }
+.w-panels { display: grid; }
+.w-panel { grid-area: 1 / 1; min-width: 0; visibility: hidden; display: flex; flex-direction: column; }
+.w-panel h3 { font-size: 20px; line-height: 1.3; margin: 0 0 10px; }
+.w-panel .side h3 { font-size: 15px; margin: 0 0 6px; }
+.w-panel p { margin: 0 0 12px; max-width: 720px; }
+.w-panel .duo { margin-bottom: 16px; }
+.w-panel .side { min-height: 0; }
+.w-panel .side p { margin: 0; }
+.w-nav { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; }
+.w-nav label { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.w-nav label:hover { border-color: var(--accent); color: var(--accent); }
+.w-nav label.next { background: var(--accent); border-color: var(--accent); color: #fff; }
+.w-nav label.next:hover { color: #fff; filter: brightness(1.1); }
+.w-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 16px; }
+.w-board > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.w-board dt { font-size: 13px; color: var(--muted); }
+.w-board dd { margin: 2px 0 0; font-weight: 600; }
+.w-board .r2 { background: var(--bad-bg); border-color: #f1c0ba; color: var(--bad); }
+.w-board .r2 dt { color: inherit; }
+.w-bal { border-collapse: collapse; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
+.w-bal th, .w-bal td { text-align: left; padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line); }
+.w-bal th[scope="col"] { font-size: 13px; font-weight: 400; color: var(--muted); }
+.w-bal .bad td:last-child { color: var(--bad); font-weight: 600; }
+.w-bal .ok td:last-child { color: var(--ok); font-weight: 600; }
+#w1:checked ~ .w-panels #walk-1, #w2:checked ~ .w-panels #walk-2, #w3:checked ~ .w-panels #walk-3,
+#w4:checked ~ .w-panels #walk-4, #w5:checked ~ .w-panels #walk-5 { visibility: visible; }
+#w1:checked ~ .w-tabs [for="w1"], #w2:checked ~ .w-tabs [for="w2"], #w3:checked ~ .w-tabs [for="w3"],
+#w4:checked ~ .w-tabs [for="w4"], #w5:checked ~ .w-tabs [for="w5"] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+#w1:focus-visible ~ .w-tabs [for="w1"], #w2:focus-visible ~ .w-tabs [for="w2"], #w3:focus-visible ~ .w-tabs [for="w3"],
+#w4:focus-visible ~ .w-tabs [for="w4"], #w5:focus-visible ~ .w-tabs [for="w5"] { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .w-tabs span { display: none; }
+  .w-tabs label { text-align: center; }
+  .w-board { grid-template-columns: 1fr; gap: 6px; }
+  .w-board > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+  .w-board dd { margin: 0; text-align: right; }
+  .w-bal th, .w-bal td { padding-right: 12px; }
+}
+@media print { .w-panels { display: block; } .w-panel { visibility: visible; } .w-tabs, .w-nav { display: none; } }

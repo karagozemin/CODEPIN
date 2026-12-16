@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.36)
+## Summary (as of D2.37)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -1343,3 +1343,20 @@ All match (`docs/evidence/verify-onchain.json`). A failed transaction can't move
 **Saved copies.** RPC keeps diagnostics for about 7 days. The script falls back to `docs/evidence/tx-xdr.json` after that, and while RPC still has them it checks that the two agree. The first run reported 8 differences. Three passes over all 21 saved transactions showed that the only event that ever differs is `core_metrics.invoke_time_nsecs`, which each RPC node measures itself. The comparison skips that one metric.
 
 `sdk/test/tx-evidence.test.ts` repeats the error and call checks offline, and checks that a wrong code, wrong raiser, started target or missing movement is caught. SDK suite: 42 of 42.
+
+### D2.37 Treasury walkthrough on Pages, and a shorter README
+
+Date: 2026-12-16. No new testnet transactions; the walkthrough shows the D2.31 run.
+
+**Walkthrough** (`sdk/playground/walkthrough.ts`, https://karagozemin.github.io/CODEPIN/#walkthrough). Five steps: pending proposal, approved code hash, router upgrade, the two outcomes, balances. Each links its testnet transaction.
+- It has no script, no keys and no server: radio inputs and CSS switch the steps, so the rule that the site must not contain a `<script>` still holds. Without CSS, all five steps are shown.
+- Amounts, hashes, outcomes and times are read from `docs/evidence/treasury-testnet.json` and `recorded.json` at build time. The build stops if the run's outcomes don't match the text.
+- Steps 1 and 2 describe off-chain signing, which has no transaction. They link the treasury's deployment and the earlier guarded control swap, and step 1 says why.
+- Reading time is an estimate: 330 words without the small notes, about 86 seconds at 230 words a minute. It wasn't timed with readers.
+
+**Checks run** (local, 2026-12-16):
+- `npm run offline` in `e2e/`, in Chrome with JavaScript switched off for the walkthrough: one step visible at a time, 1 to 5 by clicking Next, then back to 4 with the arrow key. Screenshots: `docs/evidence/playground-screenshots/walkthrough-2.png` to `walkthrough-5.png`. The step layout was also looked at by eye at 390 px wide.
+- SDK suite: 44 of 44. New tests: a missing walkthrough link is caught, a run with other outcomes is refused, and `docs/verification.md` lists every transaction that `verify-onchain.ts` checks.
+- `verify-onchain.ts` with the treasury's deployment added to its list: all match.
+
+**README.** The table of measured claims and the transaction tables (current and historical) moved to `docs/verification.md`, with four rows added that the script already checked or now checks: the treasury's deployment and control swap, `3b4473f8…`, and D4 on the kit's v0.8.0 account. The README went from about 42 KB to 25 KB. The Timeline section is unchanged.

@@ -10,6 +10,7 @@
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { walkthroughHTML, walkthroughTxs, type Treasury } from "./walkthrough.js";
 import "./recorded-view.js"; // defines globalThis.recordedHTML / deployedHTML
 
 const REPO = "karagozemin/CODEPIN";
@@ -19,25 +20,27 @@ const g = globalThis as unknown as {
   deployedHTML: (d: unknown, repo: string) => string;
 };
 
-type Recorded = { runs: { id: string; contracts: Record<string, string>; steps: { tx?: string }[] }[] };
+type Recorded = { runs: { id: string; contracts: Record<string, string>; steps: { tx?: string; closedAt?: string }[] }[] };
 type Deployments = Record<"guard" | "pin", { id: string; wasm: string; deployTx: string }>;
 
 export function renderSite() {
   const recorded = JSON.parse(readFileSync(here("./recorded.json"), "utf8")) as Recorded;
   const deployments = JSON.parse(readFileSync(here("../../deployments/testnet.json"), "utf8")) as Deployments;
+  const treasury = JSON.parse(readFileSync(here("../../docs/evidence/treasury-testnet.json"), "utf8")) as Treasury;
   const template = readFileSync(here("./recorded.html"), "utf8");
-  for (const m of ["<!--DEPLOYED-->", "<!--RECORDED-->"]) if (!template.includes(m)) throw new Error(`template lacks ${m}`);
+  for (const m of ["<!--WALKTHROUGH-->", "<!--DEPLOYED-->", "<!--RECORDED-->"]) if (!template.includes(m)) throw new Error(`template lacks ${m}`);
   const html = template
+    .replace("<!--WALKTHROUGH-->", walkthroughHTML(treasury, recorded.runs.find((r) => r.id === "D2.31")!.steps))
     .replace("<!--DEPLOYED-->", g.deployedHTML(deployments, REPO))
     .replace("<!--RECORDED-->", g.recordedHTML(recorded, { blob: `https://github.com/${REPO}/blob/main/`, fullHash: true }));
-  return { html, recorded, deployments };
+  return { html, recorded, deployments, treasury };
 }
 
 /** Everything a reader without JavaScript must find in the HTML. Returns the problems. */
-export function checkSite(html: string, recorded: Recorded, deployments: Deployments): string[] {
+export function checkSite(html: string, recorded: Recorded, deployments: Deployments, treasury: Treasury): string[] {
   const problems: string[] = [];
   if (/Loading/i.test(html)) problems.push('contains "Loading"');
-  if (/<!--(DEPLOYED|RECORDED)-->/.test(html)) problems.push("unfilled template marker");
+  if (/<!--(WALKTHROUGH|DEPLOYED|RECORDED)-->/.test(html)) problems.push("unfilled template marker");
   const need = (s: string, what: string) => { if (!html.includes(s)) problems.push(`missing ${what}: ${s}`); };
   for (const r of recorded.runs) {
     need(`${r.id}:`, "run heading");
@@ -54,13 +57,17 @@ export function checkSite(html: string, recorded: Recorded, deployments: Deploym
     need(`https://api.github.com/repos/${REPO}/attestations/sha256:${d.wasm}`, `${k} attestation link`);
     need(`https://stellar.expert/explorer/testnet/tx/${d.deployTx}`, `${k} deploy tx link`);
   }
+  walkthroughTxs(treasury).forEach((txs, i) => {
+    const panel = html.split(`id="walk-${i + 1}"`)[1]?.split("</section>")[0] ?? "";
+    for (const tx of txs) if (!panel.includes(`https://stellar.expert/explorer/testnet/tx/${tx}`)) problems.push(`walkthrough step ${i + 1} lacks its tx link: ${tx}`);
+  });
   if (/<script/i.test(html)) problems.push("contains a <script>; the static site must not need JavaScript");
   return problems;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const out = resolve(process.argv[2] ?? "_site");
-  const { html, recorded, deployments } = renderSite();
+  const { html, recorded, deployments, treasury } = renderSite();
   mkdirSync(out, { recursive: true });
   writeFileSync(`${out}/index.html`, html);
   copyFileSync(here("./style.css"), `${out}/style.css`);
@@ -69,9 +76,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const txs = recorded.runs.flatMap((r) => r.steps.filter((s) => s.tx)).length;
   console.error(`[site] wrote ${out}/index.html (${html.length} bytes): ${recorded.runs.length} runs, ${txs} txs`);
   if (process.argv.includes("--check")) {
-    const problems = checkSite(html, recorded, deployments);
+    const problems = checkSite(html, recorded, deployments, treasury);
     for (const p of problems) console.error(`[site] FAIL ${p}`);
     if (problems.length) process.exit(1);
-    console.error(`[site] check OK: no "Loading", no script, all ${txs} tx hashes visible and linked, contract IDs and attestation links present`);
+    console.error(`[site] check OK: no "Loading", no script, all ${txs} tx hashes visible and linked, contract IDs and attestation links present, every walkthrough step links its tx`);
   }
 }

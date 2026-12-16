@@ -1,12 +1,13 @@
 {
-  "at": "2026-12-15T15:06:54.942Z",
+  "at": "2026-12-16T01:59:50.546Z",
   "recorded": {
     "runs": [
+      "D2.31: 2-of-3 treasury: signer 1 signs, the router is replaced, signer 2 signs 30 minutes later (guard)",
       "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
       "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
       "D2.13: Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)"
     ],
-    "tx_links": 33,
+    "tx_links": 38,
     "posts_while_viewing": []
   },
   "funding_failure": {
@@ -19,13 +20,37 @@
   },
   "static_page": {
     "runs": [
+      "D2.31: 2-of-3 treasury: signer 1 signs, the router is replaced, signer 2 signs 30 minutes later (guard)",
       "D2.20: CI-built, attested guard and pin: held signature vs malicious upgrade (B), session key (D), masquerade, revocation",
       "D2.14: Playground scenario: held signature vs malicious upgrade (Route Guard, B), then a session key (pin, D) (earlier stellar-cli 27.0.0 builds, not attested)",
       "D2.13: Session key under the pin policy (D), installed with the SDK (earlier stellar-cli 27.0.0 builds, not attested)"
     ],
-    "tx_links": 33,
+    "tx_links": 38,
     "attestation_links": 2,
     "posts": [],
     "api_calls": []
+  },
+  "walkthrough": {
+    "javascript": false,
+    "steps_shown": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [
+        4
+      ]
+    ]
   }
 }
