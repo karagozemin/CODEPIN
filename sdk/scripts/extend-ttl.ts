@@ -14,7 +14,7 @@ import { CONTRACTS_CLI27 } from "./verify-onchain.js";
 
 const EXTEND_TO = 3_000_000; // ledgers from now; about 170 days at 5 s
 const net = new Net("https://soroban-testnet.stellar.org", Networks.TESTNET);
-const d = loadDeployments()!;
+const d = loadDeployments();
 const app = JSON.parse(readFileSync(new URL("../../deployments/testnet-app.json", import.meta.url), "utf8")) as Record<"recipientGuard" | "spendingLimit", { id: string }>;
 const code = (h: string) => xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(h, "hex") }));
 const instance = (c: string) =>

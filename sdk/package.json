@@ -1,31 +1,56 @@
 {
-  "name": "@codepin/sdk",
-  "version": "0.0.0",
-  "private": true,
-  "description": "CODEPIN SDK: OZ smart-account auth entries (module 1), D session install + config checker (module 2), B/D call builders (module 3).",
+  "name": "codepin-sdk",
+  "version": "0.1.0",
+  "description": "Sign Stellar smart-contract calls that only run on the Wasm you reviewed: guarded calls and pinned session keys for OpenZeppelin smart accounts. Testnet only, not audited.",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "smart-account",
+    "passkey",
+    "wasm",
+    "authorization"
+  ],
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/karagozemin/CODEPIN#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karagozemin/CODEPIN.git",
+    "directory": "sdk"
+  },
+  "bugs": "https://github.com/karagozemin/CODEPIN/issues",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "codepin": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "build": "tsc -p .",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p .",
     "typecheck": "tsc -p . --noEmit",
     "test": "tsc -p tsconfig.examples.json && node --import tsx --test test/*.test.ts",
     "codepin": "tsx src/cli.ts",
-    "playground": "tsx playground/server.ts"
+    "playground": "tsx playground/server.ts",
+    "prepack": "npm run build"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "17.4.0"
+    "@stellar/stellar-sdk": "17.4.0",
+    "@types/node": "^24.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "bin": {
-    "codepin": "dist/cli.js"
   }
 }
