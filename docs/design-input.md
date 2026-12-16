@@ -13,9 +13,13 @@ Everyone below agreed to be named. Roles are as shown on the Stellar Discord. Wh
 **Changed:** The callee-side design (C) was dropped. CODEPIN checks on the caller's side instead: the guard (B) and the pin on the account's own `execute` (D). We also built the [smart-account-kit example](../examples/smart-account-kit).
 
 **Evidence:**
-- [His patch](evidence/kalepail-self-swap.patch), credited to him. It shows that the reported hash changes during the swap, on two host versions ([results](evidence/day2-host-self-swap-probe.txt), test log D2.3).
+- [His patch](evidence/kalepail-self-swap.patch), credited to him and included with his permission. It shows that the reported hash changes during the swap, on two host versions ([results](evidence/day2-host-self-swap-probe.txt), test log D2.3).
 - Our own tests show the rest. R3: the replaced code keeps running ([`r3_frame.rs`](../tests/tests/r3_frame.rs)). R2: the same trick passes a callee-side policy on an OpenZeppelin account ([`r2_masquerade.rs`](../tests/tests/r2_masquerade.rs)).
 - The example: test log D2.30 and D2.32.
+
+**Later:** Reviewed the smart-account-kit example on testnet (Dec 16, 2026). He pointed out two things:
+- Our explanation of why the kit signs the guarded call was inaccurate. Fixed in [`30d2818`](https://github.com/karagozemin/CODEPIN/commit/30d2818) (test log D2.44).
+- The kit's `signAuthEntryWithSigners` refuses `execute`, so it can't sign a session key's call through the pin. The example signs that entry with the CODEPIN SDK instead. The issue for the kit's repository is not opened yet.
 
 Earlier public evidence of the need: he opened [stellar-protocol discussion #1595](https://github.com/stellar/stellar-protocol/discussions/1595) in December 2024, asking for a way to determine whether a contract has been upgraded.
 
