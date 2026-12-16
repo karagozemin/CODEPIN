@@ -136,6 +136,7 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 ```
 contracts/codepin-guard   Route Guard (Architecture B): stateless, no admin, no upgrade
 contracts/codepin-pin     Pin policy (Architecture D): configuration-bound, on the account's own execute rule
+app/                      Web app (testnet): guided walkthrough, approvals, contracts and session keys with a passkey wallet
 sdk/                      TypeScript SDK (JS SDK 17.4.0): OZ auth entries; D session installer, revoke plan and
                           `codepin check`; B/D call builders
 examples/smart-account-kit A wallet on smart-account-kit 0.11.1 using CODEPIN: guarded swap, session key, codepin check
@@ -179,9 +180,10 @@ The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes i
 ```bash
 git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
 make prereqs   # checks the tools above
-make setup     # npm ci in sdk/
+make setup     # npm ci in sdk/ and app/
 make build     # builds all 18 Wasm files with your stellar-cli
-make test      # Rust suite (real Ed25519 signatures, local host), TS SDK suite + typecheck, guard import check
+make test      # Rust suite (real Ed25519 signatures, local host), SDK and app tests + typecheck, guard import check
+make app       # the web app on http://localhost:5175 (testnet)
 make demo      # web playground on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
 make verify-build STELLAR=/path/to/stellar-30.0.1   # optional: deployed guard and pin == this source
 ```

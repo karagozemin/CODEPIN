@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.37)
+## Summary (as of D2.39)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -44,6 +44,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
+| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (app served from localhost; physical passkey and hosted copy NOT RUN) | D2.39 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1362,3 +1363,34 @@ Date: 2026-12-16. No new testnet transactions; the walkthrough shows the D2.31 r
 **README.** The table of measured claims and the transaction tables (current and historical) moved to `docs/verification.md`, with four rows added that the script already checked or now checks: the treasury's deployment and control swap, `3b4473f8…`, and D4 on the kit's v0.8.0 account. The README went from about 42 KB to 25 KB. The Timeline section is unchanged.
 
 **Wording follow-up (2026-12-16).** "About 90 seconds" could be read as the length of the run. The walkthrough is now called a 90-second read, and the page and README say that the run took about 30 minutes, with signer 2 signing about 30 minutes after signer 1. Each signing time is marked "(client time)" where it appears. The headline now says "a changed executable of the called contract", because contracts that the target calls in turn aren't checked. No result changed. With the added times the walkthrough is 340 words, about 89 seconds by the same estimate. SDK suite 44 of 44, site check and the offline browser run pass.
+
+### D2.38 Longer testnet lifetimes, and shared policies for the app (testnet)
+
+Date: 2026-12-16.
+
+- `sdk/scripts/extend-ttl.ts` extended the guard, the pin, the fixtures and their Wasm: 14 ledger entries in one transaction, `6f873593d76379daf61427d394d552b8c18e3176ef0613e2c608095040979e04` (ledger 6273363). They now live until about June 2027 at the current ledger rate. Evidence: `docs/evidence/extend-ttl-testnet.json`.
+- `sdk/scripts/deploy-app-policies.ts` deployed the two OpenZeppelin policies that the app's session keys use: recipient_guard `CALOASHIS6YLPDSCMUZHLEAD6O6HTKQL7Q5U337USGJCI3NKCJMMVFVQ` and spending_limit `CDFKFG3CT5KFSGWZV72DW2ZHBBFXUSPHYUVPHWYTAMCYF7RD45YKV247` (`deployments/testnet-app.json`).
+
+### D2.39 Web app, end to end (testnet, app served from localhost)
+
+Date: 2026-12-16. `npm run app` in `e2e/`: the production build of `app/`, served on localhost, in headless Chrome 159 with a virtual WebAuthn authenticator. The transactions are real testnet transactions.
+
+**Result:** 38 of 38 checks passed, in 209 s. Evidence: `docs/evidence/app/local/run.json` and 57 screenshots next to it.
+
+| Step | Result | Tx |
+|---|---|---|
+| Create the wallet with a passkey, deploy the router and two tokens | one click, 30 s | account `e09eb9c3b63a3560cb46c7e3a36565aee2005b2c127c99a5a47c6b8934d12102` |
+| Sign the same swap twice, normal and pinned; nothing sent | two signed approvals | none |
+| Replace the router's code | `17946cea…` to `7350268a…`; the app shows both hashes before sending | `84e4f137643714cf070eb0de5680ff5391a9037fd02eaa4cd5860c1d556fd322` |
+| Send the normal signature | executed on the new code: 100 TUSD paid, nothing received | `fe810fde66f9553be68c0dbcd958c2710547fc7c07626c52b45ba3ca3be99d29` |
+| Send the pinned signature | failed on chain with #1, balances unchanged | `c819cb6730fdefd2f7c896724a252c70e4489c91b38f72031fc0c07b76a95516` |
+| Session key | installed, `codepin check` verdict WARN; refused with #4106 after a replacement; revoked | see `run.json` |
+| Connection lost after sending a pinned swap | stays open with its hash; after a reload the result is read from the network | `680afdb7870343e4c682f0c5952f1177b0a286360f76de24052ebe76ada5bb95` |
+
+**Errors provoked by the test:** friendbot rate limit (HTTP 429), passkey prompt cancelled while creating and while signing, RPC unreachable, invalid contract ID. The browser's responses were intercepted for the rate limit and the RPC failure; the testnet services didn't fail. Each shows its own message, and the same step can be tried again.
+
+**Also checked:** the browser contacted only the app, the testnet RPC, friendbot and the GitHub API; no script errors; no sideways scrolling at 1024 and 390 px. App unit tests: 11 of 11 (in a clone without built Wasm, 10 pass and the Wasm metadata test is skipped). Typecheck and production build pass.
+
+**Earlier failures.** An earlier run was reported as exit 0 because its output went through `tail`; the script had crashed while removing a request interception. The exit code is now read from the script itself. The runs also found two app bugs, both fixed: "Check the result" looked before the ledger had closed, and a later approval moved the walkthrough back a step.
+
+**Not tested:** a passkey on a physical device, Safari, Firefox, and any hosted copy of the app. A passkey belongs to the domain where it was made, so a wallet made on localhost can't sign on a hosted copy.
