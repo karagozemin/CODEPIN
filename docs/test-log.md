@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.39)
+## Summary (as of D2.40)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -44,7 +44,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
-| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (app served from localhost; physical passkey and hosted copy NOT RUN) | D2.39 |
+| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; passkey on a physical device NOT RUN) | D2.39, D2.40 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1375,7 +1375,7 @@ Date: 2026-12-16.
 
 Date: 2026-12-16. `npm run app` in `e2e/`: the production build of `app/`, served on localhost, in headless Chrome 159 with a virtual WebAuthn authenticator. The transactions are real testnet transactions.
 
-**Result:** 38 of 38 checks passed, in 209 s. Evidence: `docs/evidence/app/local/run.json` and 57 screenshots next to it.
+**Result:** 38 of 38 checks passed, in 209 s. Evidence: `docs/evidence/app/local/` at commit `07ca7d0` (`run.json` and 57 screenshots). The D2.40 run replaced those files.
 
 | Step | Result | Tx |
 |---|---|---|
@@ -1394,3 +1394,21 @@ Date: 2026-12-16. `npm run app` in `e2e/`: the production build of `app/`, serve
 **Earlier failures.** An earlier run was reported as exit 0 because its output went through `tail`; the script had crashed while removing a request interception. The exit code is now read from the script itself. The runs also found two app bugs, both fixed: "Check the result" looked before the ledger had closed, and a later approval moved the walkthrough back a step.
 
 **Not tested:** a passkey on a physical device, Safari, Firefox, and any hosted copy of the app. A passkey belongs to the domain where it was made, so a wallet made on localhost can't sign on a hosted copy.
+
+### D2.40 Hosted app and the transaction list (testnet)
+
+Date: 2026-12-16. The app is hosted on Vercel at https://codepin-nu.vercel.app/. The walkthrough now shows each transaction as it lands and ends with a list of all of them, each linked to the explorer. The same end-to-end test as in D2.39 ran on this version twice, again in headless Chrome 159 with a virtual WebAuthn authenticator. It has one new check: the list links the run's 9 transactions, in order.
+
+| | From localhost | From the hosted app |
+|---|---|---|
+| Checks | 39 of 39, 204 s | 39 of 39, 229 s |
+| Passkey's relying party | `localhost` | `codepin-nu.vercel.app` |
+| One click to a ready wallet | 31 s | 33 s |
+| Router's code replaced | `597c3058e9cfc1b7c87ec3200bcd39adcb79e2dbec495ab6ee204c9220766c51` | `948a3dbf4c130023e8f4f0c14073f6a7a62a0f54bd884b02d36552900eaa7c39` |
+| Normal signature: 100 TUSD paid, nothing received | `afbe80f7a33f49ce07c52e94e926f34d0d4e0411cdfaadb31cd641d7a41b6df8` | `d70d02af5860dc2a9d0b9e2bead5ff9f710640069a5f38cfca86b0d40f83f0f0` |
+| Pinned signature: failed on chain with #1, balances unchanged | `a0b6043030d3235a17afb5d5fa7c683355316d8ecefdb7cae1a39bf28d75004f` | `88e3cd5320b2d596f6ca2d8cb09f52cdee3967c74f7487d9ed4bfb82059eff8d` |
+| Evidence (`run.json`, 59 screenshots) | `docs/evidence/app/local/` | `docs/evidence/app/live/` |
+
+Before the hosted run, the test waited until the site served the same entry file as the local build. App unit tests: 12 of 12. SDK suite: 44 of 44.
+
+**Not tested:** a passkey on a physical device, Safari and Firefox.
