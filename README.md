@@ -215,7 +215,7 @@ Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said
 - **Alex Mootz** (mootz12), SDF, co-author of CAP-85: he didn't see a real DAO risk today, so the focus moved from governance to pending smart-account authorizations.
 - **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits, so the guarantee covers only operations that finish inside one transaction.
 - **Jacob Lindahl**, formerly at Templar Protocol: the threat model starts from who controls the upgrades.
-- **Özgün Özerk**, OpenZeppelin: suggested an issue on their repository. It isn't open yet.
+- **Özgün Özerk**, OpenZeppelin: suggested an issue on their repository, opened as [stellar-contracts#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028).
 
 ## Status
 
@@ -228,7 +228,7 @@ Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said
 Plans only; none of this is built.
 
 - **Session keys in smart-account-kit:** sign `execute` through the kit, if [#51](https://github.com/stellar/smart-account-kit/issues/51) leads to a way to do it.
-- **OpenZeppelin:** open the suggested issue on their repository.
+- **OpenZeppelin:** [#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028) asks whether a pin on the `execute` context fits their library as a documented pattern or an example policy. What we do next depends on the answer.
 - **Clear signing:** explore whether clear-signing descriptors, which a [draft proposal](https://github.com/orgs/stellar/discussions/2026) binds to a contract's Wasm hash, could use the same pin.
 - **Mainnet:** only after an audit.
 

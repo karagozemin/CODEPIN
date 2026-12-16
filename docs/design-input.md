@@ -73,4 +73,4 @@ Earlier public evidence of the need: he opened [stellar-protocol discussion #159
 
 **Said:** The scenario is valid. Suggested opening a GitHub issue on the OpenZeppelin repository.
 
-**Status:** The issue is drafted and not opened yet.
+**Status:** Opened on December 16, 2026: [OpenZeppelin/stellar-contracts#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028). It describes the scenario, what we tried and its limits, and asks how OpenZeppelin accounts and policies should handle it.

@@ -10,7 +10,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.50)
+## Summary (as of D2.51)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -1637,3 +1637,11 @@ Date: 2026-12-16.
 | Second guarded swap, signed and prepared before the replacement, sent after it | FAILED, #1 | 900, 200 (unchanged) | `13c46635600f8ab05b90ad8a5bee442adb88cb004cde748e5ffca49572b34a3b` |
 
 Output: `docs/evidence/quickstart-npm-0.1.1-testnet.txt`.
+
+### D2.51 Issue on OpenZeppelin/stellar-contracts
+
+Date: 2026-12-16. No new test.
+
+Opened as [OpenZeppelin/stellar-contracts#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028): the scenario (R1, D2.31), why a policy on the target's own rule isn't enough (R2, R3), the guard and the pin with their limits (D7, D7b, D8) and the guard's cost (D2.49), and two questions for the maintainers.
+
+Before that, the repository's open and closed issues and pull requests were searched for `wasm`, `executable`, `upgrade policy`, `wasm hash`, `context rule` and `pin`, among others. None covers pinning a call's target to a Wasm hash. The closest, #1016 (open), proposes a policy that narrows a rule by function and argument, not by code; the new issue links to it. OpenZeppelin's `main` at `a3725b8` was also read: `execute` still authorizes before it calls the target, and a `CallContract` rule still holds only an address.
