@@ -1206,6 +1206,8 @@ Full transcript (all hashes, contract IDs, resources): `docs/evidence/smart-acco
 
 Date: 2026-12-15. Testnet. `sdk/scripts/testnet-treasury.ts` with `GAP_SECONDS=1800`, run under `caffeinate -i`. Fresh friendbot keys. The guard is the published CI-built, attested deployment `CCOONP6Z…YKNS` (D2.20).
 
+**Amounts and times** *(note added 2026-12-16)*. IN and OUT are test tokens issued for this run, and every amount is in base units: 100 is 0.0000100 IN. The run shows behaviour, not an economic loss. The 1806 s gap is recorded by the client; the chain proves only the transactions' times and contents.
+
 **World.**
 - Treasury: an OZ smart account (`fx-oz-account`, OZ `1f88887`) at `CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX`. Its default rule has three Ed25519 signers and OZ's `simple_threshold` policy with threshold 2.
 - The policy is the new fixture `fx-oz-threshold-policy`, a verbatim copy of OZ's `examples/multisig-smart-account/threshold-policy` at `1f88887` (`contract.rs` byte-identical). Deployed at `CCAK2JQMOMKBP52CDIXFVDC4JOTPUYYNEEXQJH5XMKL3MJAINOPLRY2L`; `get_threshold(0, treasury)` returned 2.

@@ -47,7 +47,7 @@ export const TXS: T[] = [
   { what: "2-of-3 treasury: deploy the account (3 signers, threshold 2)", hash: "38eec58e7319e278b033e4ef7bdc3d92493adf84706cf681258cf8128a86025d", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury, control: guarded swap on the honest router (signers 1 and 3)", hash: "ecd5ebdcea6f80685f11d8e0acdd7790880b0f8ee0172e69812b9479834c2e46", ok: true, ref: "D2.31" },
   { what: "2-of-3 treasury: router replaced with malicious R2 after signer 1 signed", hash: "2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1", ok: true, ref: "D2.31" },
-  { what: "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later): rejected by the guard (#1)", hash: "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b", ok: false, ref: "D2.31" },
+  { what: "2-of-3 treasury, guarded proposal (signer 2 signed 30 min later by the client's clock): rejected by the guard (#1)", hash: "84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b", ok: false, ref: "D2.31" },
   { what: "2-of-3 treasury, stock proposal (same signers, equivalent swap, separately signed): input lost (IN 900→800, OUT +0)", hash: "921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670", ok: true, ref: "D2.31" },
   { what: "fx-router: router replaced with malicious R2", hash: "af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab", ok: true, ref: "D2.20" },
   { what: "fx-router stock signature: held tx prepared on R1, rejected for its footprint", hash: "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75", ok: false, ref: "D2.20" },

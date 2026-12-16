@@ -68,7 +68,7 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
   const S: { tab: string; title: string; body: string }[] = [
     {
       tab: "Proposal", title: "A swap waits for its second signature",
-      body: `<p>This treasury needs 2 of its 3 signers. At ${client(t.signatures.signer1_at)}, signer 1 approves a swap: pay 100 IN, get at least 190 OUT back. The swap is proposed twice, once as a normal authorization and once through CODEPIN. One signature isn't enough, so both wait.</p>` +
+      body: `<p>This treasury needs 2 of its 3 signers. At ${client(t.signatures.signer1_at)}, signer 1 approves a swap: pay 100 IN, get at least 190 OUT back. (These are base units of test tokens made for this run: 100 is 0.0000100 IN.) The swap is proposed twice, once as a normal authorization and once through CODEPIN. One signature isn't enough, so both wait.</p>` +
         board({ sigs: "1 of 2" }) +
         `<p class="w-tx">${tx(deploy, "The treasury's deployment")}</p>` +
         `<p class="note">Signing happens off-chain, so it has no transaction. Client times come from the script's own clock; the chain can't confirm them.</p>`,
@@ -82,7 +82,7 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
     },
     {
       tab: "Upgrade", title: "The router's code is replaced",
-      body: `<p>The address and the functions stay the same. The new code takes the 100 IN and pays nothing. At ${client(t.signatures.signer2_at)}, about 30 minutes after signer 1, signer 2 signs both proposals. Nothing in the normal one shows that the code changed.</p>` +
+      body: `<p>The address and the functions stay the same. The new code takes the 100 IN and pays nothing. At ${client(t.signatures.signer2_at)}, about 30 minutes after signer 1 by the script's clock, signer 2 signs both proposals. Nothing in the normal one shows that the code changed.</p>` +
         board({ sigs: "2 of 2", r2: true }) +
         `<p class="w-tx">${tx(upgrade, "The upgrade")}, ledger closed ${closed(upgrade)} UTC.</p>` +
         `<p class="note">The router is a test contract that anyone can upgrade, so the demo can play the attacker.</p>`,
@@ -96,11 +96,11 @@ export function walkthroughHTML(t: Treasury, steps: Step[]): string {
     {
       tab: "Balances", title: "What the treasury has left",
       body: `<table class="w-bal"><tr><th scope="col">Proposal</th><th scope="col">IN</th><th scope="col">OUT</th><th scope="col">Result</th></tr>` +
-        row("Normal", t.step5_stock.balances, "bad", "Lost 100 IN, got nothing") +
+        row("Normal", t.step5_stock.balances, "bad", "100 IN taken, nothing back") +
         row("CODEPIN", t.step4_guarded.balances, "ok", "No tokens moved") + `</table>` +
         `<p class="w-tx">${tx(stock, "Normal")} · ${tx(guarded, "CODEPIN")} · <a href="${EXPERT}/contract/${t.contracts.account}" target="_blank" rel="noopener">the treasury account</a></p>` +
         `<p>CODEPIN checks the contract you call, for that one call. It doesn't protect tokens you leave deposited in a contract.</p>` +
-        `<p class="note">The sender still pays the network fee for a refused transaction. Amounts are in the tokens' smallest units, so explorers show 100 as 0.0000100.</p>`,
+        `<p class="note">The sender still pays the network fee for a refused transaction. Amounts are base units of test tokens, so explorers show 100 as 0.0000100. The run shows behaviour, not an economic loss.</p>`,
     },
   ];
   const n = S.length;

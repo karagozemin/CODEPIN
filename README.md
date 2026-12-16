@@ -14,7 +14,7 @@
 > **For judges**
 > - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
 > - **One-command demo:** `make app` in a clone. It needs only Node.js and `make`. See [How to run](#how-to-run).
-> - **Check the evidence:** `make verify-onchain`. The treasury pair: [normal signature, 100 IN lost](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) and [CODEPIN signature, refused](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b).
+> - **Check the evidence:** `make verify-onchain`. The treasury pair: [normal signature, input taken by the replaced code](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) and [CODEPIN signature, refused](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b).
 > - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [Why it's new](#why-its-new). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
 > - **Code quality:** [CI](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml), [tests](tests/tests), [invariants with their tests](ARCHITECTURE.md#6-invariants), [known limitations](ARCHITECTURE.md#7-known-limitations).
 
@@ -33,13 +33,15 @@ Both are deployed on testnet from an attested CI build. The guard was tested wit
 
 ## The treasury run
 
-A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved a swap of 100 IN for at least 190 OUT, the router's code was replaced with a malicious version, and signer 2 signed 30 minutes later. The same swap was proposed twice, once each way, and each proposal was signed separately.
+A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved a swap of 100 IN for at least 190 OUT, the router's code was replaced with a malicious version, and signer 2 signed 30 minutes later by the script's clock. The same swap was proposed twice, once each way, and each proposal was signed separately.
 
 |   | Normal signature | CODEPIN signature |
 |---|---|---|
 | **Result** | The swap ran on the replaced code | Refused: the code was not the code they signed |
-| **Tokens** | The treasury lost 100 IN and received nothing | No tokens moved (only the network fee was paid) |
+| **Tokens** | 100 base units of IN left the treasury, nothing came back | No tokens moved (only the network fee was paid) |
 | **Transaction** | [`921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) | [`84080dd2…`](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) |
+
+IN and OUT are test tokens made for this run, and all amounts are base units: 100 is 0.0000100 IN. The run shows how the two signatures behave, not an economic loss. The chain proves when the transactions ran and what they contained. It doesn't prove the 30-minute gap, which the script recorded.
 
 Every step, with times and what the chain does and doesn't prove: [`docs/treasury-run.md`](docs/treasury-run.md).
 
