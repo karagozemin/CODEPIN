@@ -1408,7 +1408,7 @@ Date: 2026-12-16. `npm run app` in `e2e/`: the production build of `app/`, serve
 
 ### D2.40 Hosted app and the transaction list (testnet)
 
-Date: 2026-12-16. The app is hosted on Vercel at https://codepin-app.vercel.app/ *(address at the time of this run; it has since moved, see D2.42)*. The walkthrough now shows each transaction as it lands and ends with a list of all of them, each linked to the explorer. The same end-to-end test as in D2.39 ran on this version twice, again in headless Chrome 159 with a virtual WebAuthn authenticator. It has one new check: the list links the run's 9 transactions, in order.
+Date: 2026-12-16. The app is hosted on Vercel, now at https://codepin-app.vercel.app/ *(this run used its earlier address, see D2.42)*. The walkthrough now shows each transaction as it lands and ends with a list of all of them, each linked to the explorer. The same end-to-end test as in D2.39 ran on this version twice, again in headless Chrome 159 with a virtual WebAuthn authenticator. It has one new check: the list links the run's 9 transactions, in order.
 
 | | From localhost | From the hosted app |
 |---|---|---|
@@ -1426,7 +1426,7 @@ Before the hosted run, the test waited until the site served the same entry file
 
 ### D2.41 Walkthrough by hand with Touch ID, on the hosted app (testnet)
 
-Date: 2026-12-16. The project owner completed the walkthrough on https://codepin-app.vercel.app/ *(address at the time; see D2.42)* in Chrome on a Mac and approved the passkey prompts with Touch ID. Two things rest on the owner's report: the use of Touch ID and the final screen ("It doesn't fit.", balance 900.00 TUSD, seen in a screenshot that isn't published). The transactions were then looked up on testnet from the router's address. This was the version before the transaction list (D2.40).
+Date: 2026-12-16. The project owner completed the walkthrough on the hosted app, now at https://codepin-app.vercel.app/ *(this run used its earlier address, see D2.42)*, in Chrome on a Mac and approved the passkey prompts with Touch ID. Two things rest on the owner's report: the use of Touch ID and the final screen ("It doesn't fit.", balance 900.00 TUSD, seen in a screenshot that isn't published). The transactions were then looked up on testnet from the router's address. This was the version before the transaction list (D2.40).
 
 | Closed at (UTC) | What | Result on chain | Tx |
 |---|---|---|---|
