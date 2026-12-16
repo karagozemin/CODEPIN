@@ -2,7 +2,7 @@
 
 # CODEPIN
 
-**CODEPIN lets Stellar signers approve a specific version of an upgradeable contract and reject a changed executable of the called contract at execution time.**
+**A normal Stellar signature stays valid even after the contract it approves is upgraded. CODEPIN binds it to the exact Wasm you reviewed, so swapped code is refused before it can run.**
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![build: attested](https://img.shields.io/badge/build-attested-14171a)](https://github.com/karagozemin/CODEPIN/attestations)
@@ -19,10 +19,17 @@ A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved 
 |   | Normal signature | CODEPIN signature |
 |---|---|---|
 | **Result** | The swap ran on the replaced code | Refused: the code was not the code they signed |
-| **Treasury** | Lost 100 IN, received nothing | No tokens moved |
+| **Tokens** | The treasury lost 100 IN and received nothing | No tokens moved (only the network fee was paid) |
 | **Transaction** | [`921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) | [`84080dd2…`](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) |
 
 Every step, with times and what the chain does and doesn't prove: [`docs/treasury-run.md`](docs/treasury-run.md).
+
+## Who it's for
+
+- **Multisig treasuries**, where signatures are collected over hours or days.
+- **Session keys** for agents and dApps, which act without their owner present.
+- **Smart wallets** that want to sign for one version of a contract. See the [smart-account-kit example](examples/smart-account-kit).
+- **Apps whose signed entries are held** by a relayer or sponsor before they are submitted.
 
 ## Try it
 
@@ -62,6 +69,34 @@ The **session pin** does a similar check for session keys, which act without the
 The codes in brackets are tests in the [test log](docs/test-log.md). Terms are explained in the [glossary](docs/glossary.md).
 
 Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Use it in your app
+
+This signs a swap of 100 in for at least 190 out, for an OpenZeppelin smart account. It holds only while the router runs the code you reviewed:
+
+```ts
+const addr = (id: string) => nativeToScVal(id, { type: "address" });
+const call = guardedCall({
+  guard, account, target: router, expectedWasm, // the Wasm hash you reviewed
+  fn: "swap", args: [addr(account), addr(tokenIn), addr(tokenOut), i128(100), i128(190)],
+  transfers: [{ token: tokenIn, to: router, amount: 100 }], // the transfer the swap makes
+});
+const ruleIds = Array(call.contexts).fill(0); // the account's default rule
+const entry = await signOzAuthEntry({
+  account, invocation: call.invocation, ruleIds, signers,
+  nonce: randomNonce(), expirationLedger, networkPassphrase,
+});
+```
+
+Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [entry])`. The imports are in [`examples/guarded-call`](examples/guarded-call/guarded-call.ts), which CI compiles and tests. The SDK isn't on npm yet, so import it from [`sdk/src`](sdk/src). For passkeys, see the [smart-account-kit example](examples/smart-account-kit).
+
+## Built on what Stellar shipped
+
+- **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified. The session pin is a policy for them.
+- **Passkeys** through `smart-account-kit` 0.11.1, in the web app and the example.
+- **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, protocol 23), the host function that returns the code behind an address. Both checks use it, through the SDK's `executable()`.
+- **[CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)** (Final, created in June 2026, protocol 28). One owner contract can now change the code of many contracts at once, which makes pinning matter more. CODEPIN compares the code a reference points to (G8).
+- **[SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md)**, for build attestations of the deployed contracts.
 
 ## Verify it yourself
 
@@ -125,9 +160,11 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 | Dec 15, 17:07:00 | First CI run (commit `8e435cc`); every later run is listed under [Actions](https://github.com/karagozemin/CODEPIN/actions) | GitHub Actions |
 | Dec 15, 17:11:08 | Guard deployed from the CI-built, attested Wasm (ledger 6264043) | [`df47900a0d15…`](https://stellar.expert/explorer/testnet/tx/df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d) |
 
-- **"Day 1", "Day 2".** These name the work blocks of the plan, not calendar days. Day 1 ran from the evening of Dec 14 (first transaction 20:37) into the night. Its work was committed once, after review, at 02:34 on Dec 15. Day 2's work was committed in blocks from 02:40. The test log's heading "Day 1: 2026-12-14" is the date that block started.
-- **History rewrite.** Before the first push, the history was rewritten once: to replace a personal email address with the GitHub noreply address, and to remove the names of people whose feedback came from private conversations. Author and committer dates were preserved. Pushed history has not been rewritten since.
-- **Earlier research.** Design research (a competitive audit and an architecture review) was done before the submission period. It isn't in this repo, and no code, test or deployment was made before the period started.
+- **"Day 1" and "Day 2"** name work blocks, not calendar days. Day 1 ran from the evening of Dec 14 into the night and was committed at 02:34 on Dec 15.
+- **History rewrite.** The history was rewritten once, before the first push, to replace a personal email address and remove private names. Dates were preserved, and pushed history has not been rewritten since.
+- **Earlier research.** Design research was done before the submission period. No code, test or deployment was made before it started.
+
+More detail: [`docs/timeline.md`](docs/timeline.md).
 
 ## Repository layout
 
@@ -135,7 +172,7 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 contracts/    codepin-guard and codepin-pin, the two on-chain parts
 sdk/          TypeScript SDK, the codepin check CLI, testnet scripts and the playground
 app/          web app (testnet)
-examples/     a smart-account-kit wallet that uses CODEPIN
+examples/     a guarded call with the SDK, and a smart-account-kit wallet
 tests/        Rust tests with real signatures and explicit authorization trees
 e2e/          end-to-end test of the web app in Chrome
 fixtures/     test-only contracts, deliberately unsafe
@@ -152,6 +189,7 @@ docs/         the documents below, and raw evidence
 | [`docs/treasury-run.md`](docs/treasury-run.md) | The 2-of-3 treasury run, step by step |
 | [`docs/development.md`](docs/development.md) | Building, testing, pinned versions, fixtures |
 | [`docs/ab-decision.md`](docs/ab-decision.md) | Why the guard and the session pin were chosen |
+| [`docs/timeline.md`](docs/timeline.md) | Notes on the timeline |
 | [`docs/glossary.md`](docs/glossary.md) | Terms |
 | [`AGENTS.md`](AGENTS.md) | Rules for contributors and coding agents |
 

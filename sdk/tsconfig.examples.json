@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "declaration": false, "rootDir": "..", "typeRoots": ["./node_modules/@types"], "types": ["node"] },
+  "include": ["../examples/guarded-call/*.ts"]
+}
