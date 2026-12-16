@@ -10,7 +10,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.49)
+## Summary (as of D2.50)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -48,7 +48,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
 | Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID). One later automated run failed at revoking the key; the next three passed | D2.39, D2.40, D2.41, D2.42, D2.45 |
 | npm package `codepin-sdk` 0.1.0 | installed from npm in an empty folder, the README's guarded swap runs on the reviewed code and fails with #1 after the router is replaced | n/a | CONFIRMED | D2.46 |
-| Quickstart | from an empty folder with only the npm package: a guarded swap succeeds; after another account replaces the router's code, the next one, already signed, fails with #1 | n/a | CONFIRMED (two runs) | D2.48 |
+| Quickstart | from an empty folder with only the npm package: a guarded swap succeeds; after another account replaces the router's code, the next one, already signed, fails with #1 | n/a | CONFIRMED (0.1.0, two runs; 0.1.1, one run) | D2.48, D2.50 |
 | Guard overhead | the same swap, direct and guarded: +1,648 stroops, +761,170 CPU instructions, no disk reads, a signed entry 392 bytes larger | n/a | measured (five runs each) | D2.49 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
@@ -1621,3 +1621,19 @@ All five runs of each kind gave the same values, so these are not averages.
 Direct: `7fb36986…`, `e6f5245d…`, `753bbc67…`, `da61f745…`, `ad8b8ad9…`. Guarded: `aa5aa615…`, `41470e2b…`, `824c7db3…`, `38dcd3b9…`, `8b071812…`.
 
 Not measured: other targets, several signers, the session pin, or mainnet fees.
+
+### D2.50 codepin-sdk 0.1.1 on npm (testnet)
+
+Date: 2026-12-16.
+
+**Published.** [`codepin-sdk` 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1), from a local machine at commit `b54ed7e`, by the npm account `kaptan_web3`. Shasum: `5742309ffd475ffbd37b6fcacb94104342621915`, the same locally and in the registry. The file list is the same 27 files as 0.1.0. Two things changed: the README has the quickstart, and the attestation lookup reads every page (D2.47). Like 0.1.0, it was not built by CI and has no npm provenance attestation.
+
+**Quickstart with it.** In an empty folder with an empty npm cache and Node.js 24.22.2, `npm install codepin-sdk` installed 0.1.1 and `@stellar/stellar-sdk` 17.4.0. The script was then downloaded from GitHub with the README's `curl` command and run. Outcomes were looked up on Horizon; the error code is from the transaction's diagnostic events, read by the script.
+
+| Step | Result | IN, OUT of the account | Tx |
+|---|---|---|---|
+| Guarded swap while the router runs the signed code | SUCCESS | 1000 → 900, 0 → 200 | `8d183407434074ccfdbd8782bab93750dc2b1e5f7eb61fb773ac31cd9bc73b85` |
+| Another account replaces the router's code | SUCCESS | | `45b34d7184936913eb2acb4ce27c1493929b88cd03fbd678c85b7a585b5024c8` |
+| Second guarded swap, signed and prepared before the replacement, sent after it | FAILED, #1 | 900, 200 (unchanged) | `13c46635600f8ab05b90ad8a5bee442adb88cb004cde748e5ffca49572b34a3b` |
+
+Output: `docs/evidence/quickstart-npm-0.1.1-testnet.txt`.

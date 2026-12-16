@@ -1,0 +1,35 @@
+$ node --version
+v24.22.2
+$ npm install codepin-sdk
+
+added 44 packages in 4s
+
+11 packages are looking for funding
+  run `npm fund` for details
+$ npm ls codepin-sdk @stellar/stellar-sdk
+.
+└─┬ codepin-sdk@0.1.1
+  └── @stellar/stellar-sdk@17.4.0
+
+$ curl -O https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quickstart/quickstart.mjs
+$ node quickstart.mjs
+1. Setting up: funded keys, a smart account, a router and two test tokens (about a minute)
+   account CCJFUMHNIVO3Z4ZGVK6ZRE2FS4XGPUVOMKYXE24SHOB3FPVJM5KEB44M
+   router  CD3GLRLEIUTVH36KQX7LBYU3Y5UD6HF4APRSA46VOXO6BLDKVZIXGZMF
+
+2. Swap 100 IN for at least 190 OUT, signed for router code 17946cea…
+   before: the account holds 1000 IN and 0 OUT (base units)
+   SUCCESS https://stellar.expert/explorer/testnet/tx/8d183407434074ccfdbd8782bab93750dc2b1e5f7eb61fb773ac31cd9bc73b85
+   after:  the account holds 900 IN and 200 OUT (base units)
+
+3. Sign the same swap again, but don't send it yet
+
+4. Someone else replaces the router's code
+   SUCCESS https://stellar.expert/explorer/testnet/tx/45b34d7184936913eb2acb4ce27c1493929b88cd03fbd678c85b7a585b5024c8
+   the router now runs 7350268a…
+
+5. Send the swap you signed before the change
+   FAILED https://stellar.expert/explorer/testnet/tx/13c46635600f8ab05b90ad8a5bee442adb88cb004cde748e5ffca49572b34a3b
+   Refused by the guard (error #1): the router's code isn't the code you signed for.
+   after:  the account holds 900 IN and 200 OUT (base units)
+(exit 0)

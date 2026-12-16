@@ -132,7 +132,7 @@ const entry = await signOzAuthEntry({
 
 Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [entry])`. The imports are in the [package README](sdk/README.md). CI compiles and tests this code ([`examples/guarded-call`](examples/guarded-call/guarded-call.ts)), and it ran on testnet with the package installed from npm (D2.46). For passkeys, see the [smart-account-kit example](examples/smart-account-kit).
 
-**To see it run**, start in an empty folder. The [quickstart](examples/quickstart/quickstart.mjs) makes funded testnet accounts and test contracts, sends a guarded swap, replaces the router's code, and shows the guard refusing the swap you had already signed. It takes about a minute and needs no keys (D2.48):
+**To see it run**, start in an empty folder. The [quickstart](examples/quickstart/quickstart.mjs) makes funded testnet accounts and test contracts, sends a guarded swap, replaces the router's code, and shows the guard refusing the swap you had already signed. It takes about a minute and needs no keys (D2.48, D2.50):
 
 ```bash
 npm install codepin-sdk
