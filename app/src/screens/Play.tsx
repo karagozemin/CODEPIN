@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { balances } from "../lib/chain";
 import { EXPLORER, PAY, RECEIVE, ROUTER } from "../lib/constants";
 import { SETUP, proposeSwap, replaceRouterCode, runSetup } from "../lib/demo";
+import { effectOf, receiptsOf } from "../lib/receipts";
 import { checkSent, recordRefusal, signProposal, submitProposal } from "../lib/proposals";
 import { demoOf, getState, setState, useApp, type Proposal } from "../lib/store";
 import { createPasskey, deployAccount, fundPayer } from "../lib/wallet";
@@ -11,8 +12,9 @@ import { useScene } from "../scene/Stage";
 import { Count } from "../ui/Count";
 import { Logo } from "../ui/Logo";
 import { Notice } from "../ui/parts";
+import { Pile, Receipts } from "../ui/Receipts";
 import { useTask } from "../ui/hooks";
-import { setSound, soundOn } from "../ui/sound";
+import { play, setSound, soundOn } from "../ui/sound";
 import { side } from "./Home";
 
 const CHAPTERS = ["Wallet", "Pin", "Sign", "Attack", "Normal", "Pinned"];
@@ -26,7 +28,8 @@ export function Play() {
   const [result, setResult] = useState<"normal" | "pinned" | null>(null);
   const [bal, setBal] = useState<Record<string, string> | null>(null);
   const [loud, setLoud] = useState(soundOn());
-  const pair = p.pair;
+  const [list, setList] = useState(false);
+  const pair = p.pair, receipts = receiptsOf(s);
 
   const todo: Phase = !p.setup ? "make" : !p.versionApproved ? "pin" : !p.signed ? "sign" : !p.replaced ? "attack" : !pair!.normal.outcome ? "normal" : !pair!.guarded.outcome ? "pinned" : "end";
   const phase: Phase = result ?? todo;
@@ -41,11 +44,11 @@ export function Play() {
   const acting = useRef(false);
   useEffect(() => {
     if (!scene) return;
-    const place = () => scene.setView(side(0.66));
+    const place = () => { const v = side(0.66); scene.setView(list && innerWidth > 900 ? { ...v, x: v.x + 0.3 } : v); };
     place();
     addEventListener("resize", place);
     return () => removeEventListener("resize", place);
-  }, [scene]);
+  }, [scene, list]);
   useEffect(() => { scene?.setLabel(demo ? `${demo.router.slice(0, 10)}…${demo.router.slice(-8)}` : ""); }, [scene, demo?.router]);
   const sync = useRef(() => {});
   sync.current = () => {
@@ -143,7 +146,7 @@ export function Play() {
     pinned: () => result ? <>
       <h2>It doesn't fit.</h2>
       <p className="lede">The guard compared the code with the one you signed for and refused the call. Your tokens didn't move.</p>
-      <div className="row"><button className="btn big gold" onClick={() => setResult(null)} disabled={busy}>See both results</button>{pair!.guarded.outcome?.hash && <TxLink hash={pair!.guarded.outcome.hash} />}</div>
+      <div className="row"><button className="btn big gold" onClick={() => { setResult(null); play("done"); }} disabled={busy}>See both results</button>{pair!.guarded.outcome?.hash && <TxLink hash={pair!.guarded.outcome.hash} />}</div>
       <p className="doing" role="status">{task.busy && <><i className="dots" aria-hidden="true"><b /><b /><b /></i>{task.busy}</>}</p>
     </> : <>
       <h2>Send the pinned signature</h2>
@@ -151,13 +154,14 @@ export function Play() {
       {main(pair?.guarded.sent ? "Check the result" : "Send it", sendPinned)}
     </>,
     end: () => <>
+      <span className="stamp big">Done</span>
       <h2>Same swap, two endings</h2>
       <ul className="ends">
-        <li className="bad"><span>Normal signature</span><strong>−100 {PAY.code}</strong><TxLink hash={pair!.normal.outcome?.hash} /></li>
-        <li><span>Pinned signature</span><strong>Nothing lost</strong><TxLink hash={pair!.guarded.outcome?.hash} /></li>
+        <li className="bad"><span>Normal signature</span><strong>{effectOf(s, pair!.normal).replace(", nothing back", "")}</strong><TxLink hash={pair!.normal.outcome?.hash} /></li>
+        <li><span>Pinned signature</span><strong>{effectOf(s, pair!.guarded)}</strong><TxLink hash={pair!.guarded.outcome?.hash} /></li>
       </ul>
-      <div className="row"><a className="btn big gold" href="#/approvals">Open my wallet</a><a className="btn text" href="#/session-keys">Next: give an app a limited key</a></div>
-      <p className="fine">The guard checks the contract you call, for that one call. It doesn't protect tokens you leave deposited in a contract.</p>
+      <div className="row"><button className="btn big gold" onClick={() => setList(true)}>See all {receipts.length} transactions</button><a className="btn text" href="#/approvals">Open my wallet</a></div>
+      <p className="fine">Next: <a href="#/session-keys">give an app a limited key</a></p>
     </>,
   };
 
@@ -169,7 +173,11 @@ export function Play() {
         {s.account && <a className="btn" href="#/approvals">Wallet</a>}
       </header>
       <main className="act on"><div className="copy" key={`${phase}${result ?? ""}`}>{screens[phase]()}{problem}</div></main>
-      {bal && demo && <footer className="purse" aria-label="Wallet balance"><span><Count raw={BigInt(bal[demo.pay] ?? 0)} decimals={PAY.decimals} /> {PAY.code}</span><span><Count raw={BigInt(bal[demo.receive] ?? 0)} decimals={RECEIVE.decimals} /> {RECEIVE.code}</span></footer>}
+      <footer className="dock">
+        {bal && demo && <div className="purse" aria-label="Wallet balance"><span><Count raw={BigInt(bal[demo.pay] ?? 0)} decimals={PAY.decimals} /> {PAY.code}</span><span><Count raw={BigInt(bal[demo.receive] ?? 0)} decimals={RECEIVE.decimals} /> {RECEIVE.code}</span></div>}
+        <Pile items={receipts} hold={busy && phase !== "make"} done={phase === "end"} open={list} onOpen={() => setList(!list)} />
+      </footer>
+      <Receipts items={receipts} done={phase === "end"} open={list} onClose={() => setList(false)} />
     </div>
   );
 }

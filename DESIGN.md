@@ -60,6 +60,7 @@ Host Grotesk for text, Commit Mono for hashes, addresses and argument names. Bot
 - **Print** (`Print.tsx`): the block seen from above, for lists. Square size is the digit's value.
 - **Code card** (`Code` in `parts.tsx`): the print, a title and all 64 digits with a copy button. Two of them side by side are the comparison. When they differ, the pair shakes once.
 - **Rows** (`.item`): prints, what it is, how it was signed, status. The whole row is the link.
+- **Transactions** (`Receipts.tsx`): each real transaction slides in from the edge as a slip saying what it did, then drops into the pile beside the balance. The pile opens as a list, grouped by part of the story, and every row links to the explorer. At the end a "Done" stamp lands, and the list starts with the conclusion. A slip never covers the main button.
 - **Empty state**: a flat block with no columns, one sentence, one button.
 - **Loading**: grey bars for pages; for actions, three hopping blocks next to the button with what is happening ("Deploying a test router").
 - **Error**: a white card with what failed in red and what to do in ink, under the button that failed. The button stays usable.
@@ -67,7 +68,7 @@ Host Grotesk for text, Commit Mono for hashes, addresses and argument names. Bot
 ## Motion
 
 - Columns move in a wave from the nearest corner when code changes. During setup, each finished step raises one row.
-- Press, fit and jam have a short sound. It can be turned off, and nothing plays before the first click.
+- Press, fit, jam, a new transaction and the end have a short sound. It can be turned off, and nothing plays before the first click.
 - With "reduce motion" on, everything jumps to its end state.
 
 ## Words

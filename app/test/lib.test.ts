@@ -10,6 +10,7 @@ import { readMeta } from "../src/lib/wasm";
 import { balanceChanges, isOpen, ranOtherCode, statusOf } from "../src/lib/proposals";
 import { leftoverRules, rulesOf, type SessionView } from "../src/lib/sessions";
 import { nextStep, progressOf, stepPath } from "../src/lib/walkthrough";
+import { receiptsOf } from "../src/lib/receipts";
 import type { AppState, Outcome, Proposal } from "../src/lib/store";
 import { GUARD, KIT, PIN, RECIPIENT_GUARD, ROUTER, SPENDING_LIMIT } from "../src/lib/config";
 import { KNOWN_RG_WASM, KNOWN_SL_WASM } from "@codepin/session";
@@ -118,6 +119,22 @@ test("walkthrough: steps advance only on recorded facts", () => {
   assert.equal(at({ ...base, versions, upgrades, proposals: pair({ signed }) }), 5);
   assert.equal(at({ ...base, versions, upgrades, proposals: pair({ signed, outcome: outcome() }) }), 6);
   assert.equal(at({ ...base, versions, upgrades, proposals: [proposal({ id: "later" }), ...pair({ signed, outcome: outcome() })] }), 6);
+});
+
+test("receipts: every walkthrough transaction once, with what it did to the wallet", () => {
+  const steps = ["router", "pay", "receive", "fundAccount", "fundRouter"].map((id) => ({ id, value: id === "router" ? "R" : id, hash: `h-${id}` }));
+  const base: AppState = { demo: { steps }, account: { id: "C", credentialId: "c", hash: "h-account" }, tokens: {}, versions: [], proposals: [], upgrades: [] };
+  assert.deepEqual(receiptsOf(base).map((r) => r.hash), ["h-account", "h-router", "h-pay", "h-receive", "h-fundAccount", "h-fundRouter"]);
+  const same = { pay: "10000000000", receive: "0" };
+  const s: AppState = { ...base,
+    upgrades: [{ router: "R", to: ROUTER.malicious, hash: "h-attack", at: "2026-12-16T01:00:00Z" }, { router: "R", to: ROUTER.honest, hash: "later", at: "2026-12-16T02:00:00Z" }],
+    proposals: [proposal({ signed, outcome: outcome({ status: "refused", hash: "h-pinned", codes: [1], before: same, after: same }) }), proposal({ mode: "normal", signed, outcome: outcome({ hash: "h-normal", ranWasm: B, before: same, after: { ...same, pay: "9000000000" } }) })] };
+  const r = receiptsOf(s).slice(6);
+  assert.deepEqual(r.map((x) => [x.hash, x.effect, x.tone]), [["h-attack", "Same address, different code", "red"], ["h-normal", "−100 TUSD, nothing back", "red"], ["h-pinned", "Nothing lost", "gold"]]);
+  const swapped = receiptsOf({ ...s, proposals: [s.proposals[0], proposal({ mode: "normal", signed, outcome: outcome({ hash: "h-normal", before: same, after: { pay: "9000000000", receive: "2000000000" } }) })] })[7];
+  assert.deepEqual([swapped.effect, swapped.tone], ["−100 TUSD, +200 TBND", "ink"]);
+  const notRecorded = proposal({ signed, outcome: outcome({ status: "refused", stage: "simulation" }) });
+  assert.equal(receiptsOf({ ...s, proposals: [notRecorded, s.proposals[1]] }).length, 8);
 });
 
 test("configuration: the policies are builds codepin check recognises", () => {
