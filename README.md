@@ -10,9 +10,16 @@
 
 [Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · Video (not recorded yet)
 
+> **For judges**
+> - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
+> - **One-command demo:** `make app` in a clone, with only Node.js installed. See [How to run](#how-to-run).
+> - **Check the evidence:** `make verify-onchain`. The treasury pair: [normal signature, 100 IN lost](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) and [CODEPIN signature, refused](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b).
+> - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [Why it's new](#why-its-new). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
+> - **Code quality:** [CI](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml), [tests](tests/tests), [invariants with their tests](ARCHITECTURE.md#6-invariants), [known limitations](ARCHITECTURE.md#7-known-limitations).
+
 ## In 30 seconds
 
-A Stellar smart-contract signature covers which contract you call, which function and which arguments, but not the contract's code. If the code is replaced between signing and execution, the signature still works, now on code the signer never saw.
+A Stellar smart-contract signature covers which contract you call, which function and which arguments, but not the contract's code. If the code is replaced between signing and execution, the signature still works, now on code the signer never saw (R1).
 
 A real testnet run with a treasury that needs 2 of 3 signers: signer 1 approved a swap of 100 IN for at least 190 OUT, the router's code was replaced with a malicious version, and signer 2 signed 30 minutes later. The same swap was proposed twice, once each way, and each proposal was signed separately.
 
@@ -26,6 +33,8 @@ Every step, with times and what the chain does and doesn't prove: [`docs/treasur
 
 ## Who it's for
 
+Signers who don't control the upgrades of the contract they call, such as a third-party router. If the same people sign and control the upgrades, the risk is small ([why](ARCHITECTURE.md#when-it-matters-who-controls-the-upgrade)). In particular:
+
 - **Multisig treasuries**, where signatures are collected over hours or days.
 - **Session keys** for agents and dApps, which act without their owner present.
 - **Smart wallets** that want to sign for one version of a contract. See the [smart-account-kit example](examples/smart-account-kit).
@@ -34,7 +43,7 @@ Every step, with times and what the chain does and doesn't prove: [`docs/treasur
 ## Try it
 
 - **[Open the app](https://codepin-app.vercel.app/)** (testnet, in your browser, with a passkey). Pin a contract's code, sign the same swap two ways, replace the code yourself, and see which signature still works.
-- **[Read the recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough)** if you don't want to create a passkey. It steps through the treasury run above in about 90 seconds, with each step linked to its transaction.
+- **[Read the recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough)** if you don't want to create a passkey. It steps through the treasury run above, with each step linked to its transaction.
 
 ## How it works
 
@@ -70,6 +79,10 @@ The codes in brackets are tests in the [test log](docs/test-log.md). Terms are e
 
 Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Why it's new
+
+We are not aware of other Stellar tooling that puts the called contract's expected Wasm hash inside the signed authorization and checks it on chain before the call. The obvious alternative is to check the hash in the account's own policy when the target asks for authorization. That check can be passed by malicious code: a contract can set its own Wasm to the approved hash first ([R2](tests/tests/r2_masquerade.rs)), and the old code keeps running until the call ends ([R3](tests/tests/r3_frame.rs)). So CODEPIN checks from the caller's side, before the target's code starts ([guard tests](tests/tests/b_guard.rs), [pin tests](tests/tests/d_pin.rs)).
+
 ## Use it in your app
 
 This signs a swap of 100 in for at least 190 out, for an OpenZeppelin smart account. It holds only while the router runs the code you reviewed:
@@ -92,10 +105,10 @@ Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [
 
 ## Built on what Stellar shipped
 
-- **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified. The session pin is a policy for them.
+- **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified, in the tests and the treasury run. Accounts made with `smart-account-kit` run v0.8.0; what was tested on them is in the test log (D2.30, D2.32, D2.39).
 - **Passkeys** through `smart-account-kit` 0.11.1, in the web app and the example.
 - **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, protocol 23), the host function that returns the code behind an address. Both checks use it, through `Address::executable()` in `soroban-sdk`.
-- **[CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)** (Final, created in June 2026, protocol 28). One owner contract can now change the code of many contracts at once, which makes pinning matter more. CODEPIN compares the code a reference points to (G8).
+- **[CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)** (Final, created in June 2026, protocol 28). One owner contract can now change the code of many contracts at once. CODEPIN compares the code a reference points to, so such a change is detected (G8).
 - **[SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md)**, for build attestations of the deployed contracts.
 
 ## Verify it yourself
@@ -104,29 +117,32 @@ Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [
 |---|---|---|---|
 | 1. Rebuild | `make verify-build STELLAR=/path/to/stellar` (stellar-cli 30.0.1 exactly) | The deployed guard and pin are built from this source, without trusting GitHub | That the source is safe |
 | 2. Attestation | `stellar contract info build --contract-id <C…> --network testnet` (stellar-cli 30 or newer) | Which commit and CI run built each deployed contract, according to GitHub | Anything if you don't trust GitHub |
-| 3. Transactions | `cd sdk && npx tsx scripts/verify-onchain.ts` | The listed transactions ended as this repo says. For 12 key ones, also which tokens moved and which contract refused | Anything else about a transaction |
+| 3. Transactions | `make verify-onchain` (Node.js only) | The listed transactions ended as this repo says. For 12 key ones, also which tokens moved and which contract refused | Anything else about a transaction |
 
 | Contract (testnet) | ID |
 |---|---|
 | Guard | [`CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS`](https://stellar.expert/explorer/testnet/contract/CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS) |
 | Session pin | [`CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S`](https://stellar.expert/explorer/testnet/contract/CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S) |
 
-Wasm hashes, attestations, every claim with its transactions, and two transactions that carry the same signed entry with opposite results: [`docs/verification.md`](docs/verification.md).
+Wasm hashes, attestations, the measured claims with their transactions, and two transactions that carry the same signed entry with opposite results: [`docs/verification.md`](docs/verification.md).
 
-## Run locally
-
-You need Node.js 22.12 or newer, Rust (rustup installs the pinned 1.95.0), a recent stellar-cli (25.2.0 or newer) and python3.
+## How to run
 
 ```bash
-git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
-make setup     # install the SDK's and the app's packages
-make build     # build all 18 Wasm files
-make test      # Rust tests with real Ed25519 signatures, SDK and app tests, guard import check
-make demo      # playground on http://127.0.0.1:5173 (testnet)
-make app       # web app on http://localhost:5175 (testnet)
+git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
 ```
 
-More on the tools, the pinned versions, the testnet scripts and the [smart-account-kit example](examples/smart-account-kit): [`docs/development.md`](docs/development.md). The contracts in `fixtures/` are deliberately unsafe test code; don't copy them.
+This installs the packages and serves the web app on http://localhost:5175, against testnet. It needs Node.js 22.12 or newer, `make`, and a browser with passkeys. No environment variables are needed.
+
+The other commands also need Rust (rustup installs the pinned 1.95.0), stellar-cli 25.2.0 or newer and python3. Each one installs or builds what it needs first:
+
+```bash
+make demo             # playground without passkeys, on http://127.0.0.1:5173 (testnet)
+make test             # Rust tests with real Ed25519 signatures, SDK and app tests, guard import check
+make verify-onchain   # re-check the testnet evidence (needs only Node.js)
+```
+
+Optional variables: `STELLAR` (path to the stellar-cli to build with) and `PORT` (the playground's port). Only two scripts that record new testnet evidence need a secret key; they are in [`docs/development.md`](docs/development.md), with the pinned versions and the [smart-account-kit example](examples/smart-account-kit). The contracts in `fixtures/` are test code, and some are deliberately unsafe; don't copy them.
 
 ## What CODEPIN does not protect
 
@@ -147,8 +163,9 @@ Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said
 
 - **Tyler van der Hoeven** (kalepail), SDF: his probe showed how a check on the callee's side can be fooled, so the check moved to the caller's side.
 - **Alex Mootz** (mootz12), SDF, co-author of CAP-85: he didn't see a real DAO risk today, so the focus moved from governance to pending smart-account authorizations.
-- **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits and pointed to short expiry, so the guarantee covers only operations that finish inside the transaction.
-- **Özgün Özerk**, OpenZeppelin: considered the scenario valid and suggested an issue on the OpenZeppelin repository. The issue is drafted, not opened yet.
+- **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits, so the guarantee covers only operations that finish inside the transaction.
+- **Jacob Lindahl**, formerly at Templar Protocol: pointed out that the risk is real when signing and upgrading are in different hands, so the threat model starts from that split.
+- **Özgün Özerk**, OpenZeppelin: considered the scenario valid and suggested an issue on the OpenZeppelin repository. It isn't open yet.
 
 ## Status
 
@@ -184,7 +201,7 @@ app/          web app (testnet)
 examples/     a guarded call with the SDK, and a smart-account-kit wallet
 tests/        Rust tests with real signatures and explicit authorization trees
 e2e/          end-to-end test of the web app in Chrome
-fixtures/     test-only contracts, deliberately unsafe
+fixtures/     test-only contracts, some deliberately unsafe
 scripts/      build, verification and Wasm-import checks
 deployments/  addresses of the deployed contracts
 docs/         the documents below, and raw evidence
