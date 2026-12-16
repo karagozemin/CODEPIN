@@ -192,11 +192,9 @@ New code never gets more authority than the signed call tree contains, with or w
 
 Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said what, and what changed: [`docs/design-input.md`](docs/design-input.md).
 
-- **Tyler van der Hoeven** (kalepail), SDF: his probe showed how a check on the callee's side can be fooled, so the check moved to the caller's side. He also reviewed the [smart-account-kit example](examples/smart-account-kit) on testnet and pointed out a wrong explanation, since fixed (D2.44). At his request, [stellar/smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51) was opened.
-- **Alex Mootz** (mootz12), SDF, co-author of CAP-85: he didn't see a real DAO risk today, so the focus moved from governance to pending smart-account authorizations.
-- **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits, so the guarantee covers only operations that finish inside the transaction.
-- **Jacob Lindahl**, formerly at Templar Protocol: pointed out that the risk is real when signing and upgrading are in different hands, so the threat model starts from that split.
-- **Özgün Özerk**, OpenZeppelin: considered the scenario valid and suggested an issue on the OpenZeppelin repository. It isn't open yet.
+- **SDF:** Tyler van der Hoeven's probe moved the check to the caller's side, and at his request [smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51) was opened. Comments from Alex Mootz and Dmytro narrowed the scope to pending authorizations that finish inside one transaction.
+- **Jacob Lindahl**, formerly at Templar Protocol: the threat model starts from who controls the upgrades.
+- **Özgün Özerk**, OpenZeppelin: suggested an issue on their repository. It isn't open yet.
 
 ## Status
 
