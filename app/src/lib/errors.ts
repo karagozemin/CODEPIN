@@ -65,6 +65,10 @@ export function explain(e: unknown): Problem {
   if (/Failed to fetch|NetworkError|Load failed|ERR_NETWORK|network error|fetch failed|status code 5\d\d|status code 429|ECONN/i.test(text)) {
     return { kind: "network", title: "Can't reach the Stellar testnet", detail: "The RPC server didn't answer. Check your connection and try again." };
   }
+  // stellar-sdk 17.4.0 hides a connection lost in the middle of an RPC answer behind this TypeError.
+  if (/Cannot convert undefined or null to object/.test(text)) {
+    return { kind: "network", title: "The connection to the Stellar testnet dropped", detail: "The RPC server's answer didn't arrive in full. Check your connection and try again." };
+  }
   const codes = [...new Set([...text.matchAll(/#(\d{1,5})\b/g)].map((m) => Number(m[1])))];
   if (codes.length && describeCodes(codes)) return { kind: "contract", title: "The network rejected this call", detail: describeCodes(codes), codes };
   return { kind: "other", title: "Something went wrong", detail: text.slice(0, 240) };

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { rpc } from "@stellar/stellar-sdk";
 import { FriendbotError } from "@codepin/net";
 import { formatUnits, parseUnits, shortHash } from "../src/lib/format";
 import { parseArg } from "../src/lib/args";
@@ -70,6 +73,20 @@ test("errors: each cause gets its own message", () => {
   assert.equal(explain(new Error("install stopped", { cause: Object.assign(new Error("x"), { name: "NotAllowedError" }) })).kind, "passkey");
   assert.equal(explain(new TypeError("Failed to fetch")).kind, "network");
   assert.doesNotMatch(explain(new TypeError("Failed to fetch")).detail, /nothing/i); // we can't know that
+});
+
+test("errors: an RPC answer cut off halfway is shown as a network problem", async () => {
+  const s = createServer((_, r) => { r.writeHead(200, { "content-type": "application/json", "content-length": "100" }); r.write('{"jsonrpc"'); setTimeout(() => r.destroy(), 20); });
+  await new Promise<void>((ok) => s.listen(0, "127.0.0.1", ok));
+  try {
+    const server = new rpc.Server(`http://127.0.0.1:${(s.address() as AddressInfo).port}`, { allowHttp: true });
+    const e = await server.getLatestLedger().then(() => undefined, (x: unknown) => x);
+    assert.equal(explain(e).kind, "network");
+    assert.equal(explain(new Error("wrapped", { cause: e })).kind, "network");
+  } finally {
+    s.closeAllConnections();
+    s.close();
+  }
 });
 
 test("code changes: reads the recorded upgrade event of the treasury's router (D2.31)", () => {
