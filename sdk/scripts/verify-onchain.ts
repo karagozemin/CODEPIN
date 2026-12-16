@@ -1,5 +1,5 @@
 /**
- * Checks the contracts in the README ("Verify on chain") and the tables in docs/verification.md against testnet and GitHub:
+ * Checks the deployed contracts and the tables in docs/verification.md against testnet and GitHub:
  *  - each contract's current executable (RPC getLedgerEntries) equals the listed Wasm hash;
  *  - for the current (CI-built) contracts, GitHub has a build attestation for that hash
  *    from this repo's CI workflow (api.github.com/repos/<repo>/attestations/sha256:<hash>);

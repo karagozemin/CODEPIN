@@ -2,6 +2,46 @@
 
 What was measured, and the testnet transactions behind it. Every result is recorded with its commands in [`test-log.md`](test-log.md). Testnet only, not audited.
 
+## Verify the deployed contracts
+
+The guard and the pin are built by CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) with stellar-cli 30.0.1 and Rust 1.95.0, following [SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). Each Wasm carries `source_repo=github:karagozemin/CODEPIN` in its contract meta, and GitHub publishes a signed build-provenance attestation for each one. The testnet contracts below were deployed from those exact Wasm files (test log D2.20).
+
+| Contract | ID | Wasm hash (sha256) | Attestation |
+|---|---|---|---|
+| CODEPIN guard (CI-built) | [`CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS`](https://stellar.expert/explorer/testnet/contract/CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS) | `634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363` | [API](https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363) · [CI run](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489) · commit `8e435cc` |
+| CODEPIN pin (CI-built) | [`CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S`](https://stellar.expert/explorer/testnet/contract/CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S) | `6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a` | [API](https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:6e1f4a48485f84b46369d85f875dd5ef660f69cdb0c0e2ccf49cbf338144e62a) · [CI run](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489) · commit `8e435cc` |
+
+### Rebuild the code and compare it with the chain
+
+This needs no trust in GitHub.
+
+```bash
+make verify-build STELLAR=/path/to/stellar   # stellar-cli 30.0.1 exactly
+```
+
+It builds the guard and the pin as CI does (stellar-cli 30.0.1, Rust 1.95.0, `--meta source_repo=github:karagozemin/CODEPIN`), reads each deployed contract's Wasm hash from testnet with `stellar contract info hash`, and prints MATCH or MISMATCH. Expected output: `docs/evidence/verify-build.txt`. The same hashes came out of a fresh clone on macOS (arm64) and of CI on Linux (x86_64). Any other CLI version builds different hashes, because the CLI writes its version into each Wasm; the script refuses to run with one.
+
+### Check the build attestation
+
+This relies on GitHub.
+
+1. One command, with stellar-cli 30 or newer: `stellar contract info build --contract-id <C…> --network testnet`. It reads the contract's Wasm hash and `source_repo` from chain, then fetches the GitHub attestation and prints the workflow, commit and run. Output for both contracts: `docs/evidence/cli-info-build.txt`.
+2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance.
+3. Optional, full signature check: download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
+
+Both checks show where the code came from, not that it is safe.
+
+## One signed entry, two transactions
+
+Two testnet transactions carry the same signed authorization entry, byte for byte (700 bytes, SHA-256 `b4f8503f4a9d17c7…`). It was signed while a router ran its honest code, and both were submitted after that code was replaced:
+
+| Transaction | Authorization entry | Prepared to load | Result |
+|---|---|---|---|
+| [`3b4473f8…`](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) | `b4f8503f…` | old code `17946cea…` | Failed: the network refused to load the new code, which wasn't in the transaction's footprint |
+| [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | `b4f8503f…` (identical) | new code `7350268a…` | **Succeeded on the new code: 100 IN taken, nothing paid** |
+
+The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can prepare it again for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
+
 ## What is measured
 
 Testnet evidence is against the current CI-built, attested deployments (test log D2.20 and later) unless marked otherwise. The last column names the local-host tests (real signatures, `make test`) behind each row. Not every row has both: the treasury run is testnet only, and R2 and D5 are local only.

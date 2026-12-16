@@ -64,7 +64,7 @@ Each item is recorded as stated. None of it is an endorsement, partnership or ad
   - **Scope.** Pinning protects **immediate operations only**: swaps with a minimum output, payment forwarding, batch payouts. It does **not** protect funds that stay in a contract's custody after the transaction (deposits), because a later upgrade can still take them. Adopted as the first non-claim in the README.
   - **D's shape.** Confirmed the `execute` + Wasm-pin policy + no-target-rule route (Architecture D) as the right shape for standing permissions.
   - **Protocol-level hash.** Said a protocol-level executable hash in auth is not safe today, for the same reason as R2.
-  - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited as "ecosystem feedback" (README, Future work).
+  - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited as "ecosystem feedback" (ARCHITECTURE.md, section 10).
 - **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
 
 ### 3.2 Scope consequence
@@ -107,7 +107,7 @@ The aim was that D's safety shouldn't depend on users configuring it by hand. Wh
 
 **Timebox:** if 1–4 aren't done and diagnosed by **2026-12-20**, D moves to future work and B ships alone. No scope growth beyond this.
 
-### 4.3 D's limitations (shipped with D, stated in the README)
+### 4.3 D's limitations (shipped with D, stated in the README and in ARCHITECTURE.md, section 7)
 
 1. **D7: a window between the check and the invoke.** Policies that run after the pin on the same authorization can change the target before `execute` invokes it, and the changed code runs (D2.11 D7). B has only host code in that window.
 2. **The token rule allows direct transfers.** The `CallContract(token)` rule a session key needs for nested transfers also lets the key sign direct transfers that never pass the pin. A `recipient_guard` limited to the pinned targets closes this (D2.11, D6 extra case). The installer refuses a token rule without one, and the checker reports it (§4.2).

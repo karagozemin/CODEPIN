@@ -1,7 +1,7 @@
 /**
  * Published testnet deployments of the CODEPIN guard and pin
  * (deployments/testnet.json). Both are built by CI (.github/workflows/ci.yml)
- * with a GitHub build attestation over the Wasm; see README "Verify on chain".
+ * with a GitHub build attestation over the Wasm; see docs/verification.md.
  */
 import { readFileSync } from "node:fs";
 import type { Net } from "./net.js";

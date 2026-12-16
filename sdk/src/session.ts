@@ -12,7 +12,7 @@
  *   configurations listed at its definition (test log D2.11, D2.12). It sees the
  *   account as it is at that moment; nothing stops a later rule change.
  *
- * What D does NOT do (README non-claims; test log D2.11/D2.12): it does not
+ * What D does NOT do (ARCHITECTURE.md, section 7; test log D2.11/D2.12): it does not
  * close the window between the pin check and the invoke (D7); policies on
  * later contexts run after the pin. Use the guard (module 3) when that matters.
  */
@@ -26,7 +26,7 @@ const bytes = (hex: string) => xdr.ScVal.scvBytes(Buffer.from(hex, "hex"));
 
 /**
  * Wasm hashes this SDK recognises by default.
- * - codepinPin: the CI-built, attested pin deployed on testnet (README "Verify on chain").
+ * - codepinPin: the CI-built, attested pin deployed on testnet (docs/verification.md).
  * - OZ policies: the verbatim OZ examples as built for the Day 1–2 records (stellar-cli 27.0.0).
  * The checker trusts a policy by its Wasm hash. Pass CheckOptions (or `codepin check
  * --pin-wasm/--rg-wasm`) to recognise other builds, e.g. your own local build.
