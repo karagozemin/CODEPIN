@@ -22,7 +22,7 @@
 
 When you sign a Stellar smart-contract call, your signature names the contract, the function and the arguments, but not the code that will run. If the contract is upgraded before your signature is used, the signature is still valid and can run code you never reviewed (R1). This matters when time passes between signing and execution: multisig approvals collected over hours or days, or signed entries held by a sponsor or relayer. Session keys have a similar gap: their permission names a contract, not its code.
 
-After a router's code was replaced, the same signed authorization entry (700 bytes, identical) was sent in two transactions. It [failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) in the one still prepared for the old code, and [succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) in the one prepared again for the new code ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
+After a router's code was replaced, the same signed authorization entry (700 bytes, identical) was sent in two transactions. The [first failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) on its footprint, not on its signature: it had been prepared before the replacement, so it didn't list the new code among what it may load. The [second succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) on the new code, with the same signed entry and a fresh simulation ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
 
 **The guard** adds the missing check for one-off signatures. You sign the call together with **the exact version of the contract's code**, its Wasm hash. On chain, before the call, the guard compares the contract's code with the hash you signed. If it differs, the call is refused and that code never runs (R4, R5).
 
@@ -172,7 +172,7 @@ The added fee is 0.0001648 XLM at testnet's current rates. The difference depend
 | Guard | [`CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS`](https://stellar.expert/explorer/testnet/contract/CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS) |
 | Session pin | [`CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S`](https://stellar.expert/explorer/testnet/contract/CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S) |
 
-Wasm hashes, attestations, the measured claims with their transactions, and two transactions that carry the same signed entry with opposite results: [`docs/verification.md`](docs/verification.md).
+Wasm hashes, attestations, the measured claims with their transactions, and the two transactions that carry the same signed entry (the first failed on its footprint, the second succeeded after a fresh simulation): [`docs/verification.md`](docs/verification.md).
 
 ## How to run
 

@@ -37,10 +37,10 @@ Two testnet transactions carry the same signed authorization entry, byte for byt
 
 | Transaction | Authorization entry | Prepared to load | Result |
 |---|---|---|---|
-| [`3b4473f8…`](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) | `b4f8503f…` | old code `17946cea…` | Failed: the network refused to load the new code, which wasn't in the transaction's footprint |
-| [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | `b4f8503f…` (identical) | new code `7350268a…` | **Succeeded on the new code: 100 IN taken, nothing paid** |
+| [`3b4473f8…`](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) | `b4f8503f…` | old code `17946cea…` | Failed on its footprint, not its signature: the new code wasn't in the footprint, so the network refused to load it |
+| [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | `b4f8503f…` (identical) | new code `7350268a…` | **Succeeded on the new code, after a fresh simulation: 100 base units of IN taken, nothing paid** |
 
-The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can prepare it again for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
+The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can simulate again and prepare it for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
 
 ## What is measured
 

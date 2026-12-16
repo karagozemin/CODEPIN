@@ -15,7 +15,7 @@ A Soroban authorization entry authorizes one tree of contract calls for one acco
 Two things are not covered:
 
 - **The code of the called contracts.** The entry names a contract by address. An upgradeable contract can keep its address and change its Wasm, and the entry stays valid (R1, local and testnet).
-- **The transaction's footprint and resources.** The submitter adds them. A transaction prepared before an upgrade fails, because the new code isn't in its footprint. Whoever holds the signed entry can prepare a new transaction for the new code, and that one runs (D2.6). Two testnet transactions that carry the same entry, byte for byte, show both outcomes (D2.34).
+- **The transaction's footprint and resources.** The submitter adds them. A transaction prepared before an upgrade fails, because the new code isn't in its footprint. Whoever holds the signed entry can prepare a new transaction for the new code, and that one runs (D2.6). Two testnet transactions that carry the same entry, byte for byte, show both outcomes. Both were sent after the upgrade; the first failed on its footprint, not its signature, and the second succeeded after a fresh simulation (D2.34).
 
 The exposure lasts from signing until the entry is used or expires. It matters most when that time is long: multisig signatures collected over hours or days, entries held by a relayer or sponsor, and standing session keys.
 

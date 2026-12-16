@@ -118,7 +118,7 @@
      "outcome": "neutral",
      "tx": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
      "status": "FAILED",
-     "detail": "footprint lacked R2's code; no contract error",
+     "detail": "failed on its footprint, not its signature: R2's code wasn't in it. No contract error",
      "ledger": 6264066,
      "closedAt": "2026-12-15T14:13:03Z",
      "scenario": 1
@@ -290,7 +290,7 @@
      "outcome": "neutral",
      "tx": "856ac91e3ef61e72dd7b1cbcb5628676736b73eb273935720245f421e009deb7",
      "status": "FAILED",
-     "detail": "footprint lacked R2's code; no contract error",
+     "detail": "failed on its footprint, not its signature: R2's code wasn't in it. No contract error",
      "ledger": 6254684,
      "closedAt": "2026-12-15T01:11:13Z"
     },
