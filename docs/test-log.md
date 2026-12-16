@@ -2,6 +2,8 @@
 
 Runtime results only. Plans and expectations are in a separate planning document that is not published with this repo; `§` references point to it. Nothing here is copied from it. A test is marked PASS only if it ran and its assertion held. Raw output is in `docs/evidence/`.
 
+**Codes.** `D2` without a dot is a test (a session key can't call a pinned target directly). `D2.31` with a dot is section 31 of "Day 2". The two are unrelated.
+
 Status words used below:
 - **CONFIRMED (local host)**: ran on `soroban-env-host` 28.0.2 through the real auth path with real signatures. Not yet re-run on the P30 testnet (C4).
 - **CONFIRMED (testnet)**: ran on the public testnet, with transaction hashes recorded.

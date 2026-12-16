@@ -22,7 +22,7 @@
 
 When you sign a Stellar smart-contract call, your signature names the contract, the function and the arguments, but not the code that will run. If the contract is upgraded before your signature is used, the signature is still valid and can run code you never reviewed (R1). This matters when time passes between signing and execution: multisig approvals collected over hours or days, or signed entries held by a sponsor or relayer. Session keys have a similar gap: their permission names a contract, not its code.
 
-The same signed authorization entry, 700 bytes and identical in both transactions, [failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) while its transaction was still prepared for a router's old code, and [succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) once it was prepared again for the replaced code ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
+After a router's code was replaced, the same signed authorization entry (700 bytes, identical) was sent in two transactions. It [failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) in the one still prepared for the old code, and [succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) in the one prepared again for the new code ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
 
 **The guard** adds the missing check for one-off signatures. You sign the call together with **the exact version of the contract's code**, its Wasm hash. On chain, before the call, the guard compares the contract's code with the hash you signed. If it differs, the call is refused and that code never runs (R4, R5).
 
@@ -88,7 +88,7 @@ The **session pin** does a similar check for session keys, which act without the
 | Funds left deposited in the target | **Not protected** | **Not protected** |
 | Can the signer go around it? | **Yes.** It's opt-in: a normal signature skips it (G6b) | Only if the account's rules allow it. `codepin check` looks for such rules (D2) |
 
-The codes in brackets are tests in the [test log](docs/test-log.md). Terms are explained in the [glossary](docs/glossary.md).
+The codes in brackets are tests in the [test log](docs/test-log.md). A code with a dot, such as D2.31, is a section of that log, not the test D2. Terms are explained in the [glossary](docs/glossary.md).
 
 Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -192,7 +192,7 @@ New code never gets more authority than the signed call tree contains, with or w
 
 Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said what, and what changed: [`docs/design-input.md`](docs/design-input.md).
 
-- **SDF:** Tyler van der Hoeven's probe moved the check to the caller's side, and at his request [smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51) was opened. Comments from Alex Mootz and Dmytro narrowed the scope to pending authorizations that finish inside one transaction.
+- **SDF:** Tyler van der Hoeven's probe moved the check to the caller's side, and at his request [smart-account-kit#51](https://github.com/stellar/smart-account-kit/issues/51) was opened. Comments from Alex Mootz and Dmytro narrowed the scope to pending authorizations whose effect finishes inside one transaction.
 - **Jacob Lindahl**, formerly at Templar Protocol: the threat model starts from who controls the upgrades.
 - **Özgün Özerk**, OpenZeppelin: suggested an issue on their repository. It isn't open yet.
 
