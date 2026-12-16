@@ -1,0 +1,14 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "note": "Shared testnet contracts used by the web app (app/). The guard and pin are in testnet.json.",
+  "recipientGuard": {
+    "id": "CALOASHIS6YLPDSCMUZHLEAD6O6HTKQL7Q5U337USGJCI3NKCJMMVFVQ",
+    "wasm": "c1f4e846fd2ec2528eb8c2bd8b0e16da1dcf2d64bf383f8da8dc2680f0b7de83",
+    "deployTx": "345da8baf41168a7a9fc365a0bb35200ea740d394fc86d9efc8e3a52bd73fa51"
+  },
+  "spendingLimit": {
+    "id": "CDFKFG3CT5KFSGWZV72DW2ZHBBFXUSPHYUVPHWYTAMCYF7RD45YKV247",
+    "wasm": "5d581ad3793546a20d505df0a42de86f0c2ea428a13ee9be00a4f099d7d389c2",
+    "deployTx": "367ddd8471547959ad595870e91e7ccd6908e20ca83781322651673d08b828ac"
+  }
+}

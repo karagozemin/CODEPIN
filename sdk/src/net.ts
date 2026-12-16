@@ -130,7 +130,7 @@ export class FriendbotError extends Error {
  * FRIENDBOT_URL overrides the endpoint (used by the browser test to simulate failures).
  */
 export async function friendbot(publicKey: string, opts: { attempts?: number; backoffMs?: number } = {}): Promise<void> {
-  const base = process.env.FRIENDBOT_URL ?? "https://friendbot.stellar.org/";
+  const base = (typeof process === "undefined" ? undefined : process.env?.FRIENDBOT_URL) ?? "https://friendbot.stellar.org/";
   const attempts = opts.attempts ?? 3;
   const backoff = opts.backoffMs ?? 2000;
   let last: number | "network" = "network";

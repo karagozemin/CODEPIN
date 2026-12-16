@@ -1,0 +1,151 @@
+{
+  "at": "2026-12-16T03:07:49.871Z",
+  "before": [
+    {
+      "what": "guard instance",
+      "liveUntilLedger": 6385002,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "guard Wasm",
+      "liveUntilLedger": 6385001,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "pin instance",
+      "liveUntilLedger": 6385004,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "pin Wasm",
+      "liveUntilLedger": 6385003,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "fx-router R1 Wasm",
+      "liveUntilLedger": 6375455,
+      "daysLeft": 5.9
+    },
+    {
+      "what": "fx-router R2 Wasm",
+      "liveUntilLedger": 6375456,
+      "daysLeft": 5.9
+    },
+    {
+      "what": "OZ recipient_guard Wasm (CI build)",
+      "liveUntilLedger": 6385957,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "OZ spending_limit Wasm (CI build)",
+      "liveUntilLedger": 6385958,
+      "daysLeft": 6.5
+    },
+    {
+      "what": "app: shared recipient_guard instance",
+      "liveUntilLedger": 6394319,
+      "daysLeft": 7
+    },
+    {
+      "what": "app: shared spending_limit instance",
+      "liveUntilLedger": 6394320,
+      "daysLeft": 7
+    },
+    {
+      "what": "CODEPIN guard (CLI 27.0.0, Day 2)",
+      "liveUntilLedger": 6374663,
+      "daysLeft": 5.9
+    },
+    {
+      "what": "CODEPIN guard (CLI 27.0.0, D2.14)",
+      "liveUntilLedger": 6375632,
+      "daysLeft": 5.9
+    },
+    {
+      "what": "CODEPIN pin (CLI 27.0.0, D2.13)",
+      "liveUntilLedger": 6375538,
+      "daysLeft": 5.9
+    },
+    {
+      "what": "CODEPIN pin (CLI 27.0.0, D2.14)",
+      "liveUntilLedger": 6375633,
+      "daysLeft": 5.9
+    }
+  ],
+  "tx": {
+    "hash": "6f873593d76379daf61427d394d552b8c18e3176ef0613e2c608095040979e04",
+    "status": "SUCCESS"
+  },
+  "after": [
+    {
+      "what": "guard instance",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "guard Wasm",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "pin instance",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "pin Wasm",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "fx-router R1 Wasm",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "fx-router R2 Wasm",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "OZ recipient_guard Wasm (CI build)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "OZ spending_limit Wasm (CI build)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "app: shared recipient_guard instance",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "app: shared spending_limit instance",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "CODEPIN guard (CLI 27.0.0, Day 2)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "CODEPIN guard (CLI 27.0.0, D2.14)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "CODEPIN pin (CLI 27.0.0, D2.13)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    },
+    {
+      "what": "CODEPIN pin (CLI 27.0.0, D2.14)",
+      "liveUntilLedger": 9273363,
+      "daysLeft": 173.6
+    }
+  ]
+}
