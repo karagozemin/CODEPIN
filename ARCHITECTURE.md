@@ -67,11 +67,12 @@ If the target's code was set back to H earlier in the same transaction, the chec
 ## 3. Components and trust boundaries
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph off["Off chain"]
     S["Signer or session key"]
     K["SDK, CLI or web app"]
     R["Relayer (untrusted)"]
+    CI["CI build and attestation"]
   end
   subgraph on["On chain"]
     G["Guard"]
@@ -79,7 +80,6 @@ flowchart LR
     P["Pin policy"]
     T["Target (untrusted code)"]
   end
-  CI["CI build and attestation"]
   S -->|signs| K
   K -->|signed entry| R
   R -->|"flow A: call"| G
@@ -87,10 +87,12 @@ flowchart LR
   G -->|require_auth| A
   A -->|enforce| P
   A -->|"call, after the pin"| T
-  G -->|"check hash, then call"| T
+  G -->|"check, then call"| T
   P -.->|check hash| T
   CI -.->|attested Wasm| G
   CI -.->|attested Wasm| P
+  style off fill:none,stroke:#888
+  style on fill:none,stroke:#888
   linkStyle 7,8 stroke:#cf2a14,stroke-width:3px
 ```
 
@@ -128,13 +130,13 @@ sequenceDiagram
   participant A as Smart account
   participant T as Target
   S->>R: signed entry, including hash H
-  Note over R,T: time passes, the target may be upgraded
+  R->>R: hold it, the target may be upgraded
   R->>G: call(account, target, H, fn, args)
   G->>A: require_auth
   A-->>G: signatures and policies accepted
   rect rgba(207, 42, 20, 0.14)
     G->>T: read the current executable
-    Note over G,T: is it H?
+    G->>G: is it H?
   end
   alt same code
     G->>T: fn(args)
@@ -181,7 +183,7 @@ sequenceDiagram
   rect rgba(207, 42, 20, 0.14)
     A->>P: enforce
     P->>T: read the current executable
-    Note over P,T: target, function and hash listed?
+    P->>P: target, function, hash listed?
   end
   alt listed
     A->>L: check recipient and limit
@@ -255,14 +257,14 @@ New code never gets more authority than the signed tree contains, with or withou
 ## 8. Build provenance
 
 ```mermaid
-flowchart LR
-  C["Source commit"] --> B["CI build: stellar-cli 30.0.1, Rust 1.95.0"]
+flowchart TB
+  C["Source commit"] --> B["CI build"]
   B --> W["Wasm with source_repo meta"]
   W --> AT["GitHub attestation"]
   W --> D["Deploy script"]
-  AT -->|"no attestation, no deploy"| D
+  AT -->|"required to deploy"| D
   D --> N["Testnet contract"]
-  C --> L["Local rebuild: make verify-build"]
+  C --> L["Local rebuild"]
   L --> M{"Same hash?"}
   N --> M
   style M stroke:#cf2a14,stroke-width:3px
@@ -301,7 +303,7 @@ The app at [codepin-nu.vercel.app](https://codepin-nu.vercel.app/) is a static s
 | Wasm hash being looked up | n/a | GitHub API, to find an attestation |
 | Fee key's address | n/a | Friendbot, for test funds |
 
-A Content Security Policy limits connections to the app's own host, the testnet RPC and Horizon servers, friendbot and the GitHub API. In the end-to-end test on the hosted app, the browser contacted only the app, the RPC server, friendbot and GitHub (D2.40). That test uses a virtual authenticator. The walkthrough was also completed once by hand, with Touch ID in Chrome on a Mac (D2.41). Safari, Firefox and other devices have not been tested.
+A Content Security Policy limits connections to the app's own host, the testnet RPC and Horizon servers, friendbot and the GitHub API. In the end-to-end test on the hosted app, the browser contacted only the app, the RPC server, friendbot and GitHub (D2.40; [screenshots](docs/evidence/app)). That test uses a virtual authenticator. The walkthrough was also completed once by hand, with Touch ID in Chrome on a Mac (D2.41). Safari, Firefox and other devices have not been tested.
 
 ## 10. Alternatives and related work
 
