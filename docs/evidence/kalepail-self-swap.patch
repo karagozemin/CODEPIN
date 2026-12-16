@@ -1,0 +1,49 @@
+Author: Tyler van der Hoeven (kalepail), SDF
+Title: wasm_pin_self_swap_probe, a host-level self-swap test (wasm-pin-self-swap.patch)
+
+Tyler shared this patch with CODEPIN in a private Discord conversation. The diff
+below is his, unchanged; this header was added by CODEPIN. It is feedback, not an
+endorsement or a review. It applies to stellar/rs-soroban-env at v28.0.2 and
+v30.0.1. Results: docs/test-log.md, D2.3.
+
+diff --git a/soroban-env-host/src/test/lifecycle.rs b/soroban-env-host/src/test/lifecycle.rs
+index 32c026e..c96e434 100644
+--- a/soroban-env-host/src/test/lifecycle.rs
++++ b/soroban-env-host/src/test/lifecycle.rs
+@@ -3964,3 +3964,36 @@ mod native_test_contract_lifecycle {
+         assert_eq!(call_const_fn(&host, new_contract), 42);
+     }
+ }
++
++// Probe: can code running at address X make executable(X) report a different
++// hash while it keeps executing? (malicious-target self-swap before require_auth)
++#[test]
++fn wasm_pin_self_swap_probe() {
++    let host = Host::test_host_with_recording_footprint();
++    // "Pinned" benign code A is on ledger.
++    let pinned_hash: Val = host
++        .invoke_function(HostFunction::UploadContractWasm(ADD_I32.to_vec().try_into().unwrap()))
++        .unwrap()
++        .try_into_val(&host)
++        .unwrap();
++    // Reference: what executable() returns for a contract genuinely running A.
++    let honest = host.register_test_contract_wasm(ADD_I32);
++    let honest_exec = host.from_host_val(host.get_address_executable(honest).unwrap()).unwrap();
++
++    // X currently runs different ("malicious") code M.
++    let x = host.register_test_contract_wasm(UPDATEABLE_CONTRACT);
++    let before = host.from_host_val(host.get_address_executable(x).unwrap()).unwrap();
++    assert!(before != honest_exec);
++
++    let x_id = host.contract_id_from_address(x).unwrap();
++    host.with_test_contract_frame(x_id, Symbol::try_from_small_str("attack").unwrap(), || {
++        // Inside X's own frame (M is the running code): swap instance to A...
++        host.update_current_contract_wasm(pinned_hash.try_into()?)?;
++        // ...then the check a policy would do during require_auth:
++        let during = host.from_host_val(host.get_address_executable(x)?)?;
++        println!("before={:?}\nduring={:?}\nhonest={:?}", before, during, honest_exec);
++        assert!(during == honest_exec, "policy would see the pinned hash");
++        Ok(Val::VOID.into())
++    })
++    .unwrap();
++}

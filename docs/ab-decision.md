@@ -48,7 +48,7 @@ Otherwise B ships alone, provided B's own criteria hold. The scope doesn't grow.
 
 ### 3.1 Feedback received
 
-Each item is recorded as stated. None of it is an endorsement, partnership or adoption. People who gave feedback in private conversations are not named.
+Each item is recorded as stated. None of it is an endorsement, partnership or adoption. The people behind it have since agreed to be named: see [`design-input.md`](design-input.md), which is the current record. This section is kept as it was written on Day 2.
 
 - **An OpenZeppelin maintainer (private conversation).**
   - Considered the scenario "a legitimate third-party upgrade invalidates the signer's intent" valid and invited a GitHub issue on `OpenZeppelin/stellar-contracts`.
@@ -64,7 +64,7 @@ Each item is recorded as stated. None of it is an endorsement, partnership or ad
   - **Scope.** Pinning protects **immediate operations only**: swaps with a minimum output, payment forwarding, batch payouts. It does **not** protect funds that stay in a contract's custody after the transaction (deposits), because a later upgrade can still take them. Adopted as the first non-claim in the README.
   - **D's shape.** Confirmed the `execute` + Wasm-pin policy + no-target-rule route (Architecture D) as the right shape for standing permissions.
   - **Protocol-level hash.** Said a protocol-level executable hash in auth is not safe today, for the same reason as R2.
-  - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited as "ecosystem feedback" (ARCHITECTURE.md, section 10).
+  - **Future work.** Binding auth to the target's Wasm hash *as of transaction start* (a protocol-level idea), credited in ARCHITECTURE.md, section 10.
 - **An independent Stellar developer** shared a host-level self-swap test (test log D2.3). Name and credit wait for their consent; that consent is a credit matter, not a review or endorsement.
 
 ### 3.2 Scope consequence

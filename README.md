@@ -141,6 +141,15 @@ More on the tools, the pinned versions, the testnet scripts and the [smart-accou
 
 New code never gets more authority than the signed call tree contains, with or without CODEPIN. Details and test references: [known limitations](ARCHITECTURE.md#7-known-limitations).
 
+## Shaped by ecosystem feedback
+
+Feedback, not endorsement: nobody here has audited or approved CODEPIN. Who said what, and what changed: [`docs/design-input.md`](docs/design-input.md).
+
+- **Tyler van der Hoeven** (kalepail), SDF: his probe showed how a check on the callee's side can be fooled, so the check moved to the caller's side.
+- **Alex Mootz** (mootz12), SDF, co-author of CAP-85: he didn't see a real DAO risk today, so the focus moved from governance to pending smart-account authorizations.
+- **Dmytro** (dmytro_stellar), SDF: he separated swaps from deposits and pointed to short expiry, so the guarantee covers only operations that finish inside the transaction.
+- **Özgün Özerk**, OpenZeppelin: considered the scenario valid and suggested an issue on the OpenZeppelin repository. The issue is drafted, not opened yet.
+
 ## Status
 
 - A submission for Stellar Hacks: Full Orbit. Deployed on testnet only and not audited; don't use it on mainnet.
@@ -188,6 +197,7 @@ docs/         the documents below, and raw evidence
 | [`docs/verification.md`](docs/verification.md) | How to verify, and the transactions behind each claim |
 | [`docs/treasury-run.md`](docs/treasury-run.md) | The 2-of-3 treasury run, step by step |
 | [`docs/development.md`](docs/development.md) | Building, testing, pinned versions, fixtures |
+| [`docs/design-input.md`](docs/design-input.md) | Feedback received, and what changed because of it |
 | [`docs/ab-decision.md`](docs/ab-decision.md) | Why the guard and the session pin were chosen |
 | [`docs/timeline.md`](docs/timeline.md) | Notes on the timeline |
 | [`docs/glossary.md`](docs/glossary.md) | Terms |

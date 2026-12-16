@@ -7,7 +7,7 @@ Guidance for humans and coding agents working in this repo.
 - **Evidence over expectation.** Record runtime results only in `docs/test-log.md`. A test is PASS only if it ran and its assertion held. Label local-host results and testnet results separately. Never mark an unexecuted test as passing.
 - **Diagnose before concluding.** When a test fails, check the setup, attribute the error (diagnostic events, `check_auth_direct`), run a control, then classify. A setup failure is not a refutation.
 - **Real signatures only.** Security tests sign real `SorobanAuthorizationEntry` trees with Ed25519 (`tests/src/harness.rs`, `sdk/src/ozAuth.ts`). Do not use `mock_all_auths` or `mock_auths`.
-- **No private names.** Don't name people whose feedback came from private channels. Do not claim endorsement, partnership or adoption by anyone.
+- **No private names without consent.** Don't name people whose feedback came from private channels unless they agreed to it. Those who agreed are in `docs/design-input.md`; use only the roles given there. Do not claim endorsement, partnership or adoption by anyone.
 
 ## Pins (don't change without recording why)
 
