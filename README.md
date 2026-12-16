@@ -140,6 +140,17 @@ curl -O https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quic
 node quickstart.mjs
 ```
 
+**What it costs.** The same swap with and without the guard, five times each on testnet, with the same result every time (D2.49):
+
+| One swap, testnet | Direct | Guarded | Added by the guard |
+|---|---|---|---|
+| Fee | 15,726 stroops | 17,374 stroops | +1,648 stroops (+10.5%) |
+| CPU instructions | 3,401,978 | 4,163,148 | +761,170 (+22.4%) |
+| Bytes read from disk | 0 | 0 | 0 |
+| Signed authorization entry | 700 bytes | 1,092 bytes | +392 bytes (+56.0%) |
+
+The added fee is 0.0001648 XLM at testnet's current rates. The difference depends on the call: the guarded entry carries the arguments twice. More in [ARCHITECTURE.md](ARCHITECTURE.md#what-the-guard-costs).
+
 ## Built on what Stellar shipped
 
 - **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified, in the tests and the treasury run. Accounts made with `smart-account-kit` run v0.8.0; what was tested on them is in the test log (D2.30, D2.32, D2.39).

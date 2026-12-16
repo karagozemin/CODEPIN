@@ -10,7 +10,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.48)
+## Summary (as of D2.49)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -49,6 +49,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID). One later automated run failed at revoking the key; the next three passed | D2.39, D2.40, D2.41, D2.42, D2.45 |
 | npm package `codepin-sdk` 0.1.0 | installed from npm in an empty folder, the README's guarded swap runs on the reviewed code and fails with #1 after the router is replaced | n/a | CONFIRMED | D2.46 |
 | Quickstart | from an empty folder with only the npm package: a guarded swap succeeds; after another account replaces the router's code, the next one, already signed, fails with #1 | n/a | CONFIRMED (two runs) | D2.48 |
+| Guard overhead | the same swap, direct and guarded: +1,648 stroops, +761,170 CPU instructions, no disk reads, a signed entry 392 bytes larger | n/a | measured (five runs each) | D2.49 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1593,3 +1594,30 @@ In both runs the account went from 1000 IN and 0 OUT to 900 and 200 with the fir
 The account and verifier code would have been archived in about 5 days, so its lifetime was extended to about 173 days, as in D2.38: `d88aa99652b6045211ea1e90ecd76d4cf0664b0f5dc49d0f5bcdcadd42401045`, `docs/evidence/extend-ttl-quickstart-testnet.json`.
 
 A new test checks that the script imports only names the SDK exports. SDK suite: 52 of 52; app suite: 13 of 13.
+
+### D2.49 What the guard costs (testnet)
+
+Date: 2026-12-16. `sdk/scripts/measure-overhead.ts`; output with full hashes: `docs/evidence/overhead-testnet.json`.
+
+The same swap (100 IN for at least 190 OUT), direct and through the published guard, alternating, five of each. Both used the same OpenZeppelin account with one Ed25519 signer, the same router, tokens and submitter, and signatures valid for 1,000 ledgers. All 12 transactions succeeded, including one warm-up of each kind. The warm-ups are not counted: the first swap creates a token balance entry and cost 1,729,205 stroops.
+
+| One swap, testnet | Direct | Guarded | Added by the guard |
+|---|---|---|---|
+| Fee | 15,726 stroops | 17,374 stroops | +1,648 stroops (+10.5%) |
+| CPU instructions | 3,401,978 | 4,163,148 | +761,170 (+22.4%) |
+| Bytes read from disk | 0 | 0 | 0 |
+| Signed authorization entry | 700 bytes | 1,092 bytes | +392 bytes (+56.0%) |
+| Ledger entries read | 15 | 17 | +2 (+13.3%) |
+| Ledger bytes written | 968 | 968 | 0 |
+| Memory bytes | 3,739,114 | 3,773,726 | +34,612 (+0.9%) |
+| Whole transaction | 2,140 bytes | 2,784 bytes | +644 bytes (+30.1%) |
+
+All five runs of each kind gave the same values, so these are not averages.
+
+- **Fee:** how much the submitter's balance dropped. It equals the fee in the transaction result.
+- **CPU, memory, reads and writes:** the host's `core_metrics` events for each transaction, so they are measured, not the limits declared in advance.
+- **Sizes:** the XDR of the signed entry and of the signed transaction.
+
+Direct: `7fb36986…`, `e6f5245d…`, `753bbc67…`, `da61f745…`, `ad8b8ad9…`. Guarded: `aa5aa615…`, `41470e2b…`, `824c7db3…`, `38dcd3b9…`, `8b071812…`.
+
+Not measured: other targets, several signers, the session pin, or mainnet fees.

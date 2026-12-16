@@ -1,0 +1,560 @@
+{
+  "at": "2026-12-16T19:19:25.866Z",
+  "guard": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+  "account": "CCBZJJUM2OS63QNXEICA2B3CKE4SLOSRU2M3UEWIPDECDE33KXGWKFFJ",
+  "router": "CCDOIUIXZUQS6VOSONOVPI726UW2T4IULGNKKTURYDWKC4BNQ2IQFPEY",
+  "tIn": "CAD4FU6PKMCHGRR5U2QKDX4EMLCM3SXD5GRQIXWYPLXGHW6GC2PYW3JI",
+  "tOut": "CBAXOAFXXMC7KX3E6EPC674DELFANVSPLX2YADL6WFISLZ7UBRKYDZ5M",
+  "submitter": "GDNJLJ6MR63SU6LFOJ2ZCCCMV6SY5CYKHK6X5IRLVE4FZTS5IBQV5MKT",
+  "runsOfEachKind": 5,
+  "summary": {
+    "feeStroops": {
+      "direct": {
+        "min": 15726,
+        "median": 15726,
+        "max": 15726
+      },
+      "guarded": {
+        "min": 17374,
+        "median": 17374,
+        "max": 17374
+      },
+      "added": 1648,
+      "addedPercent": 10.5
+    },
+    "cpuInstructions": {
+      "direct": {
+        "min": 3401978,
+        "median": 3401978,
+        "max": 3401978
+      },
+      "guarded": {
+        "min": 4163148,
+        "median": 4163148,
+        "max": 4163148
+      },
+      "added": 761170,
+      "addedPercent": 22.4
+    },
+    "memoryBytes": {
+      "direct": {
+        "min": 3739114,
+        "median": 3739114,
+        "max": 3739114
+      },
+      "guarded": {
+        "min": 3773726,
+        "median": 3773726,
+        "max": 3773726
+      },
+      "added": 34612,
+      "addedPercent": 0.9
+    },
+    "ledgerReadBytes": {
+      "direct": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "guarded": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "added": 0,
+      "addedPercent": null
+    },
+    "ledgerReadEntries": {
+      "direct": {
+        "min": 15,
+        "median": 15,
+        "max": 15
+      },
+      "guarded": {
+        "min": 17,
+        "median": 17,
+        "max": 17
+      },
+      "added": 2,
+      "addedPercent": 13.3
+    },
+    "ledgerWriteBytes": {
+      "direct": {
+        "min": 968,
+        "median": 968,
+        "max": 968
+      },
+      "guarded": {
+        "min": 968,
+        "median": 968,
+        "max": 968
+      },
+      "added": 0,
+      "addedPercent": 0
+    },
+    "authEntryBytes": {
+      "direct": {
+        "min": 700,
+        "median": 700,
+        "max": 700
+      },
+      "guarded": {
+        "min": 1092,
+        "median": 1092,
+        "max": 1092
+      },
+      "added": 392,
+      "addedPercent": 56
+    },
+    "txBytes": {
+      "direct": {
+        "min": 2140,
+        "median": 2140,
+        "max": 2140
+      },
+      "guarded": {
+        "min": 2784,
+        "median": 2784,
+        "max": 2784
+      },
+      "added": 644,
+      "addedPercent": 30.1
+    }
+  },
+  "warmup": [
+    {
+      "kind": "direct",
+      "hash": "26e7d5d1ecad0a4d976eb08d747f3f5cea133e8f46ec7bc02f0df6fdd22e669b",
+      "ledger": 6285011,
+      "feeStroops": 1729205,
+      "feeChargedInResult": 1729205,
+      "authEntryBytes": 700,
+      "txBytes": 2180,
+      "metrics": {
+        "read_entry": 16,
+        "write_entry": 5,
+        "ledger_read_byte": 144,
+        "ledger_write_byte": 968,
+        "read_key_byte": 40,
+        "write_key_byte": 0,
+        "read_data_byte": 144,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3398958,
+        "mem_byte": 3743270,
+        "invoke_time_nsecs": 1536988,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633891,
+        "diskReadBytes": 144,
+        "writeBytes": 968,
+        "minResourceFee": "1991185"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "ae7c1347fe57074f700ea0ab93b00579557b076c9aead66772e858708d5f7873",
+      "ledger": 6285012,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 2325398,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "kind": "direct",
+      "hash": "7fb36986962053a82a2f5bdc5a3ac44c0da8347cf46b8489f1db48655e7cfa85",
+      "ledger": 6285013,
+      "feeStroops": 15726,
+      "feeChargedInResult": 15726,
+      "authEntryBytes": 700,
+      "txBytes": 2140,
+      "metrics": {
+        "read_entry": 15,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3401978,
+        "mem_byte": 3739114,
+        "invoke_time_nsecs": 1586638,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633639,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "20821"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "aa5aa61571bb5c32c63c66872847493313e20ecac686c93be9b037327dd3ae83",
+      "ledger": 6285014,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 2061136,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    },
+    {
+      "kind": "direct",
+      "hash": "e6f5245dba7d79e2fc21031387ff86e6205385bdd569eae384d282364e07a685",
+      "ledger": 6285015,
+      "feeStroops": 15726,
+      "feeChargedInResult": 15726,
+      "authEntryBytes": 700,
+      "txBytes": 2140,
+      "metrics": {
+        "read_entry": 15,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3401978,
+        "mem_byte": 3739114,
+        "invoke_time_nsecs": 1576482,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633639,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "20821"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "41470e2be03872a07ee8df64fd9a315ad85143ac51b0c71801577cd178720b73",
+      "ledger": 6285016,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 2233617,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    },
+    {
+      "kind": "direct",
+      "hash": "753bbc67a26b5f0a5c2a627d099dc383c38338d9d2c182191dea5164770af1f0",
+      "ledger": 6285017,
+      "feeStroops": 15726,
+      "feeChargedInResult": 15726,
+      "authEntryBytes": 700,
+      "txBytes": 2140,
+      "metrics": {
+        "read_entry": 15,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3401978,
+        "mem_byte": 3739114,
+        "invoke_time_nsecs": 1362673,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633639,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "20821"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "824c7db34786ea4aa2cd59820ee5ddd5f037eb00188de3ce8dc8f2ebe60cf759",
+      "ledger": 6285018,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 1862621,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    },
+    {
+      "kind": "direct",
+      "hash": "da61f7457123551dfeaa462317b6c6bcd4b1da017dbfcc4644bf4e7fe67eff28",
+      "ledger": 6285019,
+      "feeStroops": 15726,
+      "feeChargedInResult": 15726,
+      "authEntryBytes": 700,
+      "txBytes": 2140,
+      "metrics": {
+        "read_entry": 15,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3401978,
+        "mem_byte": 3739114,
+        "invoke_time_nsecs": 1688661,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633639,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "20821"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "38dcd3b93a6f1e4fd8eacadc1232d551118c8dc8eb46384caab0b8dc028eb64c",
+      "ledger": 6285020,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 2643072,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    },
+    {
+      "kind": "direct",
+      "hash": "ad8b8ad98cfe95aa2ebe7d5ddbfbe53e0b55bc0300950e7f8bd808ec909dc2a4",
+      "ledger": 6285021,
+      "feeStroops": 15726,
+      "feeChargedInResult": 15726,
+      "authEntryBytes": 700,
+      "txBytes": 2140,
+      "metrics": {
+        "read_entry": 15,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 3401978,
+        "mem_byte": 3739114,
+        "invoke_time_nsecs": 1651320,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 3633639,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "20821"
+      }
+    },
+    {
+      "kind": "guarded",
+      "hash": "8b0718120cbb33c5b636d3796ee743b0f11b411a6783ec231eb0efcbb1b9f296",
+      "ledger": 6285022,
+      "feeStroops": 17374,
+      "feeChargedInResult": 17374,
+      "authEntryBytes": 1092,
+      "txBytes": 2784,
+      "metrics": {
+        "read_entry": 17,
+        "write_entry": 5,
+        "ledger_read_byte": 0,
+        "ledger_write_byte": 968,
+        "read_key_byte": 0,
+        "write_key_byte": 0,
+        "read_data_byte": 0,
+        "write_data_byte": 968,
+        "read_code_byte": 0,
+        "write_code_byte": 0,
+        "emit_event": 2,
+        "emit_event_byte": 492,
+        "cpu_insn": 4163148,
+        "mem_byte": 3773726,
+        "invoke_time_nsecs": 2212439,
+        "max_rw_key_byte": 112,
+        "max_rw_data_byte": 224,
+        "max_rw_code_byte": 0,
+        "max_emit_event_byte": 236
+      },
+      "declared": {
+        "instructions": 4450407,
+        "diskReadBytes": 0,
+        "writeBytes": 968,
+        "minResourceFee": "22469"
+      }
+    }
+  ]
+}

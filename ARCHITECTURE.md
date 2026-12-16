@@ -170,6 +170,25 @@ Step by step:
 
 On testnet, a relayer's simulation already refuses a guarded entry after an upgrade. Submitted anyway, the transaction fails with #1: no tokens move, and the submitter pays the fee. The recorded trace shows the account accepting both signatures of a 2-of-3 treasury, then the guard failing, with no call to the target (D2.31).
 
+### What the guard costs
+
+The same swap, direct and through the guard: same account with one Ed25519 signer, same router, tokens, amounts and signature lifetime. Five runs of each on testnet gave the same numbers every time (D2.49).
+
+| One swap, testnet | Direct | Guarded | Added by the guard |
+|---|---|---|---|
+| Fee | 15,726 stroops | 17,374 stroops | +1,648 stroops (+10.5%) |
+| CPU instructions | 3,401,978 | 4,163,148 | +761,170 (+22.4%) |
+| Bytes read from disk | 0 | 0 | 0 |
+| Signed authorization entry | 700 bytes | 1,092 bytes | +392 bytes (+56.0%) |
+| Ledger entries read | 15 | 17 | +2 (+13.3%) |
+| Ledger bytes written | 968 | 968 | 0 |
+| Memory bytes | 3,739,114 | 3,773,726 | +34,612 (+0.9%) |
+| Whole transaction | 2,140 bytes | 2,784 bytes | +644 bytes (+30.1%) |
+
+- **Why it costs more.** There is one more contract call, one more node for the account to authorize, and two more ledger entries to read. The signed entry is larger because the arguments appear twice, in `guard.call` and in the swap itself, so the difference grows with the arguments.
+- **Why nothing is read from disk.** Since protocol 23 live contract state is read from memory ([CAP-66](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0066.md)).
+- **What this doesn't cover.** Fees are at testnet's rates on that day. Other targets, more signers and the session pin were not measured on testnet. Locally the pin added 593,145 instructions (19.7%) to an `execute` swap (D2.11).
+
 ## 5. Flow B: session keys with the pin
 
 A session key acts without its owner present, so its limits live in the account's configuration. The owner installs two rules for the key:
