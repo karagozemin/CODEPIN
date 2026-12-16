@@ -8,7 +8,7 @@ Status words used below:
 - **BLOCKED**: not run to completion, with the cause diagnosed (§8.1).
 - **NOT RUN**: not attempted.
 
-## Summary (as of D2.41)
+## Summary (as of D2.42)
 
 One row per test or group. The sections named in the last column hold the commands, transaction hashes and attribution. "Testnet" means against the current CI-built, attested guard and pin (D2.20) unless noted.
 
@@ -44,7 +44,7 @@ One row per test or group. The sections named in the last column hold the comman
 | Session-key flow | install, swap, refusals, revocation | CONFIRMED | CONFIRMED (revocation 19 of 19 checks) | D2.11, D2.13, D2.17, D2.20 |
 | smart-account-kit example | kit-created account (v0.8.0), passkey-signed guarded swap, `installSession` through the kit, session swap, `codepin check`; D4 on v0.8.0: after the router's upgrade the session swap is rejected by the pin (#4106) | n/a | CONFIRMED (success path; D4 rejection) | D2.30, D2.32 |
 | Treasury (2-of-3, delayed signing) | signer 1 signs, the router is replaced, signer 2 signs 30 min later: the stock proposal loses 100 IN on the new code; the guarded proposal fails with #1 after both signatures and the threshold pass | n/a | CONFIRMED | D2.31 |
-| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID) | D2.39, D2.40, D2.41 |
+| Web app | passkey wallet in headless Chrome (virtual authenticator): after the router's code is replaced, the normal signature loses 100 TUSD and the pinned one fails with #1; session key refused with #4106, then revoked | n/a | CONFIRMED (from localhost and from the hosted app; and once by hand with Touch ID) | D2.39, D2.40, D2.41, D2.42 |
 | Deployed code = source | `make verify-build`; CI attestations | MATCH (guard, pin) | n/a | D2.20, D2.27 |
 | Architecture A spike | | NOT RUN (not selected) | | D2.7 |
 
@@ -1427,3 +1427,33 @@ Date: 2026-12-16. The project owner completed the walkthrough on https://codepin
 From the wallet's deployment to the refusal: 75 seconds.
 
 **Not tested:** other devices and authenticators, Safari and Firefox.
+
+### D2.42 New app address, README restructure and ARCHITECTURE.md (testnet)
+
+Date: 2026-12-16.
+
+**App address.** The app is now at https://codepin-app.vercel.app/. The address used in D2.40 and D2.41, `codepin-nu.vercel.app`, answers with a 307 redirect to it. A passkey belongs to the domain where it was made, so accounts created at the old address can't sign at the new one. The end-to-end test of D2.40 ran again at the new address, in headless Chrome 159 with a virtual WebAuthn authenticator: 39 of 39 checks, 223 s, and the passkey's relying party was `codepin-app.vercel.app`. The outcomes were also looked up on Horizon:
+
+| Closed at (UTC) | What | Result on chain | Tx |
+|---|---|---|---|
+| 05:10:48 | Router's code replaced | success | `fa5b6a3b884e4cbcf15628d30560a3bef4abf86fec9ac5ed70b49707a0d32b5b` |
+| 05:10:58 | Normal signature | success: 100 TUSD paid, nothing received | `5b2107aa4926d922fdbeb96f358c59a6c0c9a81fe095b55d68f87dde37966dc4` |
+| 05:11:08 | Pinned signature | failed with #1, balances unchanged | `d247535c08208a0bae2b191d61ac98baad49557051212daaf8ed905e5dc76b3c` |
+
+Horizon gives the success or failure and the close time; the error code and the balances are the app's own readings from the RPC server, in `docs/evidence/app/run-codepin-app.json`. No screenshots were kept from this run; those in `docs/evidence/app/` are from D2.39 and D2.40 and show the app before its logo changed.
+
+**Documents.** `ARCHITECTURE.md` is new, and the README is shorter. Sections that left the README:
+
+| Was in the README | Now in |
+|---|---|
+| Treasury story with times; the one-signer relayer case | `docs/treasury-run.md` |
+| "The problem, in one signature"; rebuild and attestation steps; contract table with hashes | `docs/verification.md` |
+| Prerequisites, pinned versions, fixtures warning, testnet scripts, wallet kit | `docs/development.md` |
+| Glossary | `docs/glossary.md` |
+| What the installer, checker and revocation cover; future work | `ARCHITECTURE.md`, sections 5, 7 and 10 |
+
+The README's Timeline section is unchanged. Earlier entries in this log that name README sections refer to the README of their date.
+
+**Checks on the documents.** A script compared the hashes, contract IDs, error codes, section numbers and Rust test names in the README, `ARCHITECTURE.md` and the moved pages with this log, the test sources and `docs/evidence/`. Nothing was without a source. Besides the app's address, no mismatch was found. All external links returned HTTP 200, and all relative links and anchors resolve. The five Mermaid diagrams (one in the README, four in `ARCHITECTURE.md`) were opened on github.com and render there. SDK suite: 44 of 44.
+
+SEP-55 and SEP-58 both have the status Draft, and CAP-68 and CAP-85 are Final, as read on this date.

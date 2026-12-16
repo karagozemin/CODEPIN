@@ -303,7 +303,7 @@ The app at [codepin-app.vercel.app](https://codepin-app.vercel.app/) is a static
 | Wasm hash being looked up | n/a | GitHub API, to find an attestation |
 | Fee key's address | n/a | Friendbot, for test funds |
 
-A Content Security Policy limits connections to the app's own host, the testnet RPC and Horizon servers, friendbot and the GitHub API. In the end-to-end test on the hosted app, the browser contacted only the app, the RPC server, friendbot and GitHub (D2.40; [screenshots](docs/evidence/app)). That test uses a virtual authenticator. The walkthrough was also completed once by hand, with Touch ID in Chrome on a Mac (D2.41). Safari, Firefox and other devices have not been tested.
+A Content Security Policy limits connections to the app's own host, the testnet RPC and Horizon servers, friendbot and the GitHub API. In the end-to-end test on the hosted app, the browser contacted only the app, the RPC server, friendbot and GitHub (D2.42; [screenshots](docs/evidence/app) from earlier runs). That test uses a virtual authenticator. The walkthrough was also completed once by hand, with Touch ID in Chrome on a Mac (D2.41). Safari, Firefox and other devices have not been tested.
 
 ## 10. Alternatives and related work
 
