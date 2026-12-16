@@ -94,7 +94,7 @@ Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [
 
 - **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified. The session pin is a policy for them.
 - **Passkeys** through `smart-account-kit` 0.11.1, in the web app and the example.
-- **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, protocol 23), the host function that returns the code behind an address. Both checks use it, through the SDK's `executable()`.
+- **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, protocol 23), the host function that returns the code behind an address. Both checks use it, through `Address::executable()` in `soroban-sdk`.
 - **[CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)** (Final, created in June 2026, protocol 28). One owner contract can now change the code of many contracts at once, which makes pinning matter more. CODEPIN compares the code a reference points to (G8).
 - **[SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md)**, for build attestations of the deployed contracts.
 
