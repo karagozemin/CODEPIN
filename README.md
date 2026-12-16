@@ -94,7 +94,15 @@ Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Why it's new
 
-We are not aware of other Stellar tooling that puts the called contract's expected Wasm hash inside the signed authorization and checks it on chain before the call. The obvious alternative is to check the hash in the account's own policy when the target asks for authorization. That check can be passed by malicious code: a contract can set its own Wasm to the approved hash first ([R2](tests/tests/r2_masquerade.rs)), and the old code keeps running until the call ends ([R3](tests/tests/r3_frame.rs)). So CODEPIN checks from the caller's side, before the target's code starts ([guard tests](tests/tests/b_guard.rs), [pin tests](tests/tests/d_pin.rs)).
+Pinning a contract's code is not our idea. [Discussion #1595](https://github.com/orgs/stellar/discussions/1595) asked for it on Stellar in December 2024, for smart-wallet policies. [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md), written in January 2025, added the host function that makes it possible, and names pinning and account policies based on the executable as uses.
+
+CODEPIN applies it as **signature-bound executable commitments for pending Stellar authorizations**. What it contributes:
+
+- **A guard in the signed root.** The expected hash is part of the authorization each signer signs, so changing it invalidates the signature (G4).
+- **Evidence that a check on the called contract's side can be bypassed.** If the account's policy checks the hash when the contract asks for authorization, the contract is already running. It can set its own Wasm to the approved hash first ([R2](tests/tests/r2_masquerade.rs)), and its old code keeps running until the call ends ([R3](tests/tests/r3_frame.rs)). That is why CODEPIN checks before the call.
+- **A working path for unmodified OpenZeppelin accounts**, with [guard tests](tests/tests/b_guard.rs), [pin tests](tests/tests/d_pin.rs) and testnet runs.
+
+We are not aware of other Stellar tooling that puts the expected hash inside the signed authorization.
 
 ## Use it in your app
 
@@ -124,7 +132,7 @@ Anyone can then submit the entry: `invokeOp(call.contract, call.fn, call.args, [
 
 - **[OpenZeppelin smart accounts](https://github.com/OpenZeppelin/stellar-contracts/tree/1f88887cacd8b4788226db406dbee32527293858/packages/accounts)** at revision `1f88887` (v0.9.0-rc.1), unmodified, in the tests and the treasury run. Accounts made with `smart-account-kit` run v0.8.0; what was tested on them is in the test log (D2.30, D2.32, D2.39).
 - **Passkeys** through `smart-account-kit` 0.11.1, in the web app and the example.
-- **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, protocol 23), the host function that returns the code behind an address. Both checks use it, through `Address::executable()` in `soroban-sdk`.
+- **[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md)** (Final, created in January 2025, protocol 23), the host function that returns the code behind an address. Both checks use it, through `Address::executable()` in `soroban-sdk`.
 - **[CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)** (Final, created in June 2026, protocol 28). One owner contract can now change the code of many contracts at once. CODEPIN compares the code a reference points to, so such a change is detected (G8).
 - **[SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md)**, for build attestations of the deployed contracts.
 

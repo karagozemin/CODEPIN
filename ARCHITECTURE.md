@@ -328,7 +328,9 @@ A Content Security Policy limits connections to the app's own host, the testnet 
 
 B and D cover different cases. B binds the hash to a signature, which suits a person or a multisig approving one action. D binds it to configuration, which suits a key that acts repeatedly without its owner. The full record, including the conditions under which D ships, is in [`docs/ab-decision.md`](docs/ab-decision.md).
 
-**Protocol basis.** [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) added the host function that returns the executable behind an address. Its motivation lists custom accounts whose authorization policies depend on executables as a use case. The pin policy is one of these, and the guard uses the same function.
+**Protocol basis.** [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) added the host function that returns the executable behind an address. It was created in January 2025 and shipped in protocol 23. Its motivation lists custom accounts whose authorization policies depend on executables, and contracts that pin the implementation of their dependencies. The pin policy is one of these, and the guard uses the same function.
+
+**Prior art.** The idea of pinning is older than CODEPIN. [Discussion #1595](https://github.com/orgs/stellar/discussions/1595) (December 2024) asked for a way to pin calls to a Wasm hash, for policy signers on smart wallets. CODEPIN's part is putting the hash in the signed root, showing that the callee-side check can be bypassed (R2, R3), and making both work with unmodified OpenZeppelin accounts.
 
 **Related work.** We are not aware of prior Stellar tooling that pins the callee's executable inside the signed authorization. It complements spending-limit policies rather than replacing them: a spending limit bounds how much can be spent, whatever code receives it, while CODEPIN bounds which code can run, whatever the amount.
 
