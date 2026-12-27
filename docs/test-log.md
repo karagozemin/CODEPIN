@@ -1645,3 +1645,46 @@ Date: 2026-12-16. No new test.
 Opened as [OpenZeppelin/stellar-contracts#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028): the scenario (R1, D2.31), why a policy on the target's own rule isn't enough (R2, R3), the guard and the pin with their limits (D7, D7b, D8) and the guard's cost (D2.49), and two questions for the maintainers.
 
 Before that, the repository's open and closed issues and pull requests were searched for `wasm`, `executable`, `upgrade policy`, `wasm hash`, `context rule` and `pin`, among others. None covers pinning a call's target to a Wasm hash. The closest, #1016 (open), proposes a policy that narrows a rule by function and argument, not by code; the new issue links to it. OpenZeppelin's `main` at `a3725b8` was also read: `execute` still authorizes before it calls the target, and a `CallContract` rule still holds only an address.
+
+## 2026-12-27 — Published SDK with a separate Stellar relayer (testnet)
+
+Codex ran this developer integration check at the project author's request. The agent had seen the project and its documentation. Both wallet signers and the relayer were generated for the test. This demonstrates package interoperability only. No outside wallet team or customer participated.
+
+### Published quickstart
+
+In an empty directory with Node 24.22.2 and npm 11.19.1, the following commands installed `codepin-sdk` 0.1.1 and `@stellar/stellar-sdk` 17.4.0. The install took 10.5 s and the script took 59.5 s, each measured once. The downloaded file matched the copy at `b30b2ad` byte for byte by SHA-256.
+
+```sh
+npm install codepin-sdk
+curl -O https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quickstart/quickstart.mjs
+node quickstart.mjs
+```
+
+| Testnet step | Ledger | Result and wallet balances in base units | Transaction |
+|---|---:|---|---|
+| Guarded swap | 6476129 | SUCCESS. IN 1,000 → 900 and OUT 0 → 200 | [92de1db0](https://stellar.expert/explorer/testnet/tx/92de1db0c3f550ebfbb9b81ad9391bff9bcf003ab7dbbb4f68738acfcf27851e) |
+| Test router changed | 6476130 | SUCCESS | [43709984](https://stellar.expert/explorer/testnet/tx/43709984cd4f377711b4bd9cb9cb240e1806bb3c7b0d678285f99b27be5afde0) |
+| Previously signed swap sent after the change | 6476131 | FAILED as expected. Guard error #1. IN 900 and OUT 200 unchanged | [c7e91dae](https://stellar.expert/explorer/testnet/tx/c7e91daec06456ca6b63c0b83a0f28785d350ad9810f4e9b0b226e29d83d1050) |
+
+The quickstart exited 0. Horizon confirmed the three statuses and token movements. A separate RPC diagnostic check initially failed in the reviewer's decoder when it treated the contract ID as raw bytes. Reading the SDK's decoded event field directly identified error #1 from the published guard. The quickstart itself needed no edits.
+
+### Two signers and a separate fee payer
+
+In another empty directory, the [test script](evidence/wallet-relay-check.mjs) used the published packages and the quickstart's public testnet Wasm hashes. It imported no repository modules. To repeat, copy only the script into an empty directory and run the following commands there.
+
+```sh
+npm install --save-exact codepin-sdk@0.1.1 @stellar/stellar-sdk@17.4.0
+node wallet-relay-check.mjs
+```
+
+The test created an [OpenZeppelin account with two distinct signers](https://stellar.expert/explorer/testnet/tx/f2eabab95b50e79a23a79f201bde14087e278d41e99609e8c952b38ac3ae0a7c) and an empty policy map. Both Ed25519 keys signed in the same process. The requested swap was 37 PAY for at least 73 GET, in test token base units. The wallet passed one serialized operation to a child process through stdin. The child imported only Node built-ins and the Stellar SDK, funded its own fee payer, prepared the transaction, signed it and submitted it.
+
+**PASS on testnet.** The [relayed swap](https://stellar.expert/explorer/testnet/tx/9e331dc70ded22735b35a0c48a8c5b5257f0e5219daa1a24dc243bb783c51b4c) succeeded at ledger 6476148. The on-chain envelope contained the same 1,272-byte authorization entry as the operation the relayer received. The two signer records were present. The fee payer differed from both signers and the setup payer. PAY went from 500 to 463 and GET from 0 to 74. The balance assertions and a separate Horizon check agreed. The script exited 0 after 50.3 s including setup.
+
+The published CLI was also run against that wallet, with the relayer as a read-only simulation source.
+
+```sh
+npx codepin-sdk check CBG2V3UUQ45BDQVVRAUORA5FOVWFUZD2WATDRYG5COF45IYKEWHO4S6H --source GAM6QLSKGGHATL4HNN33ECU3EVDZJOA54XUBF3VQVQRK3KJKL6VC5462
+```
+
+At ledger 6476150 it reported `INCOMPLETE NO_PINNED_RULE` and exited 3, consistent with an account using only the one-off guard. The separate relayer test covered a successful swap on unchanged code. Only the quickstart exercised refusal in this run.
