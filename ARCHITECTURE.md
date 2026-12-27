@@ -15,7 +15,7 @@ A Soroban authorization entry authorizes one tree of contract calls for one acco
 Two things are not covered:
 
 - **The code of the called contracts.** The entry names a contract by address. An upgradeable contract can keep its address and change its Wasm, and the entry stays valid (R1, local and testnet).
-- **The transaction's footprint and resources.** The submitter adds them. A transaction prepared before an upgrade fails, because the new code isn't in its footprint. Whoever holds the signed entry can prepare a new transaction for the new code, and that one runs (D2.6). Two testnet transactions that carry the same entry, byte for byte, show both outcomes. Both were sent after the upgrade; the first failed on its footprint, not its signature, and the second succeeded after a fresh simulation (D2.34).
+- **The transaction's footprint and resources.** The submitter adds them when preparing the transaction. In D2.6 the original footprint omitted the new code, so the prepared transaction failed. The holder could simulate again and build a new transaction around the same signed entry. The [two envelopes in D2.34](docs/verification.md#one-signed-entry-two-transactions) illustrate that difference. A signature over the whole transaction also covers its footprint.
 
 The exposure lasts from signing until the entry is used or expires. It matters most when that time is long: multisig signatures collected over hours or days, entries held by a relayer or sponsor, and standing session keys.
 
@@ -349,9 +349,23 @@ B and D cover different cases. B binds the hash to a signature, which suits a pe
 
 **Protocol basis.** [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) added the host function that returns the executable behind an address. It was created in January 2025 and shipped in protocol 23. Its motivation lists custom accounts whose authorization policies depend on executables, and contracts that pin the implementation of their dependencies. The pin policy is one of these, and the guard uses the same function.
 
-**Prior art.** The idea of pinning is older than CODEPIN. [Discussion #1595](https://github.com/orgs/stellar/discussions/1595) (December 2024) asked for a way to pin calls to a Wasm hash, for policy signers on smart wallets. CODEPIN's part is putting the hash in the signed root, showing that the callee-side check can be bypassed (R2, R3), and making both work with unmodified OpenZeppelin accounts.
+### Comparing Stellar implementations
 
-**Related work.** We are not aware of prior Stellar tooling that pins the callee's executable inside the signed authorization. It complements spending-limit policies rather than replacing them: a spending limit bounds how much can be spent, whatever code receives it, while CODEPIN bounds which code can run, whatever the amount.
+[Discussion #1595](https://github.com/orgs/stellar/discussions/1595) raised the smart-wallet use case in December 2024. Several implementations now use executable hashes. For a wallet developer, the first decision is whether the signer approves code for one call or the owner sets a rule for future calls.
+
+| Approach | Where the expected code lives | What the implementation checks |
+|---|---|---|
+| [Linchpin guard](https://github.com/promise-paula/linchpin/blob/11722d7a25449fa76f7e4e1eef3d2dcd007f939e/contracts/guard/src/lib.rs#L31-L57) | The caller authorizes `call` with one reviewed Wasm hash. | It compares the direct target's hash before invoking it. Linchpin also [estimates how many signatures an upgrade requires](https://github.com/promise-paula/linchpin/blob/11722d7a25449fa76f7e4e1eef3d2dcd007f939e/README.md#how-it-works). |
+| [Void If Altered](https://github.com/Driedsandwich/void-if-altered/blob/9c949ee4f1630cf527c531d49b3b677b4119832c/contracts/guard/src/lib.rs#L48-L79) | The signer authorizes a list of pins and token balance limits. Its [client builds the list from simulation](https://github.com/Driedsandwich/void-if-altered/blob/9c949ee4f1630cf527c531d49b3b677b4119832c/README.md#how-it-works). | The guard checks the listed contracts before and after the call and enforces the specified changes in the signer's token balances. |
+| [Ancla](https://github.com/Psybre/Ancla/blob/c2f991bc5bedf5aaa937e7c4b6a8c6cd7c2295a3/contracts/ancla-account/src/lib.rs#L264-L366) | Its account stores pins across rules. A [separate policy](https://github.com/Psybre/Ancla/blob/c2f991bc5bedf5aaa937e7c4b6a8c6cd7c2295a3/contracts/code-pin-policy/src/lib.rs#L53-L116) stores a pin per target rule. | During authorization it checks configured hashes and revocations. The account also supports a [receiver pin for escrow releases](https://github.com/Psybre/Ancla/blob/c2f991bc5bedf5aaa937e7c4b6a8c6cd7c2295a3/README.md#what-it-does). |
+| [CODEPIN guard](contracts/codepin-guard/src/lib.rs#L42-L68) | Each signer authorizes a root call containing the expected executable, target, function and arguments. | After account authorization, the guard checks the direct target immediately before invocation. Only host code runs between those steps. |
+| [CODEPIN session pin](contracts/codepin-pin/src/lib.rs#L76-L130) | The owner configures allowed hashes and functions on the existing account's own `execute` rule. | The policy reads the proposed target and function from `execute` before the target starts. Later policies can still change the target (D7). The key chooses the arguments (D8). |
+
+**For an existing OpenZeppelin wallet**, the CODEPIN guard and Linchpin guard share the direct-target check. CODEPIN's [SDK](sdk/README.md) builds the authorization tree for the guard, swap and token transfer. The [relayer example](docs/evidence/wallet-relay-check.mjs) separates wallet signing from transaction submission. For recurring permissions, the [session installer and checker](sdk/src/session.ts) work with the account's existing rules. Both paths keep the account contract in place.
+
+**For a swap through a router**, CODEPIN checks the router alone. The signer can specify a minimum output in the guarded call, and the router must enforce it. Void If Altered can additionally check listed dependencies and enforce a balance limit in the guard itself. A separate OpenZeppelin spending limit on a CODEPIN session caps spending but does not guarantee an output amount.
+
+The external links above identify the source revisions reviewed on 27 December 2026. The [test log](docs/test-log.md#stellar-authorization-comparison) compares specific public authorization entries. The examples establish neither project priority nor adoption.
 
 ### Protocol-level routes
 

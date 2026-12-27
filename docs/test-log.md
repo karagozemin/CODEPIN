@@ -1688,3 +1688,40 @@ npx codepin-sdk check CBG2V3UUQ45BDQVVRAUORA5FOVWFUZD2WATDRYG5COF45IYKEWHO4S6H -
 ```
 
 At ledger 6476150 it reported `INCOMPLETE NO_PINNED_RULE` and exited 3, consistent with an account using only the one-off guard. The separate relayer test covered a successful swap on unchanged code. Only the quickstart exercised refusal in this run.
+
+## Stellar authorization comparison
+
+**2026-12-27, testnet, read-only.** For the [architecture comparison](../ARCHITECTURE.md#comparing-stellar-implementations), Codex fetched the transactions linked in the READMEs of [Ancla](https://github.com/Psybre/Ancla/blob/c2f991bc5bedf5aaa937e7c4b6a8c6cd7c2295a3/README.md), [Linchpin](https://github.com/promise-paula/linchpin/blob/11722d7a25449fa76f7e4e1eef3d2dcd007f939e/README.md) and [Void If Altered](https://github.com/Driedsandwich/void-if-altered/blob/9c949ee4f1630cf527c531d49b3b677b4119832c/README.md). Horizon returned matching hashes for 8, 5 and 3 distinct transactions respectively. No external project was built or executed.
+
+For the examples below, the reviewer decoded Horizon's `envelope_xdr` with `@stellar/stellar-sdk` 17.4.0 and inspected the first operation's authorization root. The credential is the type present in that transaction. Other clients and calls may use different credentials.
+
+| Project and transaction | Ledger | Credential | Root and relevant arguments |
+|---|---:|---|---|
+| [Linchpin](https://stellar.expert/explorer/testnet/tx/6259b0b0030ef8bf63eba7fd05129a61139e501a0dd75ff17e07883521ea6fd1) | 6391591 | Source account | `call` with a 32-byte reviewed hash |
+| [Void If Altered](https://stellar.expert/explorer/testnet/tx/c3c145818791fc43b80d7c62603f748f7ccabfed742034927b331d5b8c697da1) | 6420502 | Address V2 | `call` with two code pins and one token balance limit |
+| [Ancla](https://stellar.expert/explorer/testnet/tx/ee44cbd4cfca6f9e01cf682794164669a7bc648535d00786db3560450217d44b) | 6185484 | Address V2 | `withdraw` with one i128 amount |
+| [CODEPIN treasury](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) | 6267143 | Address | `call` with a Wasm executable containing a 32-byte hash |
+| [CODEPIN session](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d) | 6264104 | Address | `execute` with the target address, function and argument vector |
+
+All five transactions above have `successful: false` on Horizon. The comparison concerns the contents of the approvals. Transaction status alone cannot identify the reason for a refusal.
+
+To inspect any row, run this in `sdk/` with its dependencies installed, replacing `<hash>` with the full transaction hash.
+
+```sh
+node --input-type=module - '<hash>' <<'JS'
+import { xdr, scValToNative } from "@stellar/stellar-sdk";
+const response = await fetch("https://horizon-testnet.stellar.org/transactions/" + process.argv[2]);
+if (!response.ok) throw new Error("Horizon HTTP " + response.status);
+const { ledger, successful, envelope_xdr } = await response.json();
+const tx = xdr.TransactionEnvelope.fromXDR(envelope_xdr, "base64").value.tx;
+for (const entry of tx.operations[0].body.value.auth) {
+  const root = entry.rootInvocation.function.value;
+  console.dir({ ledger, successful, credential: entry.credentials.type,
+    fn: String(root.functionName), args: root.args.map(scValToNative) }, { depth: 5 });
+}
+JS
+```
+
+The command above was run for all five rows. The ledger, status, credential type and root function matched each row. A local comparison script initially converted the label “Source account” to `Sourceaccount`. Correcting its capitalization to `SourceAccount` resolved the mismatch without changing the decoded data.
+
+**Local documentation checks, 2026-12-27.** In `sdk/`, `node --import tsx --test test/readme-snippet.test.ts test/package.test.ts` passed 5 of 5 checks, including the README signing example. No contract code changed.

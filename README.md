@@ -2,7 +2,7 @@
 
 # CODEPIN
 
-**A normal Stellar signature stays valid even after the contract it approves is upgraded. CODEPIN's guard binds it to the exact Wasm you reviewed, so swapped code is refused before it can run.**
+**A signed Stellar authorization can still be used after the target contract is upgraded. CODEPIN's guard binds the approval to the Wasm you reviewed and refuses the call if the code has changed.**
 
 [![ci](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![build: attested](https://img.shields.io/badge/build-attested-14171a)](https://github.com/karagozemin/CODEPIN/attestations)
@@ -15,12 +15,12 @@
 > - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
 > - **One-command demo:** `make app` in a clone. It needs only Node.js and `make`. See [How to run](#how-to-run).
 > - **Check the evidence:** `make verify-onchain`. The treasury pair: [normal signature, input taken by the replaced code](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) and [CODEPIN signature, refused](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b).
-> - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [Why it's new](#why-its-new). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
+> - **Working product:** [Try it](#try-it), [end-to-end runs](docs/evidence/app). **Innovation:** [What CODEPIN contributes](#what-codepin-contributes). **Market fit:** [Who it's for](#who-its-for), [feedback](#shaped-by-ecosystem-feedback).
 > - **Code quality:** [CI](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml), [tests](tests/tests), [invariants with their tests](ARCHITECTURE.md#6-invariants), [known limitations](ARCHITECTURE.md#7-known-limitations).
 
 ## What is CODEPIN
 
-When you sign a Stellar smart-contract call, your signature names the contract, the function and the arguments, but not the code that will run. If the contract is upgraded before your signature is used, the signature is still valid and can run code you never reviewed (R1). This matters when time passes between signing and execution: multisig approvals collected over hours or days, or signed entries held by a sponsor or relayer. Session keys have a similar gap: their permission names a contract, not its code.
+When you sign a Soroban authorization entry separately from the transaction that will carry it, you approve a contract address, a function and arguments. The entry usually says nothing about the code behind that address. If the contract is upgraded while a multisig collects signatures or a relayer holds the entry, the approval can still be used on the replacement code (R1). A session key can face a similar problem when its permission names only the contract address.
 
 After a router's code was replaced, the same signed authorization entry (700 bytes, identical) was sent in two transactions. The [first failed](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) on its footprint, not on its signature: it had been prepared before the replacement, so it didn't list the new code among what it may load. The [second succeeded](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) on the new code, with the same signed entry and a fresh simulation ([how to check this](docs/verification.md#one-signed-entry-two-transactions)).
 
@@ -92,17 +92,18 @@ The codes in brackets are tests in the [test log](docs/test-log.md). A code with
 
 Full design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Why it's new
+<a id="why-its-new"></a>
 
-Pinning a contract's code is not our idea. [Discussion #1595](https://github.com/orgs/stellar/discussions/1595) asked for it on Stellar in December 2024, for smart-wallet policies. [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md), written in January 2025, added the host function that makes it possible, and names pinning and account policies based on the executable as uses.
+## What CODEPIN contributes
 
-CODEPIN applies it as **signature-bound executable commitments for pending Stellar authorizations**. What it contributes:
+**A wallet can add a code check to an existing OpenZeppelin account without replacing the account contract.** CODEPIN gives the wallet two ways to do that, depending on who approves the call.
 
-- **A guard in the signed root.** The expected hash is part of the authorization each signer signs, so changing it invalidates the signature (G4).
-- **Evidence that a check on the called contract's side can be bypassed.** If the account's policy checks the hash when the contract asks for authorization, the contract is already running. It can set its own Wasm to the approved hash first ([R2](tests/tests/r2_masquerade.rs)), and its old code keeps running until the call ends ([R3](tests/tests/r3_frame.rs)). That is why CODEPIN checks before the call.
-- **A working path for unmodified OpenZeppelin accounts**, with [guard tests](tests/tests/b_guard.rs), [pin tests](tests/tests/d_pin.rs) and testnet runs.
+- **For a pending multisig approval**, the wallet puts the target's Wasm hash in the root call each owner signs. A relayer can submit the signed operation using the standard Stellar SDK. See the [treasury run](#the-treasury-run) and the [separate relayer test](docs/evidence/wallet-relay-check.mjs).
+- **For a session key**, the owner installs a policy on the account's own `execute` rule. The SDK plans the rules and `codepin check` flags conflicting permissions. The key still chooses the arguments, and later policies can affect execution ([limits](#what-codepin-does-not-protect)).
 
-We are not aware of other Stellar tooling that puts the expected hash inside the signed authorization.
+The [R2](tests/tests/r2_masquerade.rs) and [R3](tests/tests/r3_frame.rs) experiments explain [why the check runs before the target starts](ARCHITECTURE.md#2-why-the-check-runs-on-the-caller-side). They distinguish the code already running from the hash reported during a call.
+
+Stellar developers proposed pinning in [discussion #1595](https://github.com/orgs/stellar/discussions/1595), and [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) supplied the lookup. Linchpin and Void If Altered also put code commitments in guard calls. Ancla supports pins in account rules. [Compare the four approaches](ARCHITECTURE.md#comparing-stellar-implementations).
 
 ## Why not just a short expiry?
 
