@@ -9,7 +9,7 @@
 [![network: testnet](https://img.shields.io/badge/network-testnet-14171a)](#status)
 [![npm: codepin-sdk](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
 
-[Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · Video (not recorded yet)
+[Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · [Judge fact sheet](docs/test-log.md#submission-fact-sheet)
 
 > **For judges**
 > - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
@@ -165,8 +165,8 @@ The added fee is 0.0001648 XLM at testnet's current rates. The difference depend
 | Check | Command | What it proves | What it doesn't |
 |---|---|---|---|
 | 1. Rebuild | `make verify-build STELLAR=/path/to/stellar` (stellar-cli 30.0.1 exactly) | The deployed guard and pin are built from this source, without trusting GitHub | That the source is safe |
-| 2. Attestation | `stellar contract info build --contract-id <C…> --network testnet` (stellar-cli 30 or newer) | Which commit and CI run built each deployed contract, according to GitHub | Anything if you don't trust GitHub |
-| 3. Transactions | `make verify-onchain` (needs only Node.js and `make`) | The listed transactions ended as this repo says. For 12 key ones, also which tokens moved and which contract refused | Anything else about a transaction |
+| 2. Attestation | `stellar contract info build --contract-id <C…> --network testnet` (stellar-cli 30 or newer) | A CI run and commit that produced the deployed bytes, according to GitHub | Anything if you don't trust GitHub |
+| 3. Transactions | `make verify-onchain` (needs only Node.js and `make`) | The listed transactions ended as this repo says. For 12 key ones, token movements from Horizon and call traces from RPC or the saved XDR | Anything else about a transaction |
 
 | Contract (testnet) | ID |
 |---|---|

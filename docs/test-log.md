@@ -1725,3 +1725,67 @@ JS
 The command above was run for all five rows. The ledger, status, credential type and root function matched each row. A local comparison script initially converted the label “Source account” to `Sourceaccount`. Correcting its capitalization to `SourceAccount` resolved the mismatch without changing the decoded data.
 
 **Local documentation checks, 2026-12-27.** In `sdk/`, `node --import tsx --test test/readme-snippet.test.ts test/package.test.ts` passed 5 of 5 checks, including the README signing example. No contract code changed.
+
+## Submission fact sheet
+
+**28 December 2026 (UTC+3) · Stellar testnet · automated verification by Codex.** The [guard](../contracts/codepin-guard/src/lib.rs) checks the signed Wasm hash immediately before calling the target. The [session pin](../contracts/codepin-pin/src/lib.rs) checks a hash from an account rule.
+
+| Five observations for judges | Evidence |
+|---|---|
+| 1. An ordinary authorization survived a router upgrade. Two transactions carried the identical 700-byte entry. The first failed on its footprint, the second ran on the replacement. | [Envelope comparison](verification.md#one-signed-entry-two-transactions) · historical pair, footprint diagnostic archived |
+| 2. In a 2-of-3 test treasury, the ordinary approval spent 100 input base units for zero output. The separately signed guarded swap moved no tokens. | [Treasury records](treasury-run.md) · historical pair, transfers rechecked live |
+| 3. In the hosted passkey demo, the wallet paid 100 TUSD and received nothing on the ordinary path. The guard refused the other approval before the router started. | [Hosted run](#fresh-testnet-transactions) · ledgers 6476660 and 6476662 |
+| 4. The published SDK completed a guarded swap for 200 OUT. After an upgrade the guard returned #1 on a second, previously signed swap. | [Quickstart](../examples/quickstart/quickstart.mjs) · ledgers 6476639–6476641 |
+| 5. A session key on a Smart Account Kit account swapped successfully. After the upgrade the pin returned #4106 on chain. | [Kit example](../examples/smart-account-kit/run.ts) · ledgers 6476687 and 6476692 |
+
+**Limits.** Test tokens, replaceable fixtures and a virtual WebAuthn authenticator. The guard is opt-in and checks only the direct target. State, downstream code and assets left in custody remain exposed. Session keys can choose arguments, and a later policy can change the target after the pin checks it. [Scope and assumptions](../ARCHITECTURE.md#7-known-limitations). No mainnet or audit claim.
+
+### Fresh testnet transactions
+
+Three separate accounts, each with its own router. The tables show wallet balances before and after each swap. The npm and kit examples use base units. The app displays whole tokens (10,000,000 base units each). Dashes mark upgrade transactions. Failed submissions still incurred network fees.
+
+| npm quickstart | Ledger | IN | OUT | Transaction |
+|---|---:|---:|---:|---|
+| Guarded swap | 6476639 | 1,000 → 900 | 0 → 200 | [`a96bd71121`](https://stellar.expert/explorer/testnet/tx/a96bd7112178ed314c10d69c4d89e6a1f92a51639823a9b57f5ab2518029472d) |
+| Router upgrade | 6476640 | — | — | [`e564cc71e7`](https://stellar.expert/explorer/testnet/tx/e564cc71e7aa0b4b020e5be07295a396139a679e3076affafaccc80a4f553bc2) |
+| Guard refused · #1 | 6476641 | 900 → 900 | 200 → 200 | [`64276117e5`](https://stellar.expert/explorer/testnet/tx/64276117e50cad6f093812f9cf623678f2dff94476b31358c57de8269721dde2) |
+
+| Hosted app | Ledger | TUSD | TBND | Transaction |
+|---|---:|---:|---:|---|
+| Router upgrade | 6476658 | — | — | [`e8961a4dc8`](https://stellar.expert/explorer/testnet/tx/e8961a4dc87603aab3a24ff3e9fbeb2fc51d352bf330a3b39c0a507c4b2606f8) |
+| Normal swap | 6476660 | 1,000 → 900 | 0 → 0 | [`51668b1338`](https://stellar.expert/explorer/testnet/tx/51668b13383dd541f1edc28660771e8efe09d3e02dd52712f42a1c922bd5882a) |
+| Guard refused · #1 | 6476662 | 900 → 900 | 0 → 0 | [`0c4f2a3e52`](https://stellar.expert/explorer/testnet/tx/0c4f2a3e5246450dd96609ee8bbcab5251dfda1458d210c2f9c3887a6cee8656) |
+
+| Smart Account Kit | Ledger | INWP6I | OUTWP6I | Transaction |
+|---|---:|---:|---:|---|
+| Guarded swap | 6476681 | 1,000 → 900 | 0 → 200 | [`06248d626a`](https://stellar.expert/explorer/testnet/tx/06248d626a5242003f5fce32b12833f4959c49693838daf1115fb5119a65701e) |
+| Session swap | 6476687 | 900 → 800 | 200 → 400 | [`3cba73fabc`](https://stellar.expert/explorer/testnet/tx/3cba73fabc234c687278487a5e18bfee960fe80939fbdf8ade6bdc0a95d83f87) |
+| Router upgrade | 6476691 | — | — | [`27d9a367bd`](https://stellar.expert/explorer/testnet/tx/27d9a367bd995d745c01ede0f1d573332363cea01f54d60627d5898fad935431) |
+| Pin refused · #4106 | 6476692 | 800 → 800 | 400 → 400 | [`5cd2c7968c`](https://stellar.expert/explorer/testnet/tx/5cd2c7968c4db10a73066d81f4f4952c6dfc53529ba8776b405ee6d1640d0a13) |
+
+**Live at capture.** Horizon and Stellar RPC agreed on all ten statuses and ledgers. Horizon operation records confirmed the token movements. RPC diagnostics showed the [deployed guard and pin](../deployments/testnet.json) as the first contracts reporting #1 and #4106 respectively. None of the three failed calls entered the router's `swap`. The hosted wallet signed two separate approvals before the upgrade according to its client clock. The kit also tried a newly signed session call after the upgrade. That attempt stopped in simulation and has no transaction hash.
+
+**Saved for replay.** The [new XDR archive](evidence/testnet-2026-12-28-xdr.json) contains public envelopes and RPC diagnostic events captured for these ten transactions. To inspect the first error and call sequence after RPC retention expires, run this in `sdk/` after `npm ci` with Node 24.
+
+```sh
+node --import tsx --input-type=module <<'JS'
+import { readFileSync } from 'node:fs'
+import { viewDiagnostics } from './scripts/tx-evidence.ts'
+const { txs } = JSON.parse(readFileSync('../docs/evidence/testnet-2026-12-28-xdr.json', 'utf8'))
+for (const [hash, tx] of Object.entries(txs)) {
+  const { firstContractError, calls } = viewDiagnostics(tx.diagnostic_events_xdr)
+  console.log(hash, tx.ledger, firstContractError, calls)
+}
+JS
+```
+
+### Submission regression checks
+
+Checked [6fd10e7](https://github.com/karagozemin/CODEPIN/commit/6fd10e7faa6d48a88da5ccd80ecf4213dbda83da) in isolated copies. [CI](https://github.com/karagozemin/CODEPIN/actions/runs/52173939597) completed build and attestation, quality checks and Pages publication.
+
+- **Local host.** `make test` passed 59 Rust, 52 SDK and 13 app tests plus the guard import check. Rust 1.95.0, Node 24.22.2, npm 11.3.0. `make check-hashes-cli27` matched all 16 historical builds. The offline browser check found 38 transaction links across four runs and made no POST or API calls.
+- **Build provenance.** `make verify-build` with stellar-cli 30.0.1 matched both on-chain Wasm hashes. `stellar contract info build` found matching builds. Separately, `gh attestation verify` verified both rebuilt files against the signed bundles from the [original CI run](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489), restricted to workflow `ci.yml` and commit `8e435cc`.
+- **Historical evidence.** `make verify-onchain` checked the existing set, which excludes the ten new transactions above. Live sources supplied six contract hashes, 30 transaction outcomes, the identical entry, 12 token flow checks and two GitHub provenance statements. All 12 historical error and call traces came from [the original archive](evidence/tx-xdr.json). The GitHub API returned HTTP 502 twice before the unchanged command passed.
+- **Browser and testnet.** The README shallow clone and `make app` reached HTTP 200 on port 5175 in about 90 seconds. Chrome 159 with virtual WebAuthn passed 39/39 checks on the local production preview (236 seconds) and 39/39 on [Vercel](https://codepin-app.vercel.app/) (233 seconds). The first hosted attempt timed out waiting for the opening button. A separate Chrome load found it and the unchanged suite passed on retry. `make demo` served the playground and its browser scenario passed. The kit example passed on retry after RPC returned a full preflight queue. Its local mutation checks passed.
+- **Published package.** In an empty folder, `npm install codepin-sdk` installed 0.1.1 with Stellar SDK 17.4.0. The registry README matched the installed copy. Its signing example produced the expected guard, swap and transfer tree with supplied test inputs. `node quickstart.mjs` took 59 seconds, excluding installation and download. The CLI reported `INCOMPLETE NO_PINNED_RULE` on the guard-only account (exit 3).
+- **Public access and dependencies.** Of 146 distinct external URLs in tracked Markdown, the installed README and the rendered app and evidence links, 144 returned HTTP 200 after redirects. The npm package and version pages returned HTTP 403 to automated checks. The registry and package download worked. `npm audit --omit=dev` flagged two high-severity package entries in the SDK and four in the app, including the shared Axios dependency. These counts overlap. No dependency pins changed.
