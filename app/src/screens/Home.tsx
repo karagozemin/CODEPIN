@@ -71,23 +71,26 @@ export function Home() {
         </>)}
         {section(1, <>
           <h2>The address stays. The code changes.</h2>
-          <p className="lede">Whoever controls an upgradeable contract can replace its code at any time. That includes the minutes between your signature and the moment it runs.</p>
+          <p className="lede">You approve a swap. While the treasury waits for a second signature, the router owner upgrades the contract.</p>
         </>)}
         {section(2, <>
           <h2>Your signature doesn't notice.</h2>
-          <p className="lede">A normal signature covers the address, the function and the amounts. It says nothing about the code, so the new code runs with your approval.</p>
-          <p className="proof">It happened on testnet: <a href={`${EXPLORER}/tx/${TREASURY.normal}`} target="_blank" rel="noreferrer">100 tokens paid, nothing received</a></p>
+          <p className="lede">The treasury signs the swap separately from the transaction. After the upgrade, a relayer can still use that approval with the new code.</p>
+          <p className="proof">Testnet treasury · <a href={`${EXPLORER}/tx/${TREASURY.normal}`} target="_blank" rel="noreferrer">100 base units of IN spent, zero OUT received</a></p>
         </>)}
         {section(3, <>
           <h2>A pinned signature has to fit.</h2>
           <p className="lede">CODEPIN puts the code's fingerprint into what you sign. On any other code the call is refused before it starts, and your tokens stay where they are.</p>
-          <p className="proof">The same swap, pinned: <a href={`${EXPLORER}/tx/${TREASURY.pinned}`} target="_blank" rel="noreferrer">refused, no tokens moved</a></p>
+          <p className="proof">Separate pinned approval · <a href={`${EXPLORER}/tx/${TREASURY.pinned}`} target="_blank" rel="noreferrer">refused, no swap tokens moved</a></p>
         </>)}
         {section(4, <>
           <h2>Now try to rob yourself.</h2>
-          <p className="lede">Make a wallet with a passkey, sign a swap, then play the attacker. Every step is a real testnet transaction with test tokens.</p>
-          <div className="row"><a className="btn gold big" href="#/play">Start</a></div>
-          <p className="fine">CODEPIN checks the contract you call, for that one call. It doesn't protect tokens you leave deposited in a contract. Testnet only, not audited.</p>
+          <p className="lede">Sign a swap two ways with a passkey. Upgrade the router and compare the results.</p>
+          <div className="row">
+            <a className="btn gold big" href="#/play">Start</a>
+            <a className="replay" href={`${EVIDENCE_URL}#walkthrough`}>No passkey? Replay the treasury swap</a>
+          </div>
+          <p className="fine">Only the direct call is checked. Deposits stay at risk. Testnet only, unaudited.</p>
         </>)}
       </main>
     </div>

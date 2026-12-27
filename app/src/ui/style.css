@@ -50,11 +50,22 @@ h1 { font-size: clamp(46px, 6.1vw, 96px); line-height: .98; letter-spacing: -.04
 .act h2 { font-size: clamp(40px, 4.8vw, 74px); line-height: 1; letter-spacing: -.038em; font-weight: 700; text-wrap: balance; }
 .lede { font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; color: #3b4248; margin-top: 24px; max-width: 30em; text-wrap: pretty; }
 .act .row { margin-top: 34px; }
+.home .replay { flex: 1; font-weight: 500; text-wrap: balance; }
 .proof { margin-top: 28px; font-weight: 500; } .fine { margin-top: 40px; font-size: 15px; color: var(--mut); max-width: 34em; }
 .toy { margin-top: 44px; } .toy .row { margin: 0; } .toy p { margin-top: 18px; min-height: 1.5em; color: var(--mut); } .toy p.fits { color: var(--ink); font-weight: 600; } .toy p.jams { color: var(--red); font-weight: 600; }
 @media (max-width: 900px) {
   .act { align-items: end; padding-bottom: 40px; } .act .copy { max-width: none; } .homebar { gap: 18px; padding-block: 16px; } .homebar > a:not(.logo, .btn) { display: none; }
   .act + .act { min-height: 115vh; } .lede { margin-top: 16px; } .act .row { margin-top: 22px; } .toy { margin-top: 22px; } .toy p { margin-top: 12px; } .fine { margin-top: 22px; } h1 { font-size: clamp(38px, 10.5vw, 64px); } .act h2 { font-size: clamp(34px, 9vw, 56px); }
+}
+@media (max-width: 900px) and (max-height: 740px) {
+  /* Leave room for the animated router above the copy on short screens. */
+  .home .act { padding-bottom: 20px; }
+  .home .act .copy { background: var(--bg); }
+  .home .act h2 { font-size: 30px; }
+  .home .lede, .home .proof, .home .replay { font-size: 16px; line-height: 1.35; }
+  .home .lede, .home .proof, .home .fine { margin-top: 12px; }
+  .home .act .row { margin-top: 16px; }
+  .home .act .btn.big { min-height: 48px; padding-inline: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 

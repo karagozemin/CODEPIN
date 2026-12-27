@@ -9,7 +9,7 @@
 [![network: testnet](https://img.shields.io/badge/network-testnet-14171a)](#status)
 [![npm: codepin-sdk](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
 
-[Live app](https://codepin-app.vercel.app/) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · [Judge fact sheet](docs/test-log.md#submission-fact-sheet)
+[Live app](https://codepin-app.vercel.app/) · [Demo video (2:12)](https://youtu.be/P-vSbpMqh3o) · [Recorded evidence](https://karagozemin.github.io/CODEPIN/) · [Architecture](ARCHITECTURE.md) · [Test log](docs/test-log.md) · [Judge fact sheet](docs/test-log.md#submission-fact-sheet)
 
 > **For judges**
 > - **Live app:** [codepin-app.vercel.app](https://codepin-app.vercel.app/) (testnet, passkey). Without a passkey: [recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough).
@@ -55,6 +55,7 @@ Signers who don't control the upgrades of the contract they call, such as a thir
 
 ## Try it
 
+- **[Watch the demo (2:12)](https://youtu.be/P-vSbpMqh3o)**. In the single-wallet playground, the ordinary swap spends 100 TUSD for zero TBND. The separate treasury walkthrough below uses 100 base units of IN (0.0000100 IN).
 - **[Open the app](https://codepin-app.vercel.app/)** (testnet, in your browser, with a passkey). Pin a contract's code, sign the same swap two ways, replace the code yourself, and see which signature still works.
 - **[Read the recorded walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough)** if you don't want to create a passkey. It steps through the treasury run above, with each step linked to its transaction.
 
