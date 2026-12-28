@@ -1,33 +1,31 @@
 # <a id="codepin"></a><img src="app/public/logo.png" width="40" alt=""> CODEPIN
 
+**Pin your signature to the exact contract code you approve.**
+
 [![CI status on main](https://img.shields.io/github/actions/workflow/status/karagozemin/CODEPIN/ci.yml?branch=main&label=CI)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
-**Pin your signature to the exact contract code you approve.**
+You sign a swap. While your treasury waits for a second signature, someone upgrades the router. The address stays the same. **Your approval can still work.** The new code can take the input tokens and pay nothing back.
 
-A treasury is collecting signatures for a swap. Halfway through, someone upgrades the router at the same address. The new code can use the approved transfer to take the input and pay nothing back.
-
-CODEPIN lets a Stellar wallet bind a separately signed approval to the router's Wasm hash, a fingerprint of its code. On Soroban, **Route Guard** checks that hash just before it calls the router. For recurring permissions, **Session Pin** checks an allowlist on an OpenZeppelin smart account.
+CODEPIN lets Stellar wallets include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
 
 A wallet can add either check **without replacing its OpenZeppelin account contract.**
 
-*Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail).*
+*Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 
-[**Try the app**](https://codepin-app.vercel.app/) · [Watch the demo](https://youtu.be/P-vSbpMqh3o) · [Walkthrough without a passkey](https://karagozemin.github.io/CODEPIN/#walkthrough) · [Evidence](https://karagozemin.github.io/CODEPIN/) · [npm](https://www.npmjs.com/package/codepin-sdk) · [GitHub](https://github.com/karagozemin/CODEPIN)
+<p align="center">
+  <a href="https://youtu.be/P-vSbpMqh3o"><img src="docs/evidence/app/live/32-play-end.png" width="640" alt="Watch the CODEPIN demo on YouTube. The ordinary swap lost 100 TUSD. The pinned swap moved no tokens."></a>
+</p>
 
-```sh
-npm install codepin-sdk
-```
-
-**Testnet only · Unaudited** · [Run locally](#how-to-run) · [Integrate](#use-it-in-your-app) · [Architecture](ARCHITECTURE.md) · [Verify](#verify-it-yourself)
+[**Try the app**](https://codepin-app.vercel.app/) · [Watch the demo](https://youtu.be/P-vSbpMqh3o) · [Walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) · [Evidence](https://karagozemin.github.io/CODEPIN/) · [Run locally](#how-to-run) · [SDK quickstart](#sdk-quickstart) · [Architecture](ARCHITECTURE.md) · [Verify](#verify-it-yourself)
 
 <a id="try-it"></a>
 
 ## The swap in the demo
 
-In the [video](https://youtu.be/P-vSbpMqh3o), one wallet signs the same swap two ways. The replacement router ignores the minimum output. Amounts below are whole test tokens.
+One wallet signed the same swap two ways on **Stellar Testnet**. The replacement router ignored the minimum output. The amounts below are whole test tokens.
 
 | Ledger | Testnet action | Wallet change |
 |---|---|---|
@@ -36,71 +34,62 @@ In the [video](https://youtu.be/P-vSbpMqh3o), one wallet signs the same swap two
 | [6476966](https://stellar.expert/explorer/testnet/tx/8a2ac64db10affa5607b1f5b4a8f6ce3a317d3b08de78e1ed646b8146af87381) | Stale guarded swap refused | **No tokens moved** |
 | [6476993](https://stellar.expert/explorer/testnet/tx/bca85a54a7453b1bcf139ad7c679dbfd41e5aae8fad46699a022c763fa7f65e4) | Fresh guarded swap | −1 TUSD, +2 TBND |
 
-The last row uses a new approval after the original code was restored. The [diagnostics](docs/test-log.md#testnet-and-diagnostic-sources) identify the deployed guard as the source of `ExecutableMismatch` (#1). The router's `swap` never started on that path. The submitter still paid a network fee.
+The [diagnostics](docs/test-log.md#testnet-and-diagnostic-sources) identify the deployed guard as the source of `ExecutableMismatch` (#1). The router's `swap` never started on that path. The submitter still paid a network fee. The last row uses a new approval after the original code was restored.
 
 <a id="what-is-codepin"></a>
+<a id="why-its-new"></a>
+<a id="why-not-just-a-short-expiry"></a>
+<a id="what-codepin-contributes"></a>
 
-**Why could the ordinary approval still work?** A wallet can sign a Soroban authorization entry separately from the transaction a relayer builds around it. The entry identifies the authorized calls by address, function and arguments. The router's code can change without changing any of these. A transaction prepared earlier may fail because its *footprint*, the ledger entries it may access, omits the new code. A relayer can simulate again and build another transaction around the same valid entry.
+## Why CODEPIN?
+
+A wallet can sign a [Soroban authorization entry](ARCHITECTURE.md#what-an-authorization-covers) separately from the transaction a relayer builds around it. The entry specifies the address, function and arguments. All three can stay the same across an upgrade.
+
+| Approach | What happens if the router changes while approval is pending? |
+|---|---|
+| Short expiry | The approval can still work if the upgrade happens before it expires. |
+| Wallet simulation | The wallet previews the swap against the old code. The router can change before execution. |
+| Route Guard | Checks the signed hash on chain immediately before calling the router. A mismatch stops the swap. |
+
+**Why check before the call?** In the local [R2 and R3 experiments](ARCHITECTURE.md#2-why-the-check-runs-on-the-caller-side), code already running could change the hash an account saw during authorization. Route Guard asks the host for the [resolved Wasm hash under CAP-68 and CAP-85](#built-on-stellar) before the router can act.
+
+The [SDK](#use-it-in-your-app) builds the guard call and its authorization tree. [Stellar Invoice Relay](#an-invoice-waiting-for-a-relayer) used it with a separate invoice contract in a controlled, AI-assisted evaluation.
+
+<details>
+<summary>How a relayer reused the same signed entry in two transactions</summary>
+
+A transaction prepared earlier may fail because its *footprint*, the ledger entries it may access, omits the new code. A relayer can simulate again and build another transaction around the same valid entry.
 
 In a [separate control](docs/verification.md#one-signed-entry-two-transactions), the [failed transaction](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) and the [successful retry](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) carried the same 700 signed bytes. The signature over each complete transaction still covers its footprint.
 
+</details>
+
 ## How to run
+
+Use Git, Make and Node.js 22.12+ with npm.
 
 ```bash
 git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
 ```
 
-Use Git, Make and Node.js 22.12+ with npm. The command installs dependencies and starts [localhost:5175](http://localhost:5175/). You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
+The command installs dependencies and starts [localhost:5175](http://localhost:5175/). You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
 
-Create a passkey, pin the router, sign both swaps and replace the code. The browser uses Testnet and Friendbot. Keep the same browser and host throughout. For a local playground without passkeys, use `make demo` with the [build prerequisites](docs/development.md#prerequisites). To skip the build, follow the [recorded treasury walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) or run the SDK example below.
+Create a passkey, pin the router, sign both swaps and replace the code. The browser uses Testnet and Friendbot. Keep the same browser and host throughout.
 
-## Use it in your app
+Without a passkey, use `make demo` with the [build prerequisites](docs/development.md#prerequisites), follow the [recorded treasury walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) or run the SDK example below.
 
-**Run a complete swap.** From an empty directory, use Node.js 22.12+, npm and curl to run the [quickstart](examples/quickstart/quickstart.mjs). It generates disposable keys and creates its own Testnet contracts. It needs access to Friendbot, RPC and the published test Wasm.
+### SDK quickstart
+
+In an empty directory, run the [Testnet swap example](examples/quickstart/quickstart.mjs) with Node.js 22.12+, npm and curl. It creates disposable keys and its own contracts. It needs access to Friendbot, RPC and the published test Wasm.
 
 ```bash
-npm install codepin-sdk
-curl -fLO https://raw.githubusercontent.com/karagozemin/CODEPIN/main/examples/quickstart/quickstart.mjs
+npm install codepin-sdk@0.1.1
+ref=af533d1d4959b795c4b9fcca2f6829a84135fedc
+curl -fLO "https://raw.githubusercontent.com/karagozemin/CODEPIN/$ref/examples/quickstart/quickstart.mjs"
 node quickstart.mjs
 ```
 
 With [0.1.1](sdk/README.md), the [recorded run](docs/test-log.md#submission-regression-checks) took 59 seconds after download. Look for `SUCCESS` on the first swap and upgrade, then `FAILED` and `Refused by the guard (error #1)` on a second swap signed before the upgrade. The final balances stay at 900 IN and 200 OUT **in base units**.
-
-**Check the deployment before signing.** After installing the SDK, save this as `check.mjs` and run `node check.mjs`. It reads Testnet without signing anything. A match prints the guard address and its Wasm hash from the [deployment record](deployments/testnet.json).
-
-```js
-import { Net, liveDeployment, loadDeployments } from "codepin-sdk";
-
-const net = new Net("https://soroban-testnet.stellar.org", loadDeployments().network);
-const deployment = await liveDeployment(net, "guard");
-if (!deployment) throw new Error("Cannot confirm the Testnet guard. Check RPC and deployment.");
-console.log(deployment.id, deployment.wasm);
-```
-
-<details>
-<summary><strong>Sign a swap with an existing OpenZeppelin account</strong></summary>
-
-Set `guard` to `deployment.id`. Set `expectedWasm` to the 64-digit hex hash of the **router** you reviewed. The guard and router have different hashes.
-
-The [typed function](examples/guarded-call/guarded-call.ts) lists the wallet inputs. Import `guardedCall`, `i128`, `invokeOp`, `nativeToScVal`, `randomNonce` and `signOzAuthEntry` from `codepin-sdk`. Supply the account, router and token addresses, signers, network passphrase and expiration ledger. This fixture pulls 100 base units into the router and requests at least 190 out.
-
-```ts
-const addr = (id: string) => nativeToScVal(id, { type: "address" });
-const call = guardedCall({
-  guard, account, target: router, expectedWasm, // the Wasm hash you reviewed
-  fn: "swap", args: [addr(account), addr(tokenIn), addr(tokenOut), i128(100), i128(190)],
-  transfers: [{ token: tokenIn, to: router, amount: 100 }], // the transfer the swap makes
-});
-const ruleIds = Array(call.contexts).fill(0); // the account's default rule
-const entry = await signOzAuthEntry({
-  account, invocation: call.invocation, ruleIds, signers,
-  nonce: randomNonce(), expirationLedger, networkPassphrase,
-});
-```
-
-Rule 0 works here because the example account uses its default rule for all three contexts. Select the actual rule IDs and transfer recipients for your contract. Pass the result of `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [Signing and submission](ARCHITECTURE.md#sdk-and-integration) · [Snippet tests](sdk/test/readme-snippet.test.ts) · [Passkeys](examples/smart-account-kit)
-
-</details>
 
 ## How it works
 
@@ -130,8 +119,47 @@ On the direct path, the router starts before it asks for authorization. On the g
 | Decision | Sign one exact call | Delegate repeated calls |
 | Approved code | Hash in the signed guard arguments | Allowed hashes in policy storage for one account rule |
 | Check | After authorization, immediately before invocation | During authorization of the account's `execute` |
-| Arguments | Signer commits to exact values | Session key chooses values |
+| Arguments | Signer commits to exact values | Session key chooses values and can sign again until its permission expires |
 | Main constraint | A separate direct approval skips the guard | Other rules may bypass the pin. Later policies may change the target |
+
+For [one measured Testnet swap](ARCHITECTURE.md#what-the-guard-costs), Route Guard increased the fee from 15,726 to 17,374 stroops **(+1,648 stroops, +10.5%)**.
+
+## Use it in your app
+
+### Check the guard deployment
+
+After installing [`codepin-sdk@0.1.1`](https://www.npmjs.com/package/codepin-sdk), save this as `check.mjs` and run `node check.mjs`. It reads Testnet without signing anything. A match prints the guard address and its Wasm hash from the [deployment record](deployments/testnet.json).
+
+```js
+import { Net, liveDeployment, loadDeployments } from "codepin-sdk";
+
+const net = new Net("https://soroban-testnet.stellar.org", loadDeployments().network);
+const deployment = await liveDeployment(net, "guard");
+if (!deployment) throw new Error("Cannot confirm the Testnet guard. Check RPC and deployment.");
+console.log(deployment.id, deployment.wasm);
+```
+
+### Sign a swap with an existing OpenZeppelin account
+
+Set `guard` to `deployment.id`. Set `expectedWasm` to the 64-digit hex hash of the **router** you reviewed. The guard and router have different hashes.
+
+The [typed function](examples/guarded-call/guarded-call.ts) lists the wallet inputs. Import `guardedCall`, `i128`, `invokeOp`, `nativeToScVal`, `randomNonce` and `signOzAuthEntry` from `codepin-sdk`. Supply the account, router and token addresses, signers, network passphrase and expiration ledger. This fixture pulls 100 base units into the router and requests at least 190 out.
+
+```ts
+const addr = (id: string) => nativeToScVal(id, { type: "address" });
+const call = guardedCall({
+  guard, account, target: router, expectedWasm, // the Wasm hash you reviewed
+  fn: "swap", args: [addr(account), addr(tokenIn), addr(tokenOut), i128(100), i128(190)],
+  transfers: [{ token: tokenIn, to: router, amount: 100 }], // the transfer the swap makes
+});
+const ruleIds = Array(call.contexts).fill(0); // the account's default rule
+const entry = await signOzAuthEntry({
+  account, invocation: call.invocation, ruleIds, signers,
+  nonce: randomNonce(), expirationLedger, networkPassphrase,
+});
+```
+
+Rule 0 works here because the example account uses its default rule for all three contexts. Select the actual rule IDs and transfer recipients for your contract. Pass the result of `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [Signing and submission](ARCHITECTURE.md#sdk-and-integration) · [Snippet tests](sdk/test/readme-snippet.test.ts) · [Passkeys](examples/smart-account-kit)
 
 ## Who it's for
 
@@ -139,7 +167,7 @@ CODEPIN is most useful when the signers [**do not control upgrades**](ARCHITECTU
 
 ### The treasury run
 
-A 2-of-3 treasury signed two proposals for the same swap. The script recorded a 30-minute interval between signers, with an upgrade in between. The [guarded proposal](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) was submitted first and moved no tokens. The [ordinary proposal](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) spent **100 base units of IN (0.0000100 IN)** for zero OUT. [Treasury records](docs/treasury-run.md) distinguish client times from ledger times.
+This separate Testnet run used **IN and OUT in base units**. A 2-of-3 treasury signed two proposals for the same swap. The script recorded a 30-minute interval between signers, with an upgrade in between. The [guarded proposal](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) was submitted first and moved no tokens. The [ordinary proposal](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670) spent **100 base units of IN (0.0000100 IN)** for zero OUT. [Treasury records](docs/treasury-run.md) distinguish client times from ledger times.
 
 ### An invoice waiting for a relayer
 
@@ -151,17 +179,13 @@ This was a requested, AI-assisted evaluation in a separate repository. One proce
 
 The [Smart Account Kit example](examples/smart-account-kit) uses a passkey for the owner and a session key for repeated swaps. On Testnet the [session swap succeeded, then the pin refused the changed router with #4106](docs/test-log.md#fresh-testnet-transactions). A delegated agent could use this pattern if the wallet can also restrict spending and recipients.
 
-<a id="why-its-new"></a>
 <a id="built-on-what-stellar-shipped"></a>
-<a id="why-not-just-a-short-expiry"></a>
 
-## What CODEPIN contributes
+## Built on Stellar
 
-CODEPIN reads the executable **before entering the target**. The [R2 and R3 experiments](ARCHITECTURE.md#2-why-the-check-runs-on-the-caller-side) show why this matters. Code already running can change the hash an account sees during authorization.
+[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) lets a contract ask the Soroban host which executable an address uses. For [CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md) shared executables, the host returns the **resolved Wasm hash**. The local [G8 tests](tests/tests/b_guard_g.rs#L691-L784) cover changes to that shared reference.
 
-[CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) provides that lookup. For [CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md) shared executables, the host returns the resolved Wasm hash. [Related implementations](ARCHITECTURE.md#comparing-stellar-implementations) make different choices about who pins code and which dependencies to check.
-
-[A short expiry](ARCHITECTURE.md#what-an-authorization-covers) may suffice for immediate submission. Monitoring helps spot upgrades. Neither enforces a particular version while an approval waits, and a session key can sign again until its permission expires. For [one measured swap](ARCHITECTURE.md#what-the-guard-costs) the guard added 1,648 stroops (+10.5%).
+[Compare Stellar implementations](ARCHITECTURE.md#comparing-stellar-implementations) by who selects the approved code, when the check runs and which dependencies it covers.
 
 ## Verify it yourself
 
