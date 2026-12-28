@@ -7,21 +7,25 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
-**[Explore CODEPIN V2 →](https://karagozemin.github.io/CODEPIN/v2/)** · What changed since I signed? Compare the recorded Stellar Testnet approvals without a wallet. The app, SDK and video below show V1.
+**[Explore CODEPIN V2 →](https://karagozemin.github.io/CODEPIN/v2/)** · [Compare approvals with MCP](https://codepin-mcp.niftyhome64.chatgpt.site/)
 
-You sign a swap. While your treasury waits for a second signature, someone upgrades the router. The address stays the same. **Your approval can still work.** The new code can take the input tokens and pay nothing back.
+**Same router. Same spending limits.** The upgraded pool offered 201 OUT instead of 200 for 100 IN. CODEPIN stopped the old approval because it named the previous pool code. Neither token moved. A fresh signature accepted the new version and the wallet received 201 OUT.
 
-CODEPIN lets Stellar wallets include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
+[Compare the two pool hashes](https://karagozemin.github.io/CODEPIN/v2/#compare) and replay the recorded Stellar Testnet receipts without a wallet. The [limits calculator](https://karagozemin.github.io/CODEPIN/v2/#limits) runs locally. A fresh signature does not revoke the old one.
 
-A wallet can add either check **without replacing its OpenZeppelin account contract.**
+A treasury may wait for a second signer, or a wallet may hand an approval to a relayer. While they wait, someone can replace a contract’s code at the same address. **Your approval can still work.** The new code can take the input tokens and pay nothing back.
+
+In V1, Stellar wallets can include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
+
+A wallet can add either check **without replacing its OpenZeppelin account contract.** The V2 trial adds checks for selected dependencies and net token changes.
 
 *Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 
 <p align="center">
-  <a href="https://youtu.be/P-vSbpMqh3o"><img src="docs/evidence/app/live/32-play-end.png" width="640" alt="Watch the CODEPIN demo on YouTube. The ordinary swap lost 100 TUSD. The pinned swap moved no tokens."></a>
+  <a href="https://youtu.be/P-vSbpMqh3o"><img src="docs/evidence/app/live/32-play-end.png" width="640" alt="Watch the CODEPIN V1 demo on YouTube. The ordinary swap lost 100 TUSD. The pinned swap moved no tokens."></a>
 </p>
 
-[**Try the app**](https://codepin-app.vercel.app/) · [Watch the demo](https://youtu.be/P-vSbpMqh3o) · [Walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) · [Evidence](https://karagozemin.github.io/CODEPIN/) · [Run locally](#how-to-run) · [SDK quickstart](#sdk-quickstart) · [Architecture](ARCHITECTURE.md) · [Verify](#verify-it-yourself)
+[**Try the V1 Testnet app**](https://codepin-app.vercel.app/) · [Watch the V1 demo](https://youtu.be/P-vSbpMqh3o) · [Walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) · [Evidence](https://karagozemin.github.io/CODEPIN/) · [Run locally](#how-to-run) · [V1 SDK quickstart](#sdk-quickstart) · [Architecture](ARCHITECTURE.md) · [Verify](#verify-it-yourself)
 
 <a id="try-it"></a>
 
@@ -66,9 +70,40 @@ In a [separate control](docs/verification.md#one-signed-entry-two-transactions),
 
 </details>
 
+## Try CODEPIN with an AI client
+
+[Try the three recorded examples](https://codepin-mcp.niftyhome64.chatgpt.site/) in your browser without installing anything. To use an MCP client, add this public Streamable HTTP endpoint without credentials.
+
+```text
+https://codepin-mcp.niftyhome64.chatgpt.site/api/mcp
+```
+
+> Use explain_record to compare testnet_before and testnet_fresh. Which contract changed, why did the old approval fail, and how much did the wallet spend and receive each time?
+
+Expect the old approval to fail with #4204 after the pool code changes (0 IN, 0 OUT) and the new one to swap 100 IN for 201 OUT, with the relayer paying XLM fees on both attempts.
+
+- `explain_record` reads archived evidence. The hosted service adds the `testnet_*` records.
+- `compare_swap` checks supplied observations against a local example.
+- Hosted `inspect_approval` accepts only known public V2 samples.
+
+The tools do not query live ledger state, sign or submit transactions. Use public examples only. Keep private keys, signed wallet data and credentials out of requests.
+
 ## How to run
 
 Use Git, Make and Node.js 22.12+ with npm.
+
+**V2 recorded review.** Run these commands in a new directory to use the [pinned V2 source](https://github.com/karagozemin/CODEPIN/tree/c18c6f964778a304e6080cd2d037a024a88fb824).
+
+```bash
+git clone https://github.com/karagozemin/CODEPIN.git CODEPIN-v2
+cd CODEPIN-v2
+git switch --detach c18c6f964778a304e6080cd2d037a024a88fb824
+make review
+```
+
+Open `/#/review` on the printed local server. In the same checkout, `make review-mcp` runs the [local stdio client and server](https://github.com/karagozemin/CODEPIN/blob/c18c6f964778a304e6080cd2d037a024a88fb824/docs/review/README.md#local-mcp-client) against fixtures. Use `make verify-v2` to check the [archived Testnet receipts](https://github.com/karagozemin/CODEPIN/blob/c18c6f964778a304e6080cd2d037a024a88fb824/docs/review/testnet.md).
+
+**V1 Testnet app.** Run this in a separate directory to use the default branch.
 
 ```bash
 git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
@@ -82,7 +117,7 @@ Without a passkey, use `make demo` with the [build prerequisites](docs/developme
 
 ### SDK quickstart
 
-In an empty directory, run the [Testnet swap example](examples/quickstart/quickstart.mjs) with Node.js 22.12+, npm and curl. It creates disposable keys and its own contracts. It needs access to Friendbot, RPC and the published test Wasm.
+The published SDK covers V1. In an empty directory, run the [Testnet swap example](examples/quickstart/quickstart.mjs) with Node.js 22.12+, npm and curl. It creates disposable keys and its own contracts. It needs access to Friendbot, RPC and the published test Wasm.
 
 ```bash
 npm install codepin-sdk@0.1.1
@@ -175,7 +210,7 @@ This separate Testnet run used **IN and OUT in base units**. A 2-of-3 treasury s
 
 [Stellar Invoice Relay](https://github.com/erdem-kocan/stellar-invoice-relay) used `codepin-sdk@0.1.1` with its own invoice contract. Invoice 101 paid on V1. After the upgrade, the guard [refused invoice 102's V1 approval](https://stellar.expert/explorer/testnet/tx/cb9da5ed288a66e37ee10cb88977e1a41dc362372adf7cd13a0dccdb70cdc3ba). An ordinary approval for 103 ran on V2. The test then [settled 102 with a fresh V2 signature](https://stellar.expert/explorer/testnet/tx/83cd0d67d8ddc69ceabcb65f2997a1fa2d998a9a062cbefd2d7a93eda4a41262).
 
-This was a requested, AI-assisted evaluation in a separate repository. One process used distinct approver, administrator and fee-payer keys. It demonstrates a working integration under controlled conditions. [Developer review](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/review.md) · [13 Testnet transactions and four local tests](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/test-log.md) · [Recheck](docs/test-log.md#invoice-relay-verification)
+This was a requested, AI-assisted integration exercise with CODEPIN V1. The V1 and V2 labels in this example refer to the invoice contract. One process used distinct approver, administrator and fee-payer keys. It demonstrates a working integration under controlled conditions. [Developer review](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/review.md) · [13 Testnet transactions and four local tests](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/test-log.md) · [Recheck](docs/test-log.md#invoice-relay-verification)
 
 ### Wallets and delegated permissions
 
@@ -203,7 +238,7 @@ The [Smart Account Kit example](examples/smart-account-kit) uses a passkey for t
 
 ## What CODEPIN does not protect
 
-- **Code quality, state or custody.** Matching code can behave differently with new state. Downstream contracts and assets left on deposit remain exposed.
+- **Code quality, state or custody.** Matching code can behave differently with new state. V1 checks the direct target. V2 checks only the selected contracts. Neither protects assets left on deposit.
 - **Account configuration.** Route Guard is opt-in. It cannot impose a signer threshold. Never give its public address funds, allowances or roles.
 - **Every use of a session key.** The key can choose a zero minimum output. Review conflicting rules and later policies. Revoke token rules along with the session rule.
 
