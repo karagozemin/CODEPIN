@@ -45,9 +45,18 @@ export function provenanceIn(page: unknown, repo: string, sha256: string): Attes
 export async function attestationFor(repo: string, sha256: string, commit?: string) {
   const all: Attestation[] = [];
   let http = 0;
-  let next: string | undefined = `${attestationUrl(repo, sha256)}?per_page=100`;
+  let next: string | undefined = `${attestationUrl(repo, sha256)}?per_page=30`;
   while (next) {
-    const r: Response = await fetch(next, { headers: { accept: "application/vnd.github+json" } });
+    const options = { headers: { accept: "application/vnd.github+json" } };
+    let r: Response = await fetch(next, options);
+    // Re-fetch only this page on transient gateway failures. Keep a partial
+    // result explicitly incomplete and never bypass 403 or 429.
+    for (const delay of [350, 1100]) {
+      if (![502, 503, 504].includes(r.status)) break;
+      await r.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, delay));
+      r = await fetch(next, options);
+    }
     http = r.status;
     if (!r.ok) break;
     all.push(...provenanceIn(await r.json(), repo, sha256));

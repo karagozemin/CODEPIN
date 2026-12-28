@@ -16,7 +16,7 @@ import { chromium, type Page } from "playwright";
 
 const live = process.env.APP_URL;
 const APP = live ?? "http://localhost:5176/";
-const OUT = new URL(`../docs/evidence/app/${live ? "live" : "local"}/`, import.meta.url);
+const OUT = new URL(`${process.env.APP_EVIDENCE_DIR ?? "../docs/evidence/app"}/${live ? "live" : "local"}/`, import.meta.url);
 mkdirSync(OUT, { recursive: true });
 let server: ChildProcess | undefined;
 if (!live) {
@@ -51,7 +51,7 @@ const check = (name: string, ok: boolean, seen?: unknown) => {
   console.error(`${ok ? "ok  " : "FAIL"} ${name}${seen === undefined ? "" : ` ${JSON.stringify(seen).slice(0, 200)}`}`);
   if (!ok) throw new Error(`check failed: ${name}`);
 };
-const T = 120_000;
+const T = Number(process.env.APP_TIMEOUT_MS ?? 120_000);
 const btn = (name: string | RegExp, p: Page = page) => p.getByRole("button", { name, exact: typeof name === "string" });
 const see = (t: string | RegExp, timeout = T) => page.getByText(t).first().waitFor({ timeout });
 const nav = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();

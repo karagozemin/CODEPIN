@@ -112,7 +112,7 @@ if (isMain) {
       console.error(`${pass ? "ok  " : "FAIL"} ${c.id} ${ex}`);
       if (att?.ok) {
         console.error(`     provenance statement: ${att.workflow}, commit ${att.commit.slice(0, 7)}${att.commit === deployedFrom?.commit ? " (deployed from this one)" : ""}`);
-        console.error(`     ${att.all.length} attestations match these bytes${att.complete ? "" : " (list incomplete)"}, newest first: ${att.all.map((a) => a.commit.slice(0, 7)).join(" ")}`);
+        console.error(`     ${att.all.length} attestations match these bytes${att.complete ? "" : " (list incomplete, HTTP " + att.http + ")"}, newest first: ${att.all.map((a) => a.commit.slice(0, 7)).join(" ")}`);
       } else if (att) console.error(`     no matching attestation (HTTP ${att.http})`);
     }
     return rows;

@@ -5,6 +5,7 @@
 import { TransactionBuilder, rpc, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { SimulationError, field, invokeOp } from "@codepin/net";
 import { codesFromDiagnostics, codesFromSim } from "@codepin/ops";
+import { relayDecision } from "@codepin/decision";
 import { guardedCall } from "@codepin/calls";
 import { GUARD, PASSPHRASE } from "./config";
 import { AppError } from "./errors";
@@ -93,10 +94,10 @@ function signedOp(p: Proposal): xdr.Operation {
 /** How long a transaction built here stays valid. */
 const TX_SECONDS = 600;
 
-async function finish(p: Proposal, r: Pick<Outcome, "stage" | "hash" | "ledger" | "codes" | "ranWasm" | "before"> & { ok: boolean }): Promise<void> {
+async function finish(p: Proposal, r: Pick<Outcome, "stage" | "hash" | "ledger" | "codes" | "ranWasm" | "before"> & { ok: boolean; diagnostics: string[] }): Promise<void> {
   const [after, closedAt] = await Promise.all([balances(p.account), r.hash ? closeTime(r.hash) : undefined]);
-  const { ok, ...rest } = r;
-  const status = ok ? "executed" : p.mode === "guarded" && r.codes.includes(1) ? "refused" : "failed";
+  const { ok, diagnostics, ...rest } = r;
+  const status = ok ? "executed" : p.mode === "guarded" && relayDecision(r.stage === "ledger" ? "failed" : "simulation", diagnostics, GUARD.id).reason === "version" ? "refused" : "failed";
   updateProposal(p.id, { outcome: { ...rest, status, closedAt, after }, sent: undefined });
 }
 
@@ -109,7 +110,7 @@ async function sendTracked(p: Proposal, tx: Transaction, before: Record<string, 
     throw new AppError("The network didn't accept the transaction", `It wasn't added to a ledger${r.resultCode ? ` (${r.resultCode})` : ""}. Try again.`);
   }
   if (r.status !== "SUCCESS" && r.status !== "FAILED") return; // still unconfirmed: `sent` stays
-  await finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: r.hash, ledger: r.ledger, codes: codesFromDiagnostics(r.diagnostics), ranWasm, before });
+  await finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: r.hash, ledger: r.ledger, codes: codesFromDiagnostics(r.diagnostics), diagnostics: r.diagnostics, ranWasm, before });
 }
 
 /** Reads the result of a transaction that was sent but not confirmed. */
@@ -118,8 +119,9 @@ export async function checkSent(p: Proposal): Promise<void> {
   if (!t) return;
   const r = await net.server.pollTransaction(t.hash, { attempts: 12 }); // about two ledgers
   if (r.status === "SUCCESS" || r.status === "FAILED") {
-    const codes = codesFromDiagnostics((r.diagnosticEventsXdr ?? []).map((d) => d.toXDR("base64")));
-    return finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: t.hash, ledger: r.ledger, codes, ranWasm: t.ranWasm, before: t.before });
+    const diagnostics = (r.diagnosticEventsXdr ?? []).map((d) => d.toXDR("base64"));
+    const codes = codesFromDiagnostics(diagnostics);
+    return finish(p, { ok: r.status === "SUCCESS", stage: "ledger", hash: t.hash, ledger: r.ledger, codes, diagnostics, ranWasm: t.ranWasm, before: t.before });
   }
   if (Date.now() < Date.parse(t.at) + (TX_SECONDS + 30) * 1000) throw new AppError("Not confirmed yet", "The network hasn't reported a result. Check again in a few seconds.");
   if (Date.parse(t.at) < Number(r.oldestLedgerCloseTime) * 1000) throw new AppError("The result is no longer available here", "The RPC server has already dropped records from that time. Open the transaction in the explorer to see what happened.");
@@ -139,7 +141,7 @@ export async function submitProposal(p: Proposal, despiteChange: boolean): Promi
     ({ tx } = await net.prepare(payer(), signedOp(p)));
   } catch (e) {
     if (!(e instanceof SimulationError)) throw e;
-    await finish(p, { ok: false, stage: "simulation", codes: codesFromSim(e), ranWasm, before });
+    await finish(p, { ok: false, stage: "simulation", codes: codesFromSim(e), diagnostics: (e.sim.events ?? []).map(d => d.toXDR("base64")), ranWasm, before });
     return "done";
   }
   await sendTracked(p, tx, before, ranWasm);

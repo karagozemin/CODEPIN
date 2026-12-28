@@ -1,0 +1,43 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "build": "local double build, no CI attestation",
+  "guard": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+  "wasm": {
+    "guard": "e5a031e6d130ebdfda7d364059790e6d225a134c0eac96531f054c1856450dde",
+    "router": "c933e56c540e4e5db33ff445905a22388d065ca8021d9c9e10a376b471420615",
+    "pool": "bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e",
+    "replacement": "79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3",
+    "account": "a17eabdb32c3f9409dad7ea3642af0840b7da0261d473b11f1c8ca074628f5be",
+    "verifier": "992540751358e0cded60098dba3cb9bf5e6b457f752d1c750d7e754bcbdddca8",
+    "threshold": "6c39b2fd4b324081d97d79bb159ba1db33d3853b7e9014053500c078af55cab1",
+    "recipient": "c1f4e846fd2ec2528eb8c2bd8b0e16da1dcf2d64bf383f8da8dc2680f0b7de83",
+    "limit": "5d581ad3793546a20d505df0a42de86f0c2ea428a13ee9be00a4f099d7d389c2"
+  },
+  "transactions": [
+    {
+      "label": "upload Wasm c933e56c",
+      "hash": "324b4631f28e84ba6a49d438283b658db128807849caf7395fa7f637bd9966b1",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "upload Wasm bc372e10",
+      "hash": "96c981ab085f253d31b8d1dd02355a89d9e2ac3076a0abd60ce19b71785c8314",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "upload Wasm 79fc04c8",
+      "hash": "c46d9d847b78bb59b5802c9d3691d2115409dd141833d97c639544b115c164b1",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "upload Wasm 6c39b2fd",
+      "hash": "68630e66334af41310d2453adb40cd821ee8523c76a62337cd745a01c2d15b4f",
+      "status": "SUCCESS"
+    },
+    {
+      "label": "deploy disposable V2",
+      "hash": "87df037b2d3a6b2b9b4ac10988e7a84c478426f71716c242a79fc8ba8453ec83",
+      "status": "SUCCESS"
+    }
+  ]
+}

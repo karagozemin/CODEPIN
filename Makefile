@@ -15,7 +15,7 @@ all: setup build test
 
 # Installed packages, made only when missing or when a lockfile changed.
 sdk/node_modules: sdk/package-lock.json
-	cd sdk && npm ci
+	@cd sdk && npm ci >&2
 	@touch $@
 
 app/node_modules: app/package-lock.json
@@ -59,6 +59,8 @@ check-hashes-cli27:
 test: $(WASM) test-rust test-sdk test-app
 	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
 	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
+	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_swap.wasm \
+	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
 
 test-rust: $(WASM)
 	cargo test -p codepin-tests -- --test-threads=1
@@ -85,3 +87,27 @@ demo-cli: sdk/node_modules $(WASM)
 
 clean:
 	cargo clean
+
+.PHONY: review review-json review-mcp reproduce-review
+review: sdk/node_modules
+	@cd sdk && node --import tsx review/verify.ts >/dev/null
+	@echo 'Open http://localhost:5175/#/review'
+	$(MAKE) app
+
+review-json: sdk/node_modules
+	@cd sdk && node --import tsx review/verify.ts
+
+review-mcp: sdk/node_modules
+	@cd sdk && node --import tsx review/client.ts
+
+# CLI 27 local fixtures only. Does not replace the committed run.
+reproduce-review: $(WASM)
+	CODEPIN_LOCAL_RECORD="$(CURDIR)/target/review.json" cargo test -p codepin-tests --test swap_review -- --test-threads=1
+	cmp docs/review/swaps.json target/review.json
+
+.PHONY: verify-v2 verify-v2-live
+verify-v2: sdk/node_modules
+	@cd sdk && node --import tsx validation/verify.ts
+
+verify-v2-live: sdk/node_modules
+	@cd sdk && node --import tsx validation/verify.ts --live

@@ -2,13 +2,13 @@
  * The passkey account, through smart-account-kit. The kit is loaded on first use.
  * The passkey's relying party is this page's host (a passkey made on one site works only there).
  */
-import { Address, Keypair, xdr } from "@stellar/stellar-sdk";
+import { Address, Keypair, Operation, type Transaction, xdr } from "@stellar/stellar-sdk";
 import type { SmartAccountKit } from "smart-account-kit";
 import { friendbot } from "@codepin/net";
 import { randomNonce } from "@codepin/ozAuth";
 import { KIT, PASSPHRASE, RPC_URL, SIGNATURE_LEDGERS } from "./config";
 import { AppError } from "./errors";
-import { codeOf, net } from "./chain";
+import { codeOf, net, payer } from "./chain";
 import { getState, setState } from "./store";
 
 let kitPromise: Promise<SmartAccountKit> | undefined;
@@ -101,6 +101,14 @@ function resultError(r: unknown): string {
   return e?.message?.slice(0, 240) ?? "The network gave no reason. Try again.";
 }
 
+async function submitKit(tx: Transaction) {
+  const hash = Buffer.from(tx.hash()).toString("hex");
+  const result = await net.send(tx).catch(() => undefined);
+  if (result?.status !== "SUCCESS" || result.hash !== hash)
+    throw new AppError("Check the wallet transaction", `Check Testnet transaction ${hash} before retrying.`);
+  return hash;
+}
+
 /** Signs an invocation tree for the account with the passkey. One prompt. */
 export async function signInvocation(invocation: xdr.SorobanAuthorizedInvocation, contexts: number) {
   const k = await connectedKit();
@@ -125,7 +133,14 @@ export async function signInvocation(invocation: xdr.SorobanAuthorizedInvocation
 export async function submitAdmin(build: (k: SmartAccountKit) => Promise<any>): Promise<{ hash: string; result: any }> {
   const k = await connectedKit();
   const tx = await build(k);
-  const r = await k.signAndSubmitAdmin(tx, { forceMethod: "rpc" });
-  if (!r.success) throw (r as { error: Error }).error;
-  return { hash: r.hash, result: tx.result };
+  // Keep Kit's admin-specific prompt and signed auth entries. Re-simulate
+  // under enforcement with the same disposable fee bid as other calls.
+  const signed = await k.signAdmin(tx);
+  const op = signed.built?.operations[0];
+  if (signed.built?.operations.length !== 1 || op?.type !== "invokeHostFunction" ||
+      !("invokeContract" in op.func) || Address.fromScAddress(op.func.invokeContract.contractAddress).toString() !== k.contractId ||
+      !op.auth?.length) throw Error("Unexpected account administration operation");
+  const prepared = await net.prepare(payer(), Operation.invokeHostFunction({ func: op.func, auth: op.auth }));
+  const hash = await submitKit(prepared.tx);
+  return { hash, result: tx.result };
 }

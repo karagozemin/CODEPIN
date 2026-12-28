@@ -1,0 +1,94 @@
+.review { width:min(1090px,92%); margin:auto; padding:22px 0 60px; overflow-wrap:anywhere }
+.review header,.review .archives,.review .stories { display:flex; gap:24px; align-items:center }
+.review header .logo { margin-right:auto }
+.review h1 { margin:52px 0 24px; font-size:clamp(40px,5.5vw,74px); letter-spacing:-.045em }
+.review .archives { flex-wrap:wrap; gap:10px 26px; margin-bottom:33px }
+.review .archives a { font-weight:600; text-decoration:none; color:var(--mut); padding:3px 0 }
+.review .archives a[aria-current],.review .archives a:hover { color:var(--ink); box-shadow:0 4px var(--gold) }
+.review .stories { gap:8px }
+.review .stories a { background:#dbe0e4; text-decoration:none; font-weight:650; padding:13px 24px; border-radius:13px 13px 0 0 }
+.review .stories a[aria-current],.review .stories a:hover { background:var(--gold) }
+.review .stories span,.review .kicker { font:500 13px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.04em }
+.review .stories span { margin-right:12px }
+.review .sheet { display:grid; grid-template-columns: 1.85fr 1fr; animation:rise .28s var(--ease) }
+.review .terms,.review .paper,.review aside { background:white; padding:clamp(22px,3vw,42px); border-radius:0 0 0 20px }
+.review .paper { border-radius:20px; margin-top:24px; scroll-margin:24px }
+.review .paper p { margin:14px 0 }
+.review h2 { font-size:clamp(30px,3.4vw,46px); line-height:1.08; margin:12px 0; letter-spacing:-.034em }
+.review .terms p,.review .paper p { color:#40474d; max-width:65ch }
+.review .matrix { width:100%; border-collapse:collapse; margin:24px 0 12px; text-align:left; table-layout:fixed }
+.review .matrix th,.review .matrix td { padding:11px 8px; border-bottom:1px solid var(--line) }
+.review .matrix thead th { color:var(--mut); font-size:14px; font-weight:500 }
+.review .matrix tbody th { font-size:16px; font-weight:620 }
+.review .matrix td,.review dd { font:14px/1.5 var(--mono) }
+.review .matrix .delta { background:var(--gold-soft); box-shadow:inset 4px 0 var(--gold) }
+.review .matrix .delta td:last-child { font-weight:500; color:#853b05 }
+.review .terms .note,.review .note,.review footer,.review .confirm p { color:var(--mut); font-size:14px }
+.review details { margin-top:18px; font-size:15px }
+.review summary { cursor:pointer; font-weight:650 }
+.review details dl { padding:10px 0; border-top:1px solid var(--line); margin-top:12px }
+.review details dt { margin-top:8px; font-weight:600 }
+.review aside { background:var(--ink); color:white; border-radius:0 20px 20px 0; align-self:stretch }
+.review aside .kicker { color:var(--gold) }
+.review h3 { font-size:28px; line-height:1.1; letter-spacing:-.03em }
+.review .route-mark { display:flex; align-items:center; gap:6px; margin:24px 0 30px }
+.review .route-mark b { display:grid; place-items:center; height:50px; width:52px; border-radius:10px; background:var(--gold); box-shadow:0 6px var(--gold-deep); color:var(--ink); font:500 22px var(--mono) }
+.review .route-mark i { width:58px; height:0; border-bottom:3px dashed #b6c1c8 }
+.review .split b:last-child { transform:translateY(-6px) rotate(10deg); background:white; box-shadow:0 6px #80868b; animation:shift .45s var(--ease) }
+@keyframes shift { from { transform:none } }
+.review .net-balances { margin:18px 0; padding:12px 0; border-block:1px dashed #666e76 }
+.review .net-balances div { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:15px; padding:4px 0 }
+.review aside p { color:#dae0e5; font-size:16px }
+.review aside button { margin-top:20px }
+.review .more-cases { margin-top:24px; line-height:1.8; font-size:14px; color:#cdd3d7 }
+.review aside :focus-visible { outline-color:white }
+.review .confirm label { display:flex; align-items:center; gap:10px; margin:22px 0 14px }
+.review .confirm input { width:20px; height:20px; accent-color:var(--ink); flex:none }
+.review footer { margin:28px 0 }
+@media(max-width:900px){
+  .review .sheet { grid-template-columns:1fr }
+  .review .terms { border-radius:0 16px 0 0 }
+  .review aside { border-radius:0 0 16px 16px }
+  .review .stories a { padding:12px 14px }
+}
+@media(max-width:600px){
+  .review header>a:nth-child(2) { display:none }
+  .review header { gap:6px }
+  .review header .btn { padding-inline:12px; font-size:15px }
+  .review h1 { margin:34px 0 18px }
+  .review .archives { font-size:14px; gap:9px 12px; margin-bottom:24px }
+  .review .stories { gap:4px; align-items:stretch }
+  .review .stories a { flex:1; font-size:14px; padding:10px 5px; text-align:center; line-height:1.25 }
+  .review .stories span { display:block; margin:0 0 2px; font-size:12px }
+  .review .terms,.review .paper,.review aside { padding:20px 14px }
+  .review .terms { border-radius:0 }
+  .review .matrix th,.review .matrix td { padding:9px 5px }
+  .review .matrix tbody th,.review .matrix thead th { font-size:13px }
+  .review .matrix td { font-size:12px }
+  .review .terms p,.review .paper p { font-size:15px }
+  .review .kicker { font-size:12px }
+  .review aside .route-mark { float:right; margin:6px 0 16px 10px }
+  .review .route-mark b { width:32px; height:30px; font-size:15px }
+  .review .route-mark i { width:16px }
+  .review h3 { font-size:22px; margin-top:8px }
+}
+.live-swap .sheet { margin-top:20px }
+.live-swap .terms { border-top-left-radius:20px }
+.live-swap aside p,.live-swap aside label { display:block; margin:18px 0; line-height:1.5 }
+.live-swap aside a { color:var(--gold) }
+.live-swap aside button { max-width:100%; white-space:normal; height:auto; padding:14px }
+.live-swap aside input { accent-color:var(--gold); width:18px; height:18px; vertical-align:middle }
+@media(max-width:600px){
+  .review.live-swap header { flex-wrap:wrap }
+  .review.live-swap header>a:nth-child(2) { display:inline-flex }
+}
+.review .ledger-story { margin:0 0 36px }
+.ledger-story ol { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0; list-style:none }
+.ledger-story li { display:grid; gap:8px; padding:18px; background:#f0f3f5; border-radius:12px; font-size:14px }
+.ledger-story li:nth-child(2) { background:var(--gold-soft) }
+.ledger-story strong { font-size:clamp(17px,2vw,23px); line-height:1.2 }
+.ledger-story dd { margin-left:0 }
+@media(max-width:740px){
+  .ledger-story ol { grid-template-columns:1fr }
+  .ledger-story li { padding:12px; gap:4px }
+}

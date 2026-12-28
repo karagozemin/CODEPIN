@@ -96,6 +96,7 @@ jobs:
         run: |
           env_json=$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json
           python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm "$env_json"
+          python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_swap.wasm "$env_json"
 
       - uses: actions/setup-node@v7
         with:
@@ -111,6 +112,8 @@ jobs:
           npm ci
           npx tsc --noEmit -p .
           npm test
+          node --import tsx review/verify.ts > ../review-result.json
+          node --import tsx validation/verify.ts > ../v2-archive.json
 
       - name: App typecheck, tests and build (it compiles the SDK from source)
         working-directory: app

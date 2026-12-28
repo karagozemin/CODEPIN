@@ -2,6 +2,10 @@
 
 What was measured, and the testnet transactions behind it. Every result is recorded with its commands in [`test-log.md`](test-log.md). Testnet only, not audited. Token amounts are base units of test tokens made for each run (100 is 0.0000100); they show behaviour, not an economic loss.
 
+## Candidate V2
+
+The [temporary trial](review/testnet.md) has a dedicated [evidence section](test-log.md#v2-disposable-testnet-receipts) and read-only checks. Use `make verify-v2` for archive decoding and `make verify-v2-live` for network comparison. The remaining deployment tables and CI attestations apply to V1.
+
 ## Verify the deployed contracts
 
 The guard and the pin are built by CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) with stellar-cli 30.0.1 and Rust 1.95.0, following [SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). Each Wasm carries `source_repo=github:karagozemin/CODEPIN` in its contract meta, and GitHub publishes a signed build-provenance attestation for each one. The testnet contracts below were deployed from those exact Wasm files (test log D2.20).

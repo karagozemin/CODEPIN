@@ -1,0 +1,273 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "guard": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+  "router": "CC6IEKGCDHCGYLRQSH3V2YR22AA3IVU4G5TADW74KTB22AHVODPLGUIK",
+  "routerHash": "c933e56c540e4e5db33ff445905a22388d065ca8021d9c9e10a376b471420615",
+  "pool": "CDDVXGNRSGTUHMYSPZVHWO3DYOZNDTLHPMZSIKT7VCMVI7Y4B7CEO5AE",
+  "originalHash": "bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e",
+  "replacementHash": "79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3",
+  "units": "IN and OUT base units. Operation deltas exclude XLM fees.",
+  "sources": "Horizon status and fees, RPC operation changes, return values and first guard diagnostic. See docs/test-log.md.",
+  "setup": {
+    "deploy": "87df037b2d3a6b2b9b4ac10988e7a84c478426f71716c242a79fc8ba8453ec83",
+    "upgrade": "17697b0f9a629523a69e09592d47a8c454972876c36f062fbe53f69855ce90cc",
+    "account": "5acc54be54c35b0e80842b1a2bc8d9687c8765f70a35a5b6e67728367ad4ed92",
+    "rules": [
+      "80bda2b57d7ee8d23218ab7ca9ee928e0587e737879039ec3b845259d5de434f",
+      "2cbe27011ce25f13829f388e7efb6b9ac00646a1c7af6ab879c4a6664af0224a",
+      "dd79f137ec056c1b0d7301217bebdc9b1f2c241e480e76026bd8495dc6cf2434"
+    ]
+  },
+  "receipts": {
+    "warm": {
+      "hash": "97097ae2c79999ced5334b4f54aeb75543f601321dbcf9416ecaa5d542f596a1",
+      "ledger": 6490046,
+      "status": "SUCCESS",
+      "feeStroops": "634103",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 200
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -200
+      },
+      "returnValue": "200"
+    },
+    "v1": {
+      "hash": "d37397b10bc563f29bc0ea25987a8e011f24dbcd9b4d5d4e1b8f2d6b95bbd2d1",
+      "ledger": 6490047,
+      "status": "SUCCESS",
+      "feeStroops": "18896",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 200
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -200
+      },
+      "returnValue": "200",
+      "cpuInstructions": 4500589,
+      "xdrBytes": {
+        "authorizationEntry": 1212,
+        "transaction": 2968,
+        "envelope": 3048
+      }
+    },
+    "exact": {
+      "hash": "4661a95d7b553a39d292fe94aa626a4ee4d65cfd99c1eb732961a71eea79ae18",
+      "ledger": 6490048,
+      "status": "SUCCESS",
+      "feeStroops": "20228",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 200
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -200
+      },
+      "returnValue": "200",
+      "cpuInstructions": 5234604,
+      "xdrBytes": {
+        "authorizationEntry": 1668,
+        "transaction": 3880,
+        "envelope": 3960
+      }
+    },
+    "over": {
+      "hash": "1e44db7bd5b16b364669bdec658a2181cb808a1d0acbbc787ee05c26b05b0c53",
+      "ledger": 6490049,
+      "status": "FAILED",
+      "feeStroops": "23612",
+      "guardError": 4206,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "short": {
+      "hash": "e2422e2a6ea1c9f12e04d2a36210f3d8a6cf4463f8f44cd7ca1a44a8ee2fbbd2",
+      "ledger": 6490051,
+      "status": "FAILED",
+      "feeStroops": "23612",
+      "guardError": 4207,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "post": {
+      "hash": "473da51ccc0ff3b6d3895fe5aa300a4aba2a05c79a31b948031c42f69b6ad68b",
+      "ledger": 6490054,
+      "status": "FAILED",
+      "feeStroops": "24941",
+      "guardError": 4205,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "before": {
+      "hash": "32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f",
+      "ledger": 6490058,
+      "status": "FAILED",
+      "feeStroops": "22712",
+      "guardError": 4204,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "fresh": {
+      "hash": "77894674b5ae8d0bd1ead65fb717a03ea7df20936d7958c2a922b72d74e1cf80",
+      "ledger": 6490061,
+      "status": "SUCCESS",
+      "feeStroops": "21108",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 201
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -201
+      },
+      "returnValue": "201"
+    },
+    "quorum": {
+      "hash": "c4e8380ecc3869fb3005d7796a6f57265e57d564ce0874bfab4b270d7ab31c34",
+      "ledger": 6490062,
+      "status": "SUCCESS",
+      "feeStroops": "1115649",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 200
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -200
+      },
+      "returnValue": "200"
+    },
+    "session": {
+      "hash": "67ce938214f9de161e10450598a1468608e8dbbe9e2ac1d206d99fe1d62c7222",
+      "ledger": 6490068,
+      "status": "SUCCESS",
+      "feeStroops": "1458049",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 200
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -200
+      },
+      "returnValue": "200"
+    },
+    "firstBrowser0": {
+      "hash": "0d8ce9dbb787774279acb15051f94569267042a0a3bca3bbdf5f8c7c0bc25b7c",
+      "ledger": 6490094,
+      "status": "SUCCESS",
+      "feeStroops": "4502",
+      "guardError": null
+    },
+    "firstBrowser1": {
+      "hash": "a5d35a1e1fda798f8ab69d207f0430b730e76e0b784ce73eedae88acb603d754",
+      "ledger": 6490096,
+      "status": "FAILED",
+      "feeStroops": "21102",
+      "guardError": 4204,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "firstBrowser2": {
+      "hash": "5cf35e54c242829789cedae8a6dcbb9f216d2948b28b12ff13ba1297b4ecd24a",
+      "ledger": 6490098,
+      "status": "SUCCESS",
+      "feeStroops": "674382",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 201
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -201
+      },
+      "returnValue": "201"
+    },
+    "browser0": {
+      "hash": "e004e742aaf8a6ddbc50c6c807a40865a480a53bbf15738d6427cb22376d4f37",
+      "ledger": 6490252,
+      "status": "SUCCESS",
+      "feeStroops": "3602",
+      "guardError": null
+    },
+    "browser1": {
+      "hash": "4220c65d4228768d4ac26fce41cdcb8aab3bbae442cb160e30b6e95bf5c12185",
+      "ledger": 6490254,
+      "status": "FAILED",
+      "feeStroops": "20503",
+      "guardError": 4204,
+      "wallet": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "pool": {
+        "IN": 0,
+        "OUT": 0
+      },
+      "returnValue": null
+    },
+    "browser2": {
+      "hash": "9f49837ea3037dbd79c7052fdcea772bce7667530698d9d81fdf0c1c5ccf895d",
+      "ledger": 6490256,
+      "status": "SUCCESS",
+      "feeStroops": "677217",
+      "guardError": null,
+      "wallet": {
+        "IN": -100,
+        "OUT": 201
+      },
+      "pool": {
+        "IN": 100,
+        "OUT": -201
+      },
+      "returnValue": "201"
+    }
+  }
+}

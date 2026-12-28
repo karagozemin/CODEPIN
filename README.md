@@ -1,6 +1,6 @@
 # <a id="codepin"></a><img src="app/public/logo.png" width="40" alt=""> CODEPIN
 
-**Pin your signature to the exact contract code you approve.**
+**Protect a Stellar approval between signing and execution.**
 
 [![CI status on main](https://img.shields.io/github/actions/workflow/status/karagozemin/CODEPIN/ci.yml?branch=main&label=CI)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
@@ -18,6 +18,24 @@ A treasury may wait for a second signer, or a wallet may hand an approval to a r
 In V1, Stellar wallets can include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
 
 A wallet can add either check **without replacing its OpenZeppelin account contract.** The V2 trial adds checks for selected dependencies and net token changes.
+
+**30 seconds, no wallet** · [Replay the recorded V1 treasury swap](https://karagozemin.github.io/CODEPIN/#walkthrough) or [try V1 on Testnet](https://codepin-app.vercel.app/). The [2:12 video](https://youtu.be/P-vSbpMqh3o) shows V1.
+
+### V2 candidate · What if the router stays exactly the same, but the pool it calls changes?
+
+[Read the three Testnet receipts](docs/review/testnet.md) · [Downloadable JSON](docs/review/v2.json) · [Guard diagnostics and balances](docs/test-log.md#v2-disposable-testnet-receipts)
+
+| Approval | What happened to the wallet |
+|---|---|
+| [Original pool · 6490048](https://stellar.expert/explorer/testnet/tx/4661a95d7b553a39d292fe94aa626a4ee4d65cfd99c1eb732961a71eea79ae18) | Spent 100 IN and received 200 OUT |
+| [Old approval · 6490058](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) | Guard refused with #4204. Neither token moved |
+| [New approval · 6490061](https://stellar.expert/explorer/testnet/tx/77894674b5ae8d0bd1ead65fb717a03ea7df20936d7958c2a922b72d74e1cf80) | Spent 100 IN and received 201 OUT |
+
+The [pool upgrade](https://stellar.expert/explorer/testnet/tx/17697b0f9a629523a69e09592d47a8c454972876c36f062fbe53f69855ce90cc) offered a better return. The old approval still named the original pool code. A new signature accepted the replacement under the same limits. Amounts are token base units. The relayer paid separate XLM fees.
+
+**Review without a wallet.** Read the linked records directly or run `make review` with Node 22.12+ and open `/#/review` on the printed origin. The interactive local examples are labeled separately. After dependency installation, `make verify-v2` checks the archive offline. Use `make verify-v2-live` for read-only Horizon and RPC checks while history remains available.
+
+**Optional Testnet writes.** Starting the trial on `/#/live` creates disposable assets and sends public transactions. This [temporary guard](deployments/testnet-experiment.json) was deployed from two matching local builds. The [V2 check](ARCHITECTURE.md#11-swap-guard-v2) covers selected versions and two net balance limits. The app includes both versions. The published SDK and video cover V1. [Review guide](docs/review/README.md) · [Invoice Relay exercise](docs/review/invoice-relay.md) · [Related work](docs/related-work.md)
 
 *Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 
@@ -92,24 +110,19 @@ The tools do not query live ledger state, sign or submit transactions. Use publi
 
 Use Git, Make and Node.js 22.12+ with npm.
 
-**V2 recorded review.** Run these commands in a new directory to use the [pinned V2 source](https://github.com/karagozemin/CODEPIN/tree/c18c6f964778a304e6080cd2d037a024a88fb824).
+**One checkout for V1 and V2.** Start the app from the default branch.
 
 ```bash
-git clone https://github.com/karagozemin/CODEPIN.git CODEPIN-v2
-cd CODEPIN-v2
-git switch --detach c18c6f964778a304e6080cd2d037a024a88fb824
-make review
+git clone --depth 1 https://github.com/karagozemin/CODEPIN.git
+cd CODEPIN
+make app
 ```
 
-Open `/#/review` on the printed local server. In the same checkout, `make review-mcp` runs the [local stdio client and server](https://github.com/karagozemin/CODEPIN/blob/c18c6f964778a304e6080cd2d037a024a88fb824/docs/review/README.md#local-mcp-client) against fixtures. Use `make verify-v2` to check the [archived Testnet receipts](https://github.com/karagozemin/CODEPIN/blob/c18c6f964778a304e6080cd2d037a024a88fb824/docs/review/testnet.md).
+**V2 recorded review.** Open `/#/review` on the printed local server. In a second terminal in the same checkout, `make review-mcp` runs the [local stdio client and server](docs/review/README.md#local-mcp-client) against fixtures. Use `make verify-v2` to check the [archived Testnet receipts](docs/review/testnet.md). The [original V2 snapshot](https://github.com/karagozemin/CODEPIN/tree/c18c6f964778a304e6080cd2d037a024a88fb824) remains available for reproduction.
 
-**V1 Testnet app.** Run this in a separate directory to use the default branch.
+**V1 Testnet app.** Open `/#/play` on the same server.
 
-```bash
-git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
-```
-
-The command installs dependencies and starts [localhost:5175](http://localhost:5175/). You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
+`make app` installs dependencies and starts the local server on port 5175. You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
 
 Create a passkey, pin the router, sign both swaps and replace the code. The browser uses Testnet and Friendbot. Keep the same browser and host throughout.
 

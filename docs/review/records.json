@@ -1,0 +1,87 @@
+{
+  "stock": {
+    "transactions": [
+      {
+        "hash": "3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75",
+        "ledger": 6264066,
+        "success": false,
+        "bytes": 700,
+        "sha256": "b4f8503f4a9d17c708b8cf2f08e3e86563851309c1923bad8a32d4cb363d7657"
+      },
+      {
+        "hash": "e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4",
+        "ledger": 6264067,
+        "success": true,
+        "bytes": 700,
+        "sha256": "b4f8503f4a9d17c708b8cf2f08e3e86563851309c1923bad8a32d4cb363d7657"
+      }
+    ],
+    "identical": true
+  },
+  "session": {
+    "transactions": [
+      {
+        "hash": "3cba73fabc234c687278487a5e18bfee960fe80939fbdf8ade6bdc0a95d83f87",
+        "ledger": 6476687,
+        "success": true
+      },
+      {
+        "hash": "27d9a367bd995d745c01ede0f1d573332363cea01f54d60627d5898fad935431",
+        "ledger": 6476691,
+        "success": true
+      },
+      {
+        "hash": "5cd2c7968c4db10a73066d81f4f4952c6dfc53529ba8776b405ee6d1640d0a13",
+        "ledger": 6476692,
+        "success": false
+      }
+    ],
+    "account": "CB5UDFDLD3PB5WC4SNDWUKFNTUU34ZNEKQ7OU7OIMEXRFIR4S75X3BBZ",
+    "router": "CA3SD344EK5HCESQSSC7O2OS2ACVZLE7TITBSQJWCPBKIYRYYHZ3QKV4",
+    "replacement": "7350268ae4e9da429992a0cb2e20dd87bf072cdaf8eed4154d983f6d550a1879",
+    "refusal": {
+      "stage": "failed",
+      "reason": "version",
+      "action": "review",
+      "emitter": "CAGQ2SONO3NWPKMQ2XJRWRZNHI224FMDNRKLHMCV7LFLCUGYLI2VUV3S",
+      "code": 4106
+    }
+  },
+  "invoice": {
+    "previous": {
+      "hash": "cb9da5ed288a66e37ee10cb88977e1a41dc362372adf7cd13a0dccdb70cdc3ba",
+      "ledger": 6478208,
+      "success": false,
+      "owner": "CBUUO5WPV2ZYU74DCMA7LSECAHK5HXSM5CG7CWCPBKTPE5PT4TX4TGPB",
+      "target": "CDMHVS4OF2BGBLF5ULKSSQVZCFOCV44RE52FPPEPJKQ4FAQTXAPDTFRO",
+      "fn": "pay",
+      "id": 102,
+      "token": "CCBMKNZI6UG2SSQ4S6ZWYHOZJFZ4GYYQ2G7PCCM34XNB7XQNG35LZMB6",
+      "receiver": "GBSXFCZBSWGBEQBWCDMODD2HKZEUH4LZL2QASZ6TYLVUFQ3HWAQXFEH2",
+      "amount": "250",
+      "wasm": "9e135afa7428067a528f045866fd6745a14281a29dbb8062e261c9cfc6ac4bf8",
+      "expiry": 6478505
+    },
+    "replacement": {
+      "hash": "83cd0d67d8ddc69ceabcb65f2997a1fa2d998a9a062cbefd2d7a93eda4a41262",
+      "ledger": 6478210,
+      "success": true,
+      "owner": "CBUUO5WPV2ZYU74DCMA7LSECAHK5HXSM5CG7CWCPBKTPE5PT4TX4TGPB",
+      "target": "CDMHVS4OF2BGBLF5ULKSSQVZCFOCV44RE52FPPEPJKQ4FAQTXAPDTFRO",
+      "fn": "pay",
+      "id": 102,
+      "token": "CCBMKNZI6UG2SSQ4S6ZWYHOZJFZ4GYYQ2G7PCCM34XNB7XQNG35LZMB6",
+      "receiver": "GBSXFCZBSWGBEQBWCDMODD2HKZEUH4LZL2QASZ6TYLVUFQ3HWAQXFEH2",
+      "amount": "250",
+      "wasm": "0c2354cdfc45869739b77bc6c4d3bf4727ded4de894f3c9872cfd38c8fdb7d95",
+      "expiry": 6478509
+    },
+    "mismatch": {
+      "stage": "failed",
+      "reason": "version",
+      "action": "review",
+      "emitter": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+      "code": 1
+    }
+  }
+}
