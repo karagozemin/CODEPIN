@@ -54,3 +54,24 @@ test("verify-onchain's summary separates live RPC results from archived ones", (
   assert.match(lines[3], /^archived, .*: errors and calls of 2 of 3/);
   assert.match(sourceSummary({ contracts: 6, attested: 2, txs: 30, diagnostics: ["rpc"] })[3], /no result/);
 });
+
+test("a transient gateway failure retries only the missing provenance page", async () => {
+  const real = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    urls.push(url);
+    if (urls.length === 2) return new Response("", { status: 502 });
+    const first = urls.length === 1;
+    return new Response(JSON.stringify({ attestations: [att(first ? "latest" : "deployed")] }), {
+      headers: first ? { link: '<https://api.github.com/x?after=1>; rel="next"' } : undefined,
+    });
+  }) as typeof fetch;
+  try {
+    const result = await attestationFor(REPO, SHA, "deployed");
+    assert.ok(result.ok && result.complete);
+    assert.equal(result.commit, "deployed");
+    assert.equal(result.all.length, 2);
+    assert.equal(urls.length, 3);
+    assert.equal(urls[1], urls[2]);
+  } finally { globalThis.fetch = real; }
+});
