@@ -5,3 +5,5 @@ export * from "./chain.js";
 export * from "./calls.js";
 export * from "./deployments.js";
 export * from "./decision.js";
+export * from "./swap.js";
+export * from "./discovery.js";
