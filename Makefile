@@ -59,6 +59,8 @@ check-hashes-cli27:
 test: $(WASM) test-rust test-sdk test-app
 	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_guard.wasm \
 	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
+	python3 scripts/check-guard-imports.py target/wasm32v1-none/release/codepin_swap.wasm \
+	  "$$(ls -d $${CARGO_HOME:-$$HOME/.cargo}/registry/src/*/soroban-env-common-28.0.2 | head -1)/env.json"
 
 test-rust: $(WASM)
 	cargo test -p codepin-tests -- --test-threads=1
