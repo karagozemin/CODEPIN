@@ -10,7 +10,7 @@ export interface Problem {
 }
 
 export const CONTRACT_ERRORS: Record<number, string> = {
-  1: "Guard: the target's code isn't the approved code",
+  1: "Contract error #1. Check the emitting contract before requesting a new approval.",
   3000: "Account: the rule no longer exists",
   3002: "Account: no rule allows this call",
   3016: "Account: this key isn't on the rule",

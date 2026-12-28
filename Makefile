@@ -15,7 +15,7 @@ all: setup build test
 
 # Installed packages, made only when missing or when a lockfile changed.
 sdk/node_modules: sdk/package-lock.json
-	cd sdk && npm ci
+	@cd sdk && npm ci >&2
 	@touch $@
 
 app/node_modules: app/package-lock.json
