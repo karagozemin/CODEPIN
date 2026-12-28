@@ -112,6 +112,7 @@ jobs:
           npm ci
           npx tsc --noEmit -p .
           npm test
+          node --import tsx review/verify.ts > ../review-result.json
 
       - name: App typecheck, tests and build (it compiles the SDK from source)
         working-directory: app

@@ -27,8 +27,16 @@ function transaction(records: Record<string, RecordTx>, ledger: number, success:
     assert("contractFn" in auth.rootInvocation.function);
     assert.deepEqual(auth.rootInvocation.function.contractFn.toXDR(), call.toXDR());
   }
-  return { hash, ledger, success, call, auth, args: call.args.map(v => scValToNative(v)),
-    view: viewTx(t.envelope_xdr), diagnostics: t.diagnostic_events_xdr };
+  return {
+    hash,
+    ledger,
+    success,
+    call,
+    auth,
+    args: call.args.map((v) => scValToNative(v)),
+    view: viewTx(t.envelope_xdr),
+    diagnostics: t.diagnostic_events_xdr,
+  };
 }
 type RecordView = ReturnType<typeof transaction>;
 const link = ({ hash, ledger, success }: RecordView) => ({ hash, ledger, success });
@@ -76,22 +84,43 @@ export function replayEvidence() {
     assert.equal(Address.fromScAddress(c.address).toString(), owner);
     const child = t.auth!.rootInvocation.subInvocations[0];
     assert("contractFn" in child.function && "contractFn" in child.subInvocations[0].function);
-    assert.equal(Address.fromScAddress(child.function.contractFn.contractAddress).toString(),target);
+    assert.equal(Address.fromScAddress(child.function.contractFn.contractAddress).toString(), target);
     const pull = child.subInvocations[0].function.contractFn;
     assert.equal(String(pull.functionName), "transfer");
     assert.equal(Address.fromScAddress(pull.contractAddress).toString(), token);
-    assert.deepEqual(pull.args.map(v => scValToNative(v)), [owner, receiver, amount]);
-    return { ...link(t), owner, target, fn, id, token, receiver, amount: String(amount),
-      wasm: Buffer.from(code).toString("hex"), expiry: c.signatureExpirationLedger };
+    assert.deepEqual(
+      pull.args.map((v) => scValToNative(v)),
+      [owner, receiver, amount],
+    );
+    return {
+      ...link(t),
+      owner,
+      target,
+      fn,
+      id,
+      token,
+      receiver,
+      amount: String(amount),
+      wasm: Buffer.from(code).toString("hex"),
+      expiry: c.signatureExpirationLedger,
+    };
   };
-  const previous = invoice(held), replacement = invoice(fresh);
+  const previous = invoice(held),
+    replacement = invoice(fresh);
   assert.notEqual(previous.wasm, replacement.wasm);
-  assert.notEqual(held.view.auth[0],fresh.view.auth[0]);
+  assert.notEqual(held.view.auth[0], fresh.view.auth[0]);
   return {
-    stock: { transactions: [a,b].map(t => ({ ...link(t), bytes: bytes(t).length, sha256: t.view.authSha256[0] })),
-      identical: bytes(a).equals(bytes(b)) },
-    session: { transactions: [good,change,bad].map(link), account: good.view.contract, router: good.args[0],
-      replacement: Buffer.from(change.args[0]).toString("hex"), refusal },
-    invoice: { previous, replacement, mismatch }
+    stock: {
+      transactions: [a, b].map((t) => ({ ...link(t), bytes: bytes(t).length, sha256: t.view.authSha256[0] })),
+      identical: bytes(a).equals(bytes(b)),
+    },
+    session: {
+      transactions: [good, change, bad].map(link),
+      account: good.view.contract,
+      router: good.args[0],
+      replacement: Buffer.from(change.args[0]).toString("hex"),
+      refusal,
+    },
+    invoice: { previous, replacement, mismatch },
   };
 }
