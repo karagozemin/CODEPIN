@@ -89,11 +89,13 @@ Confirm that `request.transfers` names the **vendor** as `to` and uses the invoi
 
 ## Candidate exports in this checkout
 
-`relayDecision`, `discoverSwap`, `swapRoute`, `selectSwap`, `swapV2`, `decodeSwap` and `compareSwap` are **local source exports**, absent from the published 0.1.1 API. Run `npm ci && npm run build` here. [Typed proposal example](review/example.ts) and [real signed local entries](../docs/review/swaps.json) use the candidate. A V2 client must know the new trusted guard address independently. Never substitute the V1 address.
+`reviewPoolReplacement`, `relayDecision`, `discoverSwap`, `swapRoute`, `selectSwap`, `swapV2`, `decodeSwap` and `compareSwap` are **local source exports**, absent from the published 0.1.1 API. Run `npm ci && npm run build` here. [Typed proposal example](review/example.ts) and [real signed local entries](../docs/review/swaps.json) use the candidate. A V2 client must know the new trusted guard address independently. Never substitute the V1 address.
 
 1. Build the unsigned route. Display the selected account, receiver, exact terms and network. Simulate using `propose` in the example.
 2. Display the observed versions, unresolved addresses and authorization contexts separately. Let the owner select the exact versions they reviewed. Pass those pairs to `draft`. Do not preselect an unresolved dependency, adjust limits to a simulation or retry through a different path.
 3. Check the returned network against trusted configuration. Display the complete draft before any new signature. Use `signOzAuthEntry` only with an approved nonce, inclusive ledger expiry, three verified rule IDs and appropriate signers. Recheck the resulting tree with `decodeSwap` for the supported profile. Re-simulate the signed operation in enforce mode before any submission.
+
+For a reviewed pool change, use `reviewPoolReplacement(original, next, terms, expectedPoolHash)` before a second prompt. This helper rebuilds calldata, pins, context counts and the nested authorization tree against independently trusted terms. Check network identity separately. It cannot establish the safety of new code. See [Invoice Relay integration](../docs/review/invoice-relay.md), [typed order checks](review/invoice.ts) and the [Testnet protocol](../docs/review/testnet.md). The adapter covers a swap leg only.
 
 For failures use `relayDecision(stage, diagnostics, guardId, pinId, swapGuardId)` with base64 diagnostic events and trusted IDs. For a SimulationError use its simulation events encoded with `toXDR("base64")`. For a submitted failure use transaction diagnostics. Distinguish an unknown send outcome from a confirmed failure.
 

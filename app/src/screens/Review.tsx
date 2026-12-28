@@ -318,8 +318,8 @@ export default function Review({ id }: { id: string }) {
       <header>
         <Logo />
         <a href={EVIDENCE_URL + "#walkthrough"}>Treasury replay</a>
-        <a className="btn ink" href="#/play">
-          Try on Testnet
+        <a className="btn ink" href="#/live">
+          Try V2 on Testnet
         </a>
       </header>
       <h1>What changed since I signed?</h1>

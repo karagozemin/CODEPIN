@@ -1,4 +1,5 @@
 import { Address, rpc, type Transaction, type xdr } from "@stellar/stellar-sdk";
+import { preflight } from "./net.js";
 import { swapRoute, swapV2, type SwapTerms, type VersionPin } from "./swap.js";
 
 export interface Discovery {
@@ -23,25 +24,29 @@ export async function resolveInstances(
     throw new Error("Empty, repeated or oversized instance set");
   const observed: Discovery["observed"] = [],
     unresolved: string[] = [];
-  for (const address of ids) {
-    try {
-      const ex = (await server.getContractInstance(address)).executable;
-      if (ex.type === "contractExecutableStellarAsset") {
-        observed.push({ address, code: "sac", shared: false });
-        continue;
+  await Promise.all(
+    ids.map(async (address) => {
+      try {
+        const ex = (await server.getContractInstance(address)).executable;
+        if (ex.type === "contractExecutableStellarAsset") {
+          observed.push({ address, code: "sac", shared: false });
+          return;
+        }
+        const shared = ex.type === "contractExecutableExternalRef";
+        const hash = shared
+          ? await server.getExternalRefWasmHash(ex.externalRef)
+          : ex.type === "contractExecutableWasm"
+            ? ex.value.value
+            : undefined;
+        if (hash?.length !== 32) throw new Error("Missing executable");
+        observed.push({ address, code: Buffer.from(hash).toString("hex"), shared });
+      } catch {
+        unresolved.push(address);
       }
-      const shared = ex.type === "contractExecutableExternalRef";
-      const hash = shared
-        ? await server.getExternalRefWasmHash(ex.externalRef)
-        : ex.type === "contractExecutableWasm"
-          ? ex.value.value
-          : undefined;
-      if (hash?.length !== 32) throw new Error("Missing executable");
-      observed.push({ address, code: Buffer.from(hash).toString("hex"), shared });
-    } catch {
-      unresolved.push(address);
-    }
-  }
+    }),
+  );
+  observed.sort((a, b) => ids.indexOf(a.address) - ids.indexOf(b.address));
+  unresolved.sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
   return { observed, unresolved };
 }
 
@@ -55,18 +60,22 @@ export async function discoverSwap(server: rpc.Server, tx: Transaction): Promise
     op.auth?.length
   )
     throw new Error("Expected a single unsigned route");
-  const sim = await server.simulateTransaction(tx, undefined, "record");
+  const sim = await preflight(() => server.simulateTransaction(tx, undefined, "record"));
   if (!rpc.Api.isSimulationSuccess(sim) || rpc.Api.isSimulationRestore(sim) || !sim.result)
     throw new Error("Simulation incomplete. Resolve errors or archival first.");
   const auth = sim.result.auth;
   if (
     auth.length !== 1 ||
-    !("address" in auth[0].credentials) ||
     !("contractFn" in auth[0].rootInvocation.function) ||
     auth[0].rootInvocation.function.contractFn.toXDR("base64") !== op.func.invokeContract.toXDR("base64")
   )
     throw new Error("Unexpected simulation authorization");
-  const owner = Address.fromScAddress(auth[0].credentials.address.address).toString();
+  // Record mode can return addressV2. Only read the identity. Signing builds
+  // a new entry for the wallet's chosen credential format and digest.
+  const c = auth[0].credentials;
+  const identity = "address" in c ? c.address : "addressV2" in c ? c.addressV2 : undefined;
+  if (!identity) throw new Error("Unexpected simulation authorization");
+  const owner = Address.fromScAddress(identity.address).toString();
   const fp = sim.transactionData.build().resources.footprint;
   const result = await resolveInstances([...fp.readOnly, ...fp.readWrite], server);
   if ((await server.getLatestLedger()).sequence !== sim.latestLedger)

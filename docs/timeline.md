@@ -11,6 +11,10 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 | Dec 15, 17:07:00 | First CI run (commit `8e435cc`); every later run is listed under [Actions](https://github.com/karagozemin/CODEPIN/actions) | GitHub Actions |
 | Dec 15, 17:11:08 | Guard deployed from the CI-built, attested Wasm (ledger 6264043) | [`df47900a0d15…`](https://stellar.expert/explorer/testnet/tx/df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d) |
 
+## December 28 candidate work
+
+The candidate adds the separate swap contract, local evidence reader, MCP tools and replay. The validation work adds a temporary Testnet manifest, CLI signer trials, browser approval flow and verification. Some local commit IDs in the lab notes predate removal of private drafting material from the public history. See the [Testnet chronology and ledgers](test-log.md#v2-disposable-testnet-receipts). The locally built experiment has no CI attestation.
+
 ## Reading the history
 
 - **"Day 1", "Day 2".** These name the work blocks of the plan, not calendar days. Day 1 ran from the evening of Dec 14 (first transaction 20:37) into the night. Its work was committed once, after review, at 02:34 on Dec 15. Day 2's work was committed in blocks from 02:40. The test log's heading "Day 1: 2026-12-14" is the date that block started.

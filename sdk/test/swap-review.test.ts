@@ -153,3 +153,76 @@ test("a fresh nonce and pool version preserve the original owner bounds", () => 
     pins: stale.approval.pins.map((p) => ({ ...p, code: stale.observation.before[p.address] })),
   });
 });
+
+test("record mode reads an addressV2 owner and still checks the entire route", async () => {
+  if (!("address" in auth.credentials)) throw Error();
+  const observed = new xdr.SorobanAuthorizationEntry({
+    credentials: xdr.SorobanCredentials.sorobanCredentialsAddressV2(auth.credentials.address),
+    rootInvocation: route.invocation,
+  });
+  const d = await discoverSwap(
+    {
+      ...server,
+      simulateTransaction: async () => ({
+        transactionData: data,
+        latestLedger: 50,
+        result: { auth: [observed] },
+      }),
+    } as unknown as rpc.Server,
+    proposal,
+  );
+  assert.equal(d.authorizationRoots[0].owner, t.owner);
+  assert.deepEqual(selectSwap(t, d, t.pins).selected, t.pins);
+  assert.throws(() => selectSwap({ ...t, receiver: t.pool }, d, t.pins));
+});
+
+test("only explicit preflight saturation retries, with a bound", async () => {
+  const { preflight } = await import("../src/net.js");
+  let calls = 0;
+  const busy = { code: -32004, message: "preflight queue full; retry later" };
+  const noWait = async () => {};
+  assert.equal(
+    await preflight(async () => {
+      if (++calls < 3) throw busy;
+      return true;
+    }, noWait),
+    true,
+  );
+  calls = 0;
+  await assert.rejects(
+    preflight(async () => {
+      calls++;
+      throw busy;
+    }, noWait),
+  );
+  assert.equal(calls, 5);
+  await assert.rejects(
+    preflight(async () => {
+      calls++;
+      throw Error("failed");
+    }, noWait),
+  );
+  assert.equal(calls, 6);
+});
+
+test("pool replacement preserves the reviewed tree, display and submission arguments", async () => {
+  const { reviewPoolReplacement } = await import("../src/swap.js");
+  const old = swapV2(t, t.pins);
+  const code = "3a".repeat(32);
+  const pins = t.pins.map((p) => (p.address === t.pool ? { ...p, code } : p));
+  const next = swapV2(t, pins);
+  assert.equal(reviewPoolReplacement(old, next, t, code).replacement, code);
+  for (const changed of [
+    old,
+    { ...next, args: old.args },
+    { ...next, selected: old.selected },
+    { ...next, invocation: old.invocation },
+    swapV2({ ...t, minCredit: "1" }, pins),
+    swapV2({ ...t, receiver: t.router }, pins),
+    swapV2(
+      t,
+      pins.map((p) => (p.address === t.router ? { ...p, code } : p)),
+    ),
+  ])
+    assert.throws(() => reviewPoolReplacement(old, changed, t, code));
+});

@@ -160,7 +160,8 @@ input, select { min-height: 48px; min-width: 0; border: 2px solid var(--line); b
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; } .item { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; } .item .badge { justify-self: start; } .item .kind { grid-row: 2; } .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; } .notes li { grid-template-columns: 1fr; gap: 2px; }
   .lookup { flex-wrap: wrap; } .lookup input { flex: 1 1 100%; } .codecard { padding: 18px; gap: 16px; } .codecard .print { width: 96px; height: 96px; } .digits { font-size: 13px; }
 }
-.home .starts { gap: 22px; }
+.home .starts { gap: 18px; }
+.home .trial-links { display:grid; flex:1; gap:8px; }
 .home .starts .replay { font-weight: 650; text-decoration-thickness: 2px; }
 @media(max-width: 600px) {
   .home .starts .btn.big { font-size: 16px; min-height: 52px; padding-inline: 18px; }

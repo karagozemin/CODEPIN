@@ -7,6 +7,7 @@
     "playground": "node --import tsx playground.e2e.ts",
     "offline": "node --import tsx offline.e2e.ts",
     "app": "node --import tsx app.e2e.ts",
+    "live": "node --import tsx live.e2e.ts",
     "review": "node --import tsx review.e2e.ts"
   },
   "devDependencies": {

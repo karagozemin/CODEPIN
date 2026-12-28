@@ -22,6 +22,18 @@ export interface SendResult {
   diagnostics: string[];
 }
 
+/** A busy preflight queue has not submitted anything. Never wrap sendTransaction. */
+export async function preflight<T>(read: () => Promise<T>, wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))): Promise<T> {
+  for (let n = 0; ; n++) {
+    try { return await read(); }
+    catch (error) {
+      if (n === 4 || (error as { code?: number })?.code !== -32004 ||
+          !/preflight queue full/i.test(String((error as Error).message))) throw error;
+      await wait(500 * 2 ** n);
+    }
+  }
+}
+
 export class Net {
   readonly server: rpc.Server;
   constructor(
@@ -45,7 +57,7 @@ export class Net {
 
   /** Enforcing-mode simulation: the account's real __check_auth runs. */
   async simulate(tx: Transaction, mode: rpc.Api.SimulationAuthMode = "enforce"): Promise<rpc.Api.SimulateTransactionResponse> {
-    return this.server.simulateTransaction(tx, undefined, mode);
+    return preflight(() => this.server.simulateTransaction(tx, undefined, mode));
   }
 
   /**

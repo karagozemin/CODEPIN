@@ -1,8 +1,8 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-const base = "http://localhost:4177/";
-const out = new URL("../docs/review/screens/", import.meta.url);
+const base = `http://localhost:${Number(process.env.PREVIEW_PORT ?? 4177)}/`;
+const out = new URL(process.env.REVIEW_SCREENS ?? "../docs/review/screens/", import.meta.url);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? "chrome" });
 try {

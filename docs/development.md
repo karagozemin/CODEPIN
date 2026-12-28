@@ -17,6 +17,8 @@ The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes i
 
 On a checkout containing the [local review](review/README.md), use `make review` for the no-wallet demo. `make review-json` runs offline after dependency installation. Only `make reproduce-review` compares the new machine record byte for byte and requires CLI 27.0.0. Keep its Wasm separate from the CI build. Browser tests that write screenshots into historical paths should run in a disposable clone.
 
+Use [the Testnet runbook](review/testnet.md) for `make verify-v2`, `make verify-v2-live`, the passkey trial and fresh CLI runs. The read-only commands export JSON to stdout. Keep all new trial outputs outside historical evidence paths.
+
 ## From a fresh clone
 
 ```bash

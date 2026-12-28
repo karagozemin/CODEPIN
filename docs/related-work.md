@@ -26,3 +26,21 @@ Public GitHub search sampled up to 25 README matches per query combining Soroban
 | [Blend Liquidation Fill Guard](https://github.com/davissantos1/blend-liquidation-fill-guard/tree/b79f77c908f8a807f74154378c706233d31063d2) · [`b79f77c9`](https://github.com/davissantos1/blend-liquidation-fill-guard/blob/b79f77c908f8a807f74154378c706233d31063d2/contracts/fill-guard/src/lib.rs) | Protocol-specific auction block and ledger bounds plus position deltas around submit. Source includes extensive test fixtures. | A wallet can compare named SAC balances on the local swap path. Position accounting requires protocol expertise. | Exact boundaries now / protocol adapters later. |
 | [KeyLease](https://github.com/LHorTL/stellar-keylease/tree/d4c7ca438e2ce484535c7c629dd6ed059df4f285) · [`d4c7ca43`](https://github.com/LHorTL/stellar-keylease/blob/d4c7ca438e2ce484535c7c629dd6ed059df4f285/contracts/keylease/src/lib.rs) | Vault leases, revocation and scoped agent payments. README links a wallet-free verifier and video. | CODEPIN adds no guard deposit. Supplier privacy and long-lived budgets are separate needs. | Keep holder data local in support tools / private allowlists later. |
 | [OrbitGuard vault](https://github.com/HyunsikParker/orbit-guard/tree/d775a80cb6494cd31d81d6d642f7538124866dc2) · [`d775a80c`](https://github.com/HyunsikParker/orbit-guard/blob/d775a80cb6494cd31d81d6d642f7538124866dc2/contracts/orbit_guard/src/lib.rs) | Session registration, agent spend and milestone escrow in a treasury contract with a documented CLI setup. | Our OZ route leaves funds with the account. Escrow settlement requires different invariants. | Show the invoice queue's recovery / defer escrow custody. |
+
+## What to keep distinct in the Testnet trial
+
+A second review of the seven requested projects retained the source references above. The [PinLock update](https://github.com/aditi3175/PinLock/compare/bd4c3190e46b87a98a8b8f54005a0617167ce687...ed506234f064e91440c4f54d725b510bcaba9aba) covers README and ignore-file changes. Source comparisons cannot establish adoption or prove that another product lacks a feature.
+
+| Project | Product implication |
+|---|---|
+| Void If Altered | Strong overlap on pins, net balances and developer tooling. Lead with an existing OZ wallet and explicit replacement review. |
+| Lever | A selected fee getter can detect state drift even when the minimum payment is met. A future fee adapter needs a specific ABI, units, trusted implementation, two checkpoints and rollback tests. |
+| Ancla | Explain optional routes and other signer permissions. A wallet developer may require account-wide enforcement. |
+| Linchpin | A hash change alone cannot tell an owner who controls upgrades. Show the provenance boundary. |
+| Fuenzer Lock | Staging a new dependency version is useful to operators. Wallet users need to decide which changes to accept. |
+| Pixelwarden / Tripwire | Persistent permissions for ordinary accounts address users outside the current OZ profile. |
+| PinLock | Neither SAC identity nor the current balance checks constrain future issuer administration. |
+
+**Decision.** Keep the current swap ABI frozen. The fixture quote is an observation. A fee could change while net receipt stays above the signed floor. Converting that into a fee guarantee requires new signed fields, a controlled getter and fresh contract evidence. Avoid generic state evaluation.
+
+**Wallet developer improvement.** [reviewPoolReplacement](../sdk/src/swap.ts) compares a rebuilt pair of nested authorization trees, selected pins and submitted arguments. Only one explicitly named pool hash may change. It rejects a changed receiver or lower payment floor even when both calls would separately simulate. The reviewed materials did not clearly demonstrate this exact constrained replacement workflow. It does not attest the new code or revoke a prior entry.

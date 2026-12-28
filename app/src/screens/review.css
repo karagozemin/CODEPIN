@@ -72,3 +72,13 @@
   .review .route-mark i { width:16px }
   .review h3 { font-size:22px; margin-top:8px }
 }
+.live-swap .sheet { margin-top:20px }
+.live-swap .terms { border-top-left-radius:20px }
+.live-swap aside p,.live-swap aside label { display:block; margin:18px 0; line-height:1.5 }
+.live-swap aside a { color:var(--gold) }
+.live-swap aside button { max-width:100%; white-space:normal; height:auto; padding:14px }
+.live-swap aside input { accent-color:var(--gold); width:18px; height:18px; vertical-align:middle }
+@media(max-width:600px){
+  .review.live-swap header { flex-wrap:wrap }
+  .review.live-swap header>a:nth-child(2) { display:inline-flex }
+}

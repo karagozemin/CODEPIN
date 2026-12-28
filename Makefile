@@ -104,3 +104,10 @@ review-mcp: sdk/node_modules
 reproduce-review: $(WASM)
 	CODEPIN_LOCAL_RECORD="$(CURDIR)/target/review.json" cargo test -p codepin-tests --test swap_review -- --test-threads=1
 	cmp docs/review/swaps.json target/review.json
+
+.PHONY: verify-v2 verify-v2-live
+verify-v2: sdk/node_modules
+	@cd sdk && node --import tsx validation/verify.ts
+
+verify-v2-live: sdk/node_modules
+	@cd sdk && node --import tsx validation/verify.ts --live

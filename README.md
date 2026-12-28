@@ -17,7 +17,9 @@ A wallet can add either check **without replacing its OpenZeppelin account contr
 
 **What changed since I signed?** In this candidate checkout, run `make review` with Node 22.12+ and open [the replay](http://localhost:5175/#/review). First, the router stays unchanged but a new pool trips #4204. Next, unchanged code pays one unit too little. Finally, exact terms settle. Review the replacement or follow invoice 102 and the session key in their separate Testnet records.
 
-[Local swap guard V2](ARCHITECTURE.md#11-local-swap-guard-v2) checks selected versions before and after dispatch and enforces two balance limits. **Local fixtures only.** V2 is unpublished and has no Testnet deployment. The rest of this README describes V1 unless marked otherwise. [Screens](docs/review/screens/) · [Runbook and MCP](docs/review/README.md) · [Offline evidence](docs/test-log.md#clean-checkout-and-reproducibility--28-dec) · [Related work](docs/related-work.md)
+**Try the V2 Testnet experiment.** Open [the passkey trial](http://localhost:5175/#/live) after `make review`. Inspect a route, hold a signature, change the pool and review the replacement. [Swap guard V2](ARCHITECTURE.md#11-swap-guard-v2) checks selected versions before and after dispatch and enforces two balance limits. This separate [temporary deployment](deployments/testnet-experiment.json) uses matching local builds without CI attestation. Use only the disposable test assets.
+
+`make verify-v2` reads the [archived Testnet evidence](docs/test-log.md#v2-disposable-testnet-receipts). `make verify-v2-live` checks it against Horizon and RPC while available. [Reproduce the trials](docs/review/testnet.md) · [Invoice Relay adapter](docs/review/invoice-relay.md). The rest of this README describes V1 unless marked otherwise. [Screens](docs/review/screens/) · [Runbook and MCP](docs/review/README.md) · [Offline evidence](docs/test-log.md#clean-checkout-and-reproducibility--28-dec) · [Related work](docs/related-work.md)
 
 *Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 

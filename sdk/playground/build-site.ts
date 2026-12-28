@@ -9,6 +9,7 @@
  *                                                       "Loading" or lacks any hash/link
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { archive } from "../validation/archive.js";
 import { resolve } from "node:path";
 import { walkthroughHTML, walkthroughTxs, type Treasury } from "./walkthrough.js";
 import "./recorded-view.js"; // defines globalThis.recordedHTML / deployedHTML
@@ -23,6 +24,25 @@ const g = globalThis as unknown as {
 type Recorded = { runs: { id: string; contracts: Record<string, string>; steps: { tx?: string; closedAt?: string }[] }[] };
 type Deployments = Record<"guard" | "pin", { id: string; wasm: string; deployTx: string }>;
 
+function experimentLinks() {
+  const { rows } = archive("swaps");
+  const { receipts } = archive("browser");
+  const link = (label: string, hash: string) => {
+    if (!/^[0-9a-f]{64}$/.test(hash)) throw Error("Invalid transaction ID");
+    return `<a href="https://stellar.expert/explorer/testnet/tx/${hash}">${label} · ${hash.slice(0, 8)}</a>`;
+  };
+  return [
+    link("Pool change", rows.before.receipt.hash),
+    link("Final checkpoint", rows.post.receipt.hash),
+    link("Debit cap", rows.over.receipt.hash),
+    link("Credit floor", rows.short.receipt.hash),
+    link("Exact terms", rows.exact.receipt.hash),
+    link("Fresh approval", rows.fresh.receipt.hash),
+    link("Held passkey swap", receipts[1].hash),
+    link("Replacement passkey swap", receipts[2].hash),
+  ];
+}
+
 export function renderSite() {
   const recorded = JSON.parse(readFileSync(here("./recorded.json"), "utf8")) as Recorded;
   const deployments = JSON.parse(readFileSync(here("../../deployments/testnet.json"), "utf8")) as Deployments;
@@ -30,6 +50,7 @@ export function renderSite() {
   const template = readFileSync(here("./recorded.html"), "utf8");
   for (const m of ["<!--WALKTHROUGH-->", "<!--DEPLOYED-->", "<!--RECORDED-->"]) if (!template.includes(m)) throw new Error(`template lacks ${m}`);
   const html = template
+    .replace("<!--V2-->", experimentLinks().join(" · "))
     .replace("<!--WALKTHROUGH-->", walkthroughHTML(treasury, recorded.runs.find((r) => r.id === "D2.31")!.steps))
     .replace("<!--DEPLOYED-->", g.deployedHTML(deployments, REPO))
     .replace("<!--RECORDED-->", g.recordedHTML(recorded, { blob: `https://github.com/${REPO}/blob/main/`, fullHash: true }));
@@ -42,6 +63,7 @@ export function checkSite(html: string, recorded: Recorded, deployments: Deploym
   if (/Loading/i.test(html)) problems.push('contains "Loading"');
   if (/<!--(WALKTHROUGH|DEPLOYED|RECORDED)-->/.test(html)) problems.push("unfilled template marker");
   const need = (s: string, what: string) => { if (!html.includes(s)) problems.push(`missing ${what}: ${s}`); };
+  for (const link of experimentLinks()) need(link, "V2 experiment link");
   for (const r of recorded.runs) {
     need(`${r.id}:`, "run heading");
     for (const id of Object.values(r.contracts)) need(`https://stellar.expert/explorer/testnet/contract/${id}`, "contract link");

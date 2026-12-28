@@ -1,6 +1,6 @@
 # Review a pending Stellar approval
 
-This candidate contains a local V2 experiment and a reader for historical V1 evidence. No wallet, public write, key export or live RPC is required. Use Node 22.12+ and npm in the candidate checkout. The first install needs the registry. The release archive and local branch contain this work. Public main may still be V1.
+The recorded walkthrough needs no wallet, public write, key export or live RPC. The separate [V2 Testnet experiment](testnet.md) uses disposable assets and passkeys. [Independent Invoice Relay trial](invoice-relay.md). Use Node 22.12+ and npm in the candidate checkout. The first install needs the registry. The release archive and local branch contain this work. Public main may still be V1.
 
 ```sh
 make review
@@ -27,7 +27,7 @@ The first command compares two raw entry byte arrays, checks Testnet envelope ha
 | Session | [Kit run](../evidence/testnet-2026-12-28-xdr.json) at 6476687, 6476691 and 6476692. The account's configured rule checks the direct router during authorization. [Owner and session signing](../../examples/smart-account-kit/run.ts). |
 | Invoice | [Held and fresh envelopes](invoice.json) with failure diagnostics. [External receipt and balance observations](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/docs/test-log.md#payment-outcomes). The historical invoice has settled. |
 | Local swaps | [Host generator](../../tests/tests/swap_review.rs), [signed entries](swaps.json) and [decoder](../../sdk/src/swap.ts). Balance arrays are owner IN, receiver OUT, pool IN, pool OUT in base units. Cases are isolated host worlds. Fresh first rejects the stale entry in its own world. |
-| Discovery | [Proposal adapter](../../sdk/review/example.ts) and [controlled RPC test](../../sdk/test/swap-review.test.ts). Actual host swaps use explicit fixture pins. No live discovery claim. |
+| Discovery | [Proposal adapter](../../sdk/review/example.ts) and [controlled RPC test](../../sdk/test/swap-review.test.ts). Host swaps use explicit fixture pins. The [Testnet runner](../../sdk/validation/route.ts) separately compares simulated and selected versions. |
 
 The [video](https://youtu.be/P-vSbpMqh3o) uses ledgers 6476958, 6476962, 6476966 and 6476993. Separate evidence covers the treasury's 100 base units of IN, the final browser run beginning at 6477659, SDK trials and the invoice. Testnet archives are historical observations. Check current availability using `make verify-onchain` and [verify the build](../verification.md) separately.
 
@@ -51,6 +51,10 @@ Run `cd sdk && npm ci && node --import tsx review/client.ts`. The maintained MCP
 - `inspect_approval` validates a public local sample's entry against the fixed test profile. It never consumes keys or retrieves account state.
 
 No signing, broadcasting, URL fetching or file access tools. Use only the supplied public fixture data. The stdio buffer is limited to 64 KiB and XDR input to 16,384 characters. These are read-only support tools. A comparison cannot prove settlement or authorize a retry.
+
+## Candidate materials
+
+[Wallet and network verification](testnet.md) · [Invoice Relay evaluation](invoice-relay.md)
 
 ## Browser checks
 
@@ -83,4 +87,4 @@ test "$(stellar contract info hash --contract-id "$id" --network testnet)" = "$h
 printf '%s %s\n' "$id" "$hash"
 ```
 
-This procedure is pending. Never upload local unsafe fixture contracts as product contracts. A separate Testnet demonstration still needs controlled disposable resources, a compatible router and pool, signed route replay, refusal diagnostics, fee data and a separate manifest containing IDs, attestation, transaction links, ledgers and verifier outputs. Do not infer V2 coverage from V1. Recheck [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1), independent review and the official countdown before any release.
+This procedure is pending. Never upload local unsafe fixture contracts as product contracts. Repeat the [disposable Testnet protocol](testnet.md) against the newly attested artifact and retain a distinct manifest with CI provenance. The current experiment cannot satisfy that gate. Do not infer V2 coverage from V1. Recheck [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1), independent review and the official countdown before any release.

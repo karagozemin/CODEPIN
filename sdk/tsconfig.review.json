@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": "..", "resolveJsonModule": true, "noEmit": true },
-  "include": ["review/*.ts","scripts/review-evidence.ts","test/*review*.test.ts"]
+  "include": ["review/*.ts","validation/*.ts","scripts/review-evidence.ts","test/*review*.test.ts"]
 }

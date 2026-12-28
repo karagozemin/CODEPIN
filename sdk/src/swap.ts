@@ -53,7 +53,8 @@ export function swapRoute(t: SwapTerms) {
   if (!StrKey.isValidEd25519PublicKey(receiver)) contract(receiver);
   if (new Set([guard, router, pool, input, output]).size !== 5 || [owner, receiver].includes(guard))
     throw new Error("Conflicting route addresses");
-  if (![amount, t.maxDebit, t.minCredit].every((n) => units(n) > 0n)) throw new Error("Positive amounts required");
+  if (![amount, t.maxDebit, t.minCredit].every((n) => units(n) > 0n))
+    throw new Error("Positive amounts required");
   const args = [addr(owner), addr(receiver), addr(pool), addr(input), addr(output), i128(units(amount))];
   const pull = contractFn(input, "transfer", [addr(owner), addr(pool), i128(units(amount))]);
   return { contract: router, fn: "swap", args, invocation: contractFn(router, "swap", args, [pull]) };
@@ -113,13 +114,21 @@ export function decodeSwap(encoded: string, account: ReviewAccount): SwapApprova
     throw new Error("Invalid credential input");
   const entry = xdr.SorobanAuthorizationEntry.fromXDR(encoded, "base64");
   const root = entry.rootInvocation;
-  if (entry.toXDR("base64") !== encoded || !("address" in entry.credentials) || !("contractFn" in root.function))
+  if (
+    entry.toXDR("base64") !== encoded ||
+    !("address" in entry.credentials) ||
+    !("contractFn" in root.function)
+  )
     throw new Error("Unsupported authorization");
   const c = entry.credentials.address;
   const call = root.function.contractFn;
   const [owner, router, m, list] = call.args.map((v) => scValToNative(v));
   const guard = Address.fromScAddress(call.contractAddress).toString();
-  if (guard !== account.guard || owner !== account.owner || Address.fromScAddress(c.address).toString() !== owner)
+  if (
+    guard !== account.guard ||
+    owner !== account.owner ||
+    Address.fromScAddress(c.address).toString() !== owner
+  )
     throw new Error("Unexpected account or guard");
   const pins: VersionPin[] = list.map(([address, [kind, bytes]]: [string, [string, Uint8Array]]) => ({
     address,
@@ -138,7 +147,8 @@ export function decodeSwap(encoded: string, account: ReviewAccount): SwapApprova
     minCredit: String(m.min_credit),
   };
   const built = swapV2(t, pins);
-  if (built.invocation.toXDR("base64") !== root.toXDR("base64")) throw new Error("Unexpected authorized tree");
+  if (built.invocation.toXDR("base64") !== root.toXDR("base64"))
+    throw new Error("Unexpected authorized tree");
   const nonce = c.nonce.toString(),
     expiry = c.signatureExpirationLedger;
   const ids = Array<number>(built.contexts).fill(account.rule);
@@ -176,7 +186,8 @@ export function compareSwap(approval: SwapApproval, observed: Observation) {
       Object.keys(snapshot).length !== approval.pins.length ||
       approval.pins.some(
         (p) =>
-          !Object.hasOwn(snapshot, p.address) || (snapshot[p.address] !== "sac" && !digest(snapshot[p.address])),
+          !Object.hasOwn(snapshot, p.address) ||
+          (snapshot[p.address] !== "sac" && !digest(snapshot[p.address])),
       )
     )
       throw new Error("Missing, ambiguous or unsupported snapshot");
@@ -215,4 +226,39 @@ export function compareSwap(approval: SwapApproval, observed: Observation) {
           ? "Reconcile the transaction before retrying"
           : "Review terms and request a fresh signature",
   };
+}
+
+/** Wallet review helper. Allow one explicitly named pool migration only.
+ * Rebuild both trees to bind the comparison to exactly what will be signed.
+ * The caller separately checks the network and obtains fresh owner consent.
+ */
+export function reviewPoolReplacement(
+  original: ReturnType<typeof swapV2>,
+  next: ReturnType<typeof swapV2>,
+  terms: SwapTerms,
+  expectedPoolCode: string,
+) {
+  const old = original.selected.find((p) => p.address === terms.pool);
+  if (!old || old.code === expectedPoolCode) throw new Error("Expected a new pool version");
+  const proposed = original.selected.map((p) =>
+    p.address === terms.pool ? { address: terms.pool, code: expectedPoolCode } : p,
+  );
+  const sameTree = (a: typeof original, pins: VersionPin[]) => {
+    const rebuilt = swapV2(terms, pins);
+    return (
+      a.contract === rebuilt.contract &&
+      a.fn === rebuilt.fn &&
+      a.contexts === rebuilt.contexts &&
+      a.args.length === rebuilt.args.length &&
+      a.args.every((v, i) => v.toXDR("base64") === rebuilt.args[i].toXDR("base64")) &&
+      a.invocation.toXDR("base64") === rebuilt.invocation.toXDR("base64") &&
+      a.selected.length === rebuilt.selected.length &&
+      a.selected.every(
+        (p, i) => p.address === rebuilt.selected[i].address && p.code === rebuilt.selected[i].code,
+      )
+    );
+  };
+  if (!sameTree(original, original.selected) || !sameTree(next, proposed))
+    throw new Error("Replacement changes more than the reviewed pool version");
+  return { address: terms.pool, previous: old.code, replacement: expectedPoolCode };
 }

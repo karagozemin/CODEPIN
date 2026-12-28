@@ -13,7 +13,7 @@ Both are deployed on **Stellar Testnet only** and are unaudited. [Deployment rec
 | How to integrate | [SDK and signing](#sdk-and-integration) · [Failure semantics](#failure-semantics) · [Cost](#what-the-guard-costs) · [Web app](#9-web-app) |
 | How to challenge a claim | [Invariants](#6-invariants) · [Limitations](#7-known-limitations) · [Build provenance](#8-build-provenance) · [Alternatives](#10-alternatives-and-related-work) |
 
-**Scope.** Sections 1–10 describe V1. [Section 11](#11-local-swap-guard-v2) covers the local candidate, with a separate ABI, guard address and evidence set.
+**Scope.** Sections 1–10 describe V1. [Section 11](#11-swap-guard-v2) covers the experimental candidate, with a separate ABI, guard address and evidence set.
 
 ## 1. Problem and threat model
 
@@ -412,7 +412,7 @@ These questions remain open. Reading an executable during a direct target's `req
 
 [Kit #51](https://github.com/stellar/smart-account-kit/issues/51) and [OpenZeppelin #1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028) ask about session signing and policy placement. [Clear-signing descriptors](https://github.com/orgs/stellar/discussions/2026) are a separate design direction. Mainnet use would require further review and an audit.
 
-## 11. Local swap guard V2
+## 11. Swap guard V2
 
 [SwapGuard](contracts/codepin-swap/src/lib.rs) is a separate stateless contract. A signer can demand that a particular pool remains unchanged even when a router is unchanged. The receiver can differ from the paying account. This choice addresses a narrower problem than a general intent engine. The contract supports one swap ABI, two distinct Stellar Asset Contracts (SACs) and a fixed transfer subtree in the [SDK profile](sdk/src/swap.ts). It has no owner, storage, upgrade function or asset-management interface. As with V1, deploy directly from trusted Wasm, never through an external reference, and grant it no assets, allowances or permissions.
 
@@ -440,7 +440,15 @@ sequenceDiagram
   G-->>W: Return or abort atomically
 ```
 
-The diagram specifies the integration. [Discovery](sdk/src/discovery.ts) has controlled RPC tests. [Execution](tests/tests/swap_review.rs) runs separately on the local host with real signed entries. The browser replays the records. No end-to-end V2 Testnet transaction or V2 passkey, session, external sponsor or threshold integration is claimed.
+The [host tests](tests/tests/swap_review.rs) produce the recorded walkthrough at `/#/review`. The [interactive route](app/src/screens/LiveSwap.tsx) at `/#/live` uses the [disposable Testnet configuration](deployments/testnet-experiment.json). It shares [route construction](sdk/validation/route.ts) with the CLI. Each trial deploys its own router and pool, creates two assets and funds them. The wallet trusts a configured guard hash and verifies the Testnet passphrase. There is no attestation for this temporary deployment.
+
+[Discovery](sdk/src/discovery.ts) reads address or addressV2 identity in recording mode. The wallet builds its own credentials. Candidate instance reads run concurrently and retain footprint order. Crossing a ledger invalidates the observation. The client can repeat discovery and back off on a busy simulation queue. Submission has no automatic retry. The explicit selection and exact auth tree remain necessary even if simulation succeeds.
+
+**Approval lifetime.** The browser signs through Smart Account Kit and holds an enforcing-mode transaction in memory. Another Testnet key pays for the transaction. Both keys belong to the same local trial. The browser shows a hash before sending, stops on uncertain settlement and requires an attributed guard refusal, unchanged wallet balances and new consent before signing a replacement. The replacement helper rebuilds both trees and limits changes to the reviewed pool hash. It cannot revoke the old entry or prove that replacement code is safe.
+
+**Testnet transport.** Smart Account Kit owns browser wallet deployment and its creation verification. For the candidate browser's rule changes, Kit signs the administrative request. The shared network client re-simulates the same function and signed entries in enforce mode and submits with the disposable payer. Its inclusion bid is 1,000,000 Testnet stroops, separate from resource costs. Actual charges come from the ledger. The published V1 application and contracts are unchanged.
+
+**Wallet boundary.** The [compatibility runner](sdk/validation/wallets.ts) uses a threshold account and three expiring CallContract rules. The latter bind guard, router and token contexts to a session key with token policies. Other allowed calls can skip the guard. This path does not install Session Pin. The single-key CLI decoder does not validate Kit or threshold credentials. The [verification log](docs/test-log.md#v2-disposable-testnet-receipts) identifies the exact combinations and their controls.
 
 1. [Simulate](https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive) a single proposed router operation using record mode. The SDK accepts one address credential with a matching root. During selection it reconstructs the entire route authorization, including the input transfer, and compares its XDR and authorizer. A footprint lists possible ledger accesses. It cannot establish invocation order, hidden branches, actual transfers or future state.
 2. Inspect contract instance keys in both footprint halves, up to 256 ledger keys and 32 distinct instances. Reject duplicate instance keys. Read each instance with Stellar SDK 17.4.0. Direct Wasm supplies a digest, a SAC supplies its built-in kind, and an external reference resolves through the owner's executable tag via `getExternalRefWasmHash`. Failed reads remain unresolved. Abort on an observed ledger advance. These RPC reads require an honest server and are not an atomic snapshot. A large footprint can require a retry. Contract code keys alone can't establish an address-to-version mapping.
