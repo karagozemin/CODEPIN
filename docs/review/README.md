@@ -17,6 +17,8 @@ make reproduce-review
 make test
 ```
 
+Only the first two commands need Node alone. For the full regression suite start with `make test` at the repository root. Running `npm test` directly in sdk/ on a fresh extraction skips the Wasm build required by three existing spec tests.
+
 The first command compares two raw entry byte arrays, checks Testnet envelope hashes against transaction IDs, re-derives [the read model](records.json), checks [the host fixture digest](swaps.sha256), verifies signed V2 trees and produces per-case comparisons and costs. It fails on inconsistent or missing inputs. A checksum detects drift. The checkout itself must be trusted. The CLI 27.0.0 reproduction rebuilds from source when needed and compares host-generated JSON including costs. Run `make build` first if artifacts from a different CLI are present. See [prerequisites](../development.md) and [the run log](../test-log.md#clean-checkout-and-reproducibility--28-dec).
 
 | Layer | Source and verification boundary |
