@@ -82,3 +82,13 @@
   .review.live-swap header { flex-wrap:wrap }
   .review.live-swap header>a:nth-child(2) { display:inline-flex }
 }
+.review .ledger-story { margin:0 0 36px }
+.ledger-story ol { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0; list-style:none }
+.ledger-story li { display:grid; gap:8px; padding:18px; background:#f0f3f5; border-radius:12px; font-size:14px }
+.ledger-story li:nth-child(2) { background:var(--gold-soft) }
+.ledger-story strong { font-size:clamp(17px,2vw,23px); line-height:1.2 }
+.ledger-story dd { margin-left:0 }
+@media(max-width:740px){
+  .ledger-story ol { grid-template-columns:1fr }
+  .ledger-story li { padding:12px; gap:4px }
+}

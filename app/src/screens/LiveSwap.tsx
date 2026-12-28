@@ -173,8 +173,8 @@ export default function LiveSwap() {
           {!t ? (
             <>
               <p>
-                Use a passkey to hold a swap, change the pool’s code, then decide whether to sign again. Only
-                disposable test assets move.
+                Use a passkey to hold a swap, change the pool’s code, then decide whether to sign again. Starting the trial
+                sends public Testnet transactions and uses disposable assets. Failed transactions can cost fees.
               </p>
               <p>
                 {getState().account

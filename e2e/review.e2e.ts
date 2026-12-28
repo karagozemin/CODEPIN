@@ -33,6 +33,18 @@ try {
     await page.keyboard.press("Enter");
     await page.locator(".loading").waitFor();
     await page.getByText("Pool code changed").waitFor();
+    await page.reload();
+    const story = page.getByRole("region", { name: "Recorded Testnet transactions" });
+    await story.getByText("100 IN → 201 OUT").waitFor();
+    await story.locator("summary").click();
+    assert.equal(await story.locator('a[href^="https://stellar.expert/explorer/testnet/tx/"]').count(), 8);
+    const url = await story.getByText("Receipt JSON").getAttribute("href");
+    assert(url);
+    const data = await page.evaluate(async path => (await fetch(path)).json(), url);
+    assert.equal(Object.keys(data.receipts).length, 16);
+    assert.equal(data.receipts.before.guardError, 4204);
+    for (const value of [data.routerHash, data.originalHash, data.replacementHash])
+      assert((await story.innerText()).includes(value));
     await snap("review", true);
     await page.getByText("Review replacement ↓").click();
     const button = page.getByText("Replay fresh approval");
@@ -63,6 +75,12 @@ try {
     }
     await page.getByText("Return to the pool case").click();
     await page.getByText("Pool code changed").waitFor();
+    await page.goto(base + "#/live");
+    await page.reload();
+    await page.getByText(/Starting the trial sends public Testnet transactions/).waitFor();
+    await snap("opt-in");
+    await page.getByText("Watch replay").click();
+    await story.waitFor();
     await page.goto(base + "#/approvals");
     await page.getByText("No wallet yet").waitFor();
     await page.goto(base + "#/contracts");

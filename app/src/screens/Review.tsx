@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cases, records, review, type Scenario } from "../../../sdk/review/model";
 import { EXPLORER, EVIDENCE_URL, REPO_URL } from "../lib/constants";
 import { Logo } from "../ui/Logo";
+import trial from "../../../docs/review/v2.json";
+import evidenceUrl from "../../../docs/review/v2.json?url";
 import "./review.css";
 
 const short = (v: string) => (v.length > 19 ? v.slice(0, 7) + "…" + v.slice(-5) : v);
@@ -283,7 +285,7 @@ function Archive({ id }: { id: string }) {
           </p>
           {stock.transactions.map((t) => (
             <p key={t.hash}>
-              {proof(t, t.success ? "New envelope succeeded" : "Original failed")} · {t.bytes} bytes
+              {proof(t, t.success ? "New envelope succeeded" : "Original failed")} · {t.bytes} authorization entry bytes
               <br />
               <span className="mono">SHA-256 · {t.sha256}</span>
             </p>
@@ -293,6 +295,50 @@ function Archive({ id }: { id: string }) {
           </p>
         </>
       )}
+    </section>
+  );
+}
+
+function TestnetReceipts() {
+  const { exact, before, fresh, post, over, short: low } = trial.receipts;
+  const link = (hash: string, label: string) => (
+    <a href={EXPLORER + "/tx/" + hash} target="_blank" rel="noreferrer">{label}</a>
+  );
+  return (
+    <section className="paper ledger-story" aria-label="Recorded Testnet transactions">
+      <div className="kicker">Stellar Testnet · Recorded V2 trial · Read only</div>
+      <h2>Same router. Different pool code.</h2>
+      <p>The new pool offered more. Would the old approval still work?</p>
+      <ol>
+        <li>{link(exact.hash, "Original approval")}<strong>100 IN → 200 OUT</strong>Ledger {exact.ledger}</li>
+        <li>{link(before.hash, "Old approval")}<strong>Refused · #{before.guardError}</strong>Ledger {before.ledger}</li>
+        <li>{link(fresh.hash, "Fresh approval")}<strong>100 IN → 201 OUT</strong>Ledger {fresh.ledger}</li>
+      </ol>
+      <p>
+        The {link(trial.setup.upgrade, "pool upgrade")} changed one signed version. The old approval moved
+        no tokens. The replacement used a new nonce and the new pool hash. Amounts are base units.
+        The relayer paid XLM fees on all three attempts.
+      </p>
+      <details>
+        <summary>Compare signed versions and guard diagnostics</summary>
+        <dl>
+          <dt>Router · same address and Wasm throughout</dt><dd>{trial.router}<br />{trial.routerHash}</dd>
+          <dt>Pool · same address</dt><dd>{trial.pool}</dd>
+          <dt>Original and refused approvals</dt><dd>{trial.originalHash}</dd>
+          <dt>Fresh approval</dt><dd>{trial.replacementHash}</dd>
+        </dl>
+        <p>
+          First guard errors from archived RPC diagnostic events · {link(before.hash, "#4204 before dispatch")}
+          {" · "}{link(post.hash, "#4205 after dispatch")} · {link(over.hash, "#4206 debit above cap")}
+          {" · "}{link(low.hash, "#4207 credit below floor")}. Horizon reports the outcome and fee.
+        </p>
+        <p>Controlled fixtures with selected dependencies only. The experiment used a local build.</p>
+      </details>
+      <p className="note">
+        <a href={evidenceUrl}>Receipt JSON</a> ·{" "}
+        <a href={REPO_URL + "/blob/rc/testnet-validation/docs/test-log.md#v2-disposable-testnet-receipts"}>Diagnostic archive</a>
+        {" · "}No wallet, login or transaction required for replay.
+      </p>
     </section>
   );
 }
@@ -323,6 +369,7 @@ export default function Review({ id }: { id: string }) {
         </a>
       </header>
       <h1>What changed since I signed?</h1>
+      {id === "before" && <TestnetReceipts />}
       <nav className="archives" aria-label="Review examples">
         {[
           ["before", "Local swap"],
@@ -341,7 +388,7 @@ export default function Review({ id }: { id: string }) {
       </nav>
       {view}
       <footer>
-        No wallet required · <a href={REPO_URL}>Source</a> · Verify offline with <code>make review-json</code>
+        No wallet required · <a href={REPO_URL + "/tree/rc/testnet-validation"}>RC source</a> · Verify offline with <code>make review-json</code>
       </footer>
     </main>
   );

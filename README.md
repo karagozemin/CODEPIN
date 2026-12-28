@@ -15,11 +15,21 @@ A wallet can add either check **without replacing its OpenZeppelin account contr
 
 **30 seconds, no wallet** · [Replay the recorded V1 treasury swap](https://karagozemin.github.io/CODEPIN/#walkthrough) or [try V1 on Testnet](https://codepin-app.vercel.app/). The [2:12 video](https://youtu.be/P-vSbpMqh3o) shows V1.
 
-**What changed since I signed?** In this candidate checkout, run `make review` with Node 22.12+ and open [the replay](http://localhost:5175/#/review). First, the router stays unchanged but a new pool trips #4204. Next, unchanged code pays one unit too little. Finally, exact terms settle. Review the replacement or follow invoice 102 and the session key in their separate Testnet records.
+### V2 candidate · What if the router stays exactly the same, but the pool it calls changes?
 
-**Try the V2 Testnet experiment.** Open [the passkey trial](http://localhost:5175/#/live) after `make review`. Inspect a route, hold a signature, change the pool and review the replacement. [Swap guard V2](ARCHITECTURE.md#11-swap-guard-v2) checks selected versions before and after dispatch and enforces two balance limits. This separate [temporary deployment](deployments/testnet-experiment.json) uses matching local builds without CI attestation. Use only the disposable test assets.
+[Read the three Testnet receipts](docs/review/testnet.md) · [Downloadable JSON](docs/review/v2.json) · [Guard diagnostics and balances](docs/test-log.md#v2-disposable-testnet-receipts)
 
-`make verify-v2` reads the [archived Testnet evidence](docs/test-log.md#v2-disposable-testnet-receipts). `make verify-v2-live` checks it against Horizon and RPC while available. [Reproduce the trials](docs/review/testnet.md) · [Invoice Relay adapter](docs/review/invoice-relay.md). The rest of this README describes V1 unless marked otherwise. [Screens](docs/review/screens/) · [Runbook and MCP](docs/review/README.md) · [Offline evidence](docs/test-log.md#clean-checkout-and-reproducibility--28-dec) · [Related work](docs/related-work.md)
+| Approval | What happened to the wallet |
+|---|---|
+| [Original pool · 6490048](https://stellar.expert/explorer/testnet/tx/4661a95d7b553a39d292fe94aa626a4ee4d65cfd99c1eb732961a71eea79ae18) | Spent 100 IN and received 200 OUT |
+| [Old approval · 6490058](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) | Guard refused with #4204. Neither token moved |
+| [New approval · 6490061](https://stellar.expert/explorer/testnet/tx/77894674b5ae8d0bd1ead65fb717a03ea7df20936d7958c2a922b72d74e1cf80) | Spent 100 IN and received 201 OUT |
+
+The [pool upgrade](https://stellar.expert/explorer/testnet/tx/17697b0f9a629523a69e09592d47a8c454972876c36f062fbe53f69855ce90cc) offered a better return. The old approval still named the original pool code. A new signature accepted the replacement under the same limits. Amounts are token base units. The relayer paid separate XLM fees.
+
+**Review without a wallet.** Read the linked records directly or run `make review` with Node 22.12+ and open `/#/review` on the printed origin. The interactive local examples are labeled separately. After dependency installation, `make verify-v2` checks the archive offline. Use `make verify-v2-live` for read-only Horizon and RPC checks while history remains available.
+
+**Optional Testnet writes.** Starting the trial on `/#/live` creates disposable assets and sends public transactions. This [temporary guard](deployments/testnet-experiment.json) was deployed from two matching local builds. The [V2 check](ARCHITECTURE.md#11-swap-guard-v2) covers selected versions and two net balance limits. The published SDK, app, video and rest of this README refer to V1 unless labeled. [Review guide](docs/review/README.md) · [Invoice Relay exercise](docs/review/invoice-relay.md) · [Related work](docs/related-work.md)
 
 *Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 
@@ -80,7 +90,7 @@ Use Git, Make and Node.js 22.12+ with npm.
 git clone --depth 1 https://github.com/karagozemin/CODEPIN.git && cd CODEPIN && make app
 ```
 
-The command installs dependencies and starts [localhost:5175](http://localhost:5175/). You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
+The command installs dependencies and starts the local server on port 5175. You need no environment variables, funded wallet or Rust toolchain. A [fresh clone](docs/test-log.md#readme-and-architecture-checks) took about a minute to serve the page. [Network and cache conditions](docs/test-log.md#local-build-and-browser) affect startup.
 
 Create a passkey, pin the router, sign both swaps and replace the code. The browser uses Testnet and Friendbot. Keep the same browser and host throughout.
 

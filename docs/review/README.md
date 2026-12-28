@@ -1,12 +1,12 @@
 # Review a pending Stellar approval
 
-The recorded walkthrough needs no wallet, public write, key export or live RPC. The separate [V2 Testnet experiment](testnet.md) uses disposable assets and passkeys. [Independent Invoice Relay trial](invoice-relay.md). Use Node 22.12+ and npm in the candidate checkout. The first install needs the registry. The release archive and local branch contain this work. Public main may still be V1.
+The recorded walkthrough needs no wallet, public write, key export or live RPC. The separate [V2 Testnet experiment](testnet.md) uses disposable assets and passkeys. [Invoice Relay developer exercise](invoice-relay.md). Use Node 22.12+ and npm in the candidate checkout. The first install needs the registry. The release archive and local branch contain this work. Public main may still be V1.
 
 ```sh
 make review
 ```
 
-Open [the review](http://localhost:5175/#/review). Pick **Pool upgrade**, **Low payout**, then **Exact match**. Click **Review replacement**, inspect the term comparison, check the acknowledgment and replay the fresh approval. The check box controls a replay. No browser signature or transfer occurs. Try [Invoice 102](http://localhost:5175/#/review/invoice), [Session Pin](http://localhost:5175/#/review/session) and [Retry](http://localhost:5175/#/review/stock) for separate Testnet records. The original [treasury walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) needs no installation.
+Open the review at `/#/review`. Pick **Pool upgrade**, **Low payout**, then **Exact match**. Click **Review replacement**, inspect the term comparison, check the acknowledgment and replay the fresh approval. The check box controls a replay. No browser signature or transfer occurs. Try Invoice 102 at `/#/review/invoice`, Session Pin at `/#/review/session` and Retry at `/#/review/stock` for separate Testnet records. The original [treasury walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) needs no installation.
 
 ## Verify independently
 
