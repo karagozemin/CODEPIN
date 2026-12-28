@@ -1,10 +1,19 @@
 # <a id="codepin"></a><img src="app/public/logo.png" width="40" alt=""> CODEPIN
 
+[![CI status on main](https://img.shields.io/github/actions/workflow/status/karagozemin/CODEPIN/ci.yml?branch=main&label=CI)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
+[![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
+
 **Pin your signature to the exact contract code you approve.**
 
 A treasury is collecting signatures for a swap. Halfway through, someone upgrades the router at the same address. The new code can use the approved transfer to take the input and pay nothing back.
 
 CODEPIN lets a Stellar wallet bind a separately signed approval to the router's Wasm hash, a fingerprint of its code. On Soroban, **Route Guard** checks that hash just before it calls the router. For recurring permissions, **Session Pin** checks an allowlist on an OpenZeppelin smart account.
+
+A wallet can add either check **without replacing its OpenZeppelin account contract.**
+
+*Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail).*
 
 [**Try the app**](https://codepin-app.vercel.app/) · [Watch the demo](https://youtu.be/P-vSbpMqh3o) · [Walkthrough without a passkey](https://karagozemin.github.io/CODEPIN/#walkthrough) · [Evidence](https://karagozemin.github.io/CODEPIN/) · [npm](https://www.npmjs.com/package/codepin-sdk) · [GitHub](https://github.com/karagozemin/CODEPIN)
 
@@ -148,7 +157,7 @@ The [Smart Account Kit example](examples/smart-account-kit) uses a passkey for t
 
 ## What CODEPIN contributes
 
-A wallet can add either check without replacing its OpenZeppelin account contract. The [R2 and R3 experiments](ARCHITECTURE.md#2-why-the-check-runs-on-the-caller-side) explain the placement. Code already running can change the hash an account sees during authorization. CODEPIN reads the executable **before entering the target**.
+CODEPIN reads the executable **before entering the target**. The [R2 and R3 experiments](ARCHITECTURE.md#2-why-the-check-runs-on-the-caller-side) show why this matters. Code already running can change the hash an account sees during authorization.
 
 [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) provides that lookup. For [CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md) shared executables, the host returns the resolved Wasm hash. [Related implementations](ARCHITECTURE.md#comparing-stellar-implementations) make different choices about who pins code and which dependencies to check.
 
