@@ -1881,3 +1881,7 @@ One successful local sample per guard, identical router/pool, two Stellar Asset 
 ### V2 SDK · local 28 Dec
 
 `cd sdk && node --import tsx --test test/swap-review.test.ts` passed 5/5. Reconstructed the Rust authorization, verified the OZ digest and tested mismatched trust inputs, amounts, selection and snapshots. Discovery used actual XDR ledger key constructors and controlled RPC responses including an external reference. No live V2 simulation. Corrected a mock's TypeScript interface and ran `npx tsc -p tsconfig.review.json` successfully.
+
+### Offline tools · local 28 Dec
+
+`cd sdk && npm run typecheck && npm test` passed 60 SDK tests including a real MCP client/server over stdio. [Client transcript](review/client.json) records the initialize result, tool names and actual call data. Three invalid requests were also asserted. `node --import tsx review/verify.ts` regenerated the read model, compared the archive inputs and checked signed local swaps successfully. The tool's comparison of user-supplied balances is advisory.

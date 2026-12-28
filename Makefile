@@ -87,3 +87,20 @@ demo-cli: sdk/node_modules $(WASM)
 
 clean:
 	cargo clean
+
+.PHONY: review review-json review-mcp reproduce-review
+review: sdk/node_modules
+	@cd sdk && node --import tsx review/verify.ts >/dev/null
+	@echo 'Open http://localhost:5175/#/review'
+	$(MAKE) app
+
+review-json: sdk/node_modules
+	@cd sdk && node --import tsx review/verify.ts
+
+review-mcp: sdk/node_modules
+	@cd sdk && node --import tsx review/client.ts
+
+# CLI 27 local fixtures only. Does not replace the committed run.
+reproduce-review: $(WASM)
+	CODEPIN_LOCAL_RECORD="$(CURDIR)/target/review.json" cargo test -p codepin-tests --test swap_review -- --test-threads=1
+	cmp docs/review/swaps.json target/review.json
