@@ -1,6 +1,6 @@
 # <a id="codepin"></a><img src="app/public/logo.png" width="40" alt=""> CODEPIN
 
-**Pin your signature to the exact contract code you approve.**
+**Protect a Stellar approval between signing and execution.**
 
 [![CI status on main](https://img.shields.io/github/actions/workflow/status/karagozemin/CODEPIN/ci.yml?branch=main&label=CI)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
@@ -12,6 +12,12 @@ You sign a swap. While your treasury waits for a second signature, someone upgra
 CODEPIN lets Stellar wallets include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
 
 A wallet can add either check **without replacing its OpenZeppelin account contract.**
+
+**30 seconds, no wallet** · [Replay the recorded V1 treasury swap](https://karagozemin.github.io/CODEPIN/#walkthrough) or [try V1 on Testnet](https://codepin-app.vercel.app/). The [2:12 video](https://youtu.be/P-vSbpMqh3o) shows V1.
+
+**What changed since I signed?** In this candidate checkout, run `make review` with Node 22.12+ and open [the replay](http://localhost:5175/#/review). First, the router stays unchanged but a new pool trips #4204. Next, unchanged code pays one unit too little. Finally, exact terms settle. Review the replacement or follow invoice 102 and the session key in their separate Testnet records.
+
+[Local swap guard V2](ARCHITECTURE.md#11-local-swap-guard-v2) checks selected versions before and after dispatch and enforces two balance limits. **Local fixtures only.** V2 is unpublished and has no Testnet deployment. The rest of this README describes V1 unless marked otherwise. [Screens](docs/review/screens/) · [Runbook and MCP](docs/review/README.md) · [Offline evidence](docs/test-log.md#clean-checkout-and-reproducibility--28-dec) · [Related work](docs/related-work.md)
 
 *Built during [Stellar Hacks: Full Orbit 2026](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)* · **Testnet only · Unaudited**
 

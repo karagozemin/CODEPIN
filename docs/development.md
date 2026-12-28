@@ -13,6 +13,10 @@ How to build, test and run CODEPIN, and why its tools are pinned. Testnet only.
 
 The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes its own version into each Wasm, so a local build matches the deployed contracts only with stellar-cli 30.0.1 and the CI's `--meta` flag: `make verify-build` does exactly that (see [`verification.md`](verification.md#rebuild-the-code-and-compare-it-with-the-chain)).
 
+## Candidate review
+
+On a checkout containing the [local review](review/README.md), use `make review` for the no-wallet demo. `make review-json` runs offline after dependency installation. Only `make reproduce-review` compares the new machine record byte for byte and requires CLI 27.0.0. Keep its Wasm separate from the CI build. Browser tests that write screenshots into historical paths should run in a disposable clone.
+
 ## From a fresh clone
 
 ```bash
