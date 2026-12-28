@@ -1863,3 +1863,9 @@ Checked [Stellar Invoice Relay at 80aa5e3](https://github.com/erdem-kocan/stella
 Local host, da2f0a2 (main and origin/main), macOS arm64, Node 24.22.2, CLI 27.0.0. `make test` in 17.12 s passed 59 Rust, 52 SDK, 13 app, no failures or skips, and the guard import check. App production build passed. Initial `make check-hashes-cli27` failed for two cached files matching the CI deployment hashes in deployments/testnet.json. Control `./scripts/build-fixtures.sh && make check-hashes-cli27` rebuilt with 27 and matched all 16. Captured Chrome at 1440×900 and 390×844 before changes.
 
 Testnet read-only baseline, `cd sdk && npx tsx scripts/verify-onchain.ts` failed on the guard provenance lookup (GitHub HTTP 502). Pin lookup succeeded. Historical diagnostics came from the archive. No writes.
+
+### Replay inputs and verifier · 28 Dec
+
+Local `cd sdk && node --import tsx --test test/review-evidence.test.ts` passed 2/2. The initial CJS eval could not load the ESM verifier. With ESM the envelope hash check caught Uint8Array string conversion, fixed with Buffer. Recomputed transaction hashes, compared two 700-byte authorizations, checked the Kit execute/upgrade/refusal sequence and invoice 102's vendor transfer trees. New [invoice subset](review/invoice.json) is from Horizon Testnet /transactions/{hash} plus getTransaction diagnostics for the held failure on 28 Dec. [Browser data](review/records.json) is derived, not a second witness.
+
+Testnet read-only verifier failed again with HTTP 502 on a 100-item GitHub page. Reducing page size to 30 while following pagination returned both deployment statements, and the verifier exited 0 (six contract reads, 30 Horizon outcomes, 12 flows, 12 archived traces, no live traces). Statement contents only, not signature verification.

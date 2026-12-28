@@ -45,7 +45,7 @@ export function provenanceIn(page: unknown, repo: string, sha256: string): Attes
 export async function attestationFor(repo: string, sha256: string, commit?: string) {
   const all: Attestation[] = [];
   let http = 0;
-  let next: string | undefined = `${attestationUrl(repo, sha256)}?per_page=100`;
+  let next: string | undefined = `${attestationUrl(repo, sha256)}?per_page=30`;
   while (next) {
     const r: Response = await fetch(next, { headers: { accept: "application/vnd.github+json" } });
     http = r.status;
