@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>What changed since I signed? · CODEPIN V2</title>
+  <meta name="description" content="Follow a recorded Stellar Testnet swap from the first approval to a pool upgrade, refusal and fresh signature. Read only.">
+  <link rel="icon" href="raven.png">
+  <link rel="stylesheet" href="identity.css">
+  <link rel="stylesheet" href="review.css">
+  <script defer src="review.js"></script>
+</head>
+<body id="top">
+<header class="wrap">
+  <a class="logo" href="../" aria-label="CODEPIN evidence home"><img src="raven.png" width="44" height="44" alt="">CODEPIN <span>V2</span></a>
+  <nav aria-label="Evidence"><a href="#evidence">Receipts</a><a href="#limits">Try limits</a><a href="../#walkthrough">V1 replay ↗</a></nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div class="eyebrow"><i></i> Recorded Stellar Testnet trial &nbsp; / &nbsp; Read only</div>
+    <h1>What changed since I signed?</h1>
+    <p>The router stayed the same. The pool changed. Would the old approval still work?</p>
+  </div>
+  <section class="story" aria-label="Explore the recorded trial">
+    <nav class="steps" aria-label="Four recorded steps">{{steps}}</nav>
+    <div class="desk">
+      <div class="dark" data-router="{{router}}" data-original="{{original}}" data-replacement="{{replacement}}">
+        <div class="line"><span class="eyebrow">Selected code</span><span class="eyebrow" id="phase">Original versions</span></div>
+        <div class="blocks">
+          <div><svg viewBox="0 0 216 166" aria-hidden="true" id="router"></svg><b>Router</b><code>{{routerShort}}</code></div>
+          <svg class="flow" viewBox="0 0 84 24" aria-hidden="true"><path d="M2 12H80m-10-9 10 9-10 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div><svg viewBox="0 0 216 166" aria-hidden="true" id="pool"></svg><b>Pool</b><code id="pool-code">{{poolShort}}</code></div>
+        </div>
+      </div>
+      <div class="scenes" aria-live="polite">{{scenes}}</div>
+    </div>
+  </section>
+  <p class="fine">Token amounts use base units. The relayer paid XLM fees separately. No wallet, passkey or transaction required.</p>
+
+  <section class="compare" id="compare">
+    <div class="eyebrow">Signed terms</div>
+    <h2>One pool address. Two versions.</h2>
+    <p>Each square represents one digit of the Wasm hash. Compare the signed version with the code the guard found at the pool address.</p>
+    <div class="switch" aria-label="Compare versions" role="group">
+      <button aria-pressed="true" data-version="old">Old approval</button><button aria-pressed="false" data-version="new">Fresh approval</button>
+    </div>
+    <div class="versions">
+      <div><span class="eyebrow" id="signed-label">Signed pool</span><div class="hash"><svg class="print" viewBox="0 0 80 80" aria-hidden="true"></svg><code id="signed-hash">{{original}}</code></div></div>
+      <div><span class="eyebrow">Upgraded pool</span><div class="hash"><svg class="print" viewBox="0 0 80 80" aria-hidden="true"></svg><code>{{replacement}}</code></div></div>
+    </div>
+    <p id="decision" role="status">Mismatch · #4204. The old approval authorized different code. Neither token moved.</p>
+    <div class="fixed"><span>Router <code>{{routerShort}}</code></span><span>Same recipient</span><span>Max 100 IN</span><span>Min 200 OUT</span></div>
+  </section>
+
+  <section id="evidence">
+    <div class="eyebrow">Recorded Testnet evidence</div>
+    <h2>Follow the receipts</h2>
+    <p>Open a record to inspect the hash, fees and token changes. Stellar Expert links show submitted transactions. The <a href="{{rc}}/docs/test-log.md#v2-disposable-testnet-receipts">RPC diagnostics</a> identify guard errors. The guard checks only selected dependencies.</p>
+    <div class="records">{{evidence}}</div>
+    <p class="sources"><a href="receipts.json">Receipt JSON</a> · <a href="route.json">Route and balances</a> · <a href="{{rc}}/docs/review/testnet.md">Verification guide ↗</a></p>
+  </section>
+
+  <section class="lab" id="limits">
+    <div class="eyebrow">Local simulation · Illustrative only</div>
+    <h2>Would these amounts pass?</h2>
+    <p>Keep the code fixed and vary the net token changes. This calculator tests only the two signed limits. It sends nothing and creates no ledger record.</p>
+    <div class="sliders">
+      <label for="debit">Spend <output id="spent" for="debit">100 IN</output></label>
+      <input type="range" id="debit" min="95" max="105" value="100">
+      <label for="credit">Receive <output id="received" for="credit">200 OUT</output></label>
+      <input type="range" id="credit" min="195" max="205" value="200">
+    </div>
+    <div class="line"><strong id="result" role="status">Both limits met</strong><button class="btn" id="reset">Reset amounts</button></div>
+    <noscript>Enable JavaScript for the calculator. The recorded receipts above are readable without it.</noscript>
+  </section>
+  <footer>
+    <img src="raven.png" width="68" height="68" alt="">
+    <div><b>CODEPIN · Testnet only · Unaudited</b>
+    <p>This controlled trial used a locally built guard. A later <a href="https://github.com/karagozemin/CODEPIN/actions/runs/52340834025">CI build</a> produced identical bytes with <a href="https://github.com/karagozemin/CODEPIN/attestations/87956573">GitHub attestation</a>.</p></div>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</main>
+</body>
+</html>

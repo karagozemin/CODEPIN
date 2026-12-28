@@ -1,0 +1,96 @@
+{
+  "source": "c18c6f964778a304e6080cd2d037a024a88fb824",
+  "wasm": {
+    "guard": "e5a031e6d130ebdfda7d364059790e6d225a134c0eac96531f054c1856450dde",
+    "router": "c933e56c540e4e5db33ff445905a22388d065ca8021d9c9e10a376b471420615",
+    "pool": "bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e",
+    "replacement": "79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3",
+    "account": "a17eabdb32c3f9409dad7ea3642af0840b7da0261d473b11f1c8ca074628f5be",
+    "verifier": "992540751358e0cded60098dba3cb9bf5e6b457f752d1c750d7e754bcbdddca8",
+    "threshold": "6c39b2fd4b324081d97d79bb159ba1db33d3853b7e9014053500c078af55cab1",
+    "recipient": "c1f4e846fd2ec2528eb8c2bd8b0e16da1dcf2d64bf383f8da8dc2680f0b7de83",
+    "limit": "5d581ad3793546a20d505df0a42de86f0c2ea428a13ee9be00a4f099d7d389c2"
+  },
+  "route": {
+    "guard": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+    "owner": "CD66AJQCFLY22X7IUA3IFXEHGFC7ZJ2X5BVNLCXBFBHRX5FGKAQSHHCH",
+    "receiver": "CD66AJQCFLY22X7IUA3IFXEHGFC7ZJ2X5BVNLCXBFBHRX5FGKAQSHHCH",
+    "router": "CC6IEKGCDHCGYLRQSH3V2YR22AA3IVU4G5TADW74KTB22AHVODPLGUIK",
+    "pool": "CDDVXGNRSGTUHMYSPZVHWO3DYOZNDTLHPMZSIKT7VCMVI7Y4B7CEO5AE",
+    "input": "CADWCXSKRUMCJKWCOLQI4MYC4ADNRDUGLZQ22ATIA7C7XCKBPPDFLRRW",
+    "output": "CD3NJC54V5VXYZR7H64DQ65AP6VA2CHUEXMSBCWWGJ66IOWQE6VZUD6Q",
+    "amount": "100",
+    "maxDebit": "100",
+    "minCredit": "200"
+  },
+  "accountTrial": {
+    "guard": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+    "owner": "CCKXLYCAA3EAFJ32E3LEFVIB5AJYTDYQDGWZQ6EP7AGGYPMQDXFE3HLO",
+    "receiver": "CCKXLYCAA3EAFJ32E3LEFVIB5AJYTDYQDGWZQ6EP7AGGYPMQDXFE3HLO",
+    "router": "CAFY47XLLZVAA4S4U2POG6GCWDJ4Z5HAIUQ4JQO2C7VT4AZKVAFCE4DY",
+    "pool": "CA4SZFOJBY4C3O6GVHSND3ZOJRNV6GO4G2B7RYKURH52DIEHI5F6H2HE",
+    "input": "CC23OSLU7G5MPHAVXR3Y3BDDNGS4P4UDZHFDVHOZNE3DX5ZMBIAVBZQE",
+    "output": "CABIGQFYLP4J4UAEI277FHIJOF2A6QY6537VGB4GHIADDSRXO5LHNZQO",
+    "amount": "100",
+    "maxDebit": "100",
+    "minCredit": "200"
+  },
+  "session": {
+    "until": 6490314,
+    "threshold": "CDM4HO2ZLUFXZ63PH6X3Q73MH7LLEHMA7YBPKVRI6U5HW2CBIZOQUTDN",
+    "recipient": "CBAOCROH6RHNMRAKJFHBFHJF5JFQ2FHLAH6OA5R2GZV6AK2VRFOM6QNZ",
+    "limit": "CBNSFHZILKLRHHREE4GXZJEKIBDDJJOGSEV4C7QVMZ4VTWKTIUNGYZX5"
+  },
+  "setupLedgers": {
+    "87df037b2d3a6b2b9b4ac10988e7a84c478426f71716c242a79fc8ba8453ec83": 6489923,
+    "17697b0f9a629523a69e09592d47a8c454972876c36f062fbe53f69855ce90cc": 6490057,
+    "5acc54be54c35b0e80842b1a2bc8d9687c8765f70a35a5b6e67728367ad4ed92": 6490053,
+    "80bda2b57d7ee8d23218ab7ca9ee928e0587e737879039ec3b845259d5de434f": 6490065,
+    "2cbe27011ce25f13829f388e7efb6b9ac00646a1c7af6ab879c4a6664af0224a": 6490066,
+    "dd79f137ec056c1b0d7301217bebdc9b1f2c241e480e76026bd8495dc6cf2434": 6490067
+  },
+  "balances": {
+    "exact": {
+      "before": {
+        "input": "800",
+        "output": "400",
+        "poolInput": "200",
+        "poolOutput": "9600"
+      },
+      "after": {
+        "input": "700",
+        "output": "600",
+        "poolInput": "300",
+        "poolOutput": "9400"
+      }
+    },
+    "before": {
+      "before": {
+        "input": "700",
+        "output": "600",
+        "poolInput": "300",
+        "poolOutput": "9400"
+      },
+      "after": {
+        "input": "700",
+        "output": "600",
+        "poolInput": "300",
+        "poolOutput": "9400"
+      }
+    },
+    "fresh": {
+      "before": {
+        "input": "700",
+        "output": "600",
+        "poolInput": "300",
+        "poolOutput": "9400"
+      },
+      "after": {
+        "input": "600",
+        "output": "801",
+        "poolInput": "400",
+        "poolOutput": "9199"
+      }
+    }
+  }
+}

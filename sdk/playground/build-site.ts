@@ -74,6 +74,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   copyFileSync(here("./logo.png"), `${out}/logo.png`);
   copyFileSync(here("./recorded.json"), `${out}/recorded.json`);
   copyFileSync(here("../../deployments/testnet.json"), `${out}/deployments.json`);
+  const { buildReview } = await import("../../docs/pages-v2/build.mjs");
+  buildReview(resolve(out, "v2"));
   const txs = recorded.runs.flatMap((r) => r.steps.filter((s) => s.tx)).length;
   console.error(`[site] wrote ${out}/index.html (${html.length} bytes): ${recorded.runs.length} runs, ${txs} txs`);
   if (process.argv.includes("--check")) {

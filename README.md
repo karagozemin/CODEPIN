@@ -7,6 +7,8 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
+**[Explore CODEPIN V2 →](https://karagozemin.github.io/CODEPIN/v2/)** · What changed since I signed? Compare the recorded Stellar Testnet approvals without a wallet. The app, SDK and video below show V1.
+
 You sign a swap. While your treasury waits for a second signature, someone upgrades the router. The address stays the same. **Your approval can still work.** The new code can take the input tokens and pay nothing back.
 
 CODEPIN lets Stellar wallets include the router's Wasm hash in a signed approval. **Route Guard** refuses the swap if that fingerprint no longer matches the code about to run. **Session Pin** checks an allowlist of hashes for recurring permissions.
