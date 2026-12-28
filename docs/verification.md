@@ -27,9 +27,14 @@ This relies on GitHub.
 
 1. One command, with stellar-cli 30 or newer: `stellar contract info build --contract-id <C…> --network testnet`. It reads the contract's Wasm hash and `source_repo` from chain, then fetches the GitHub attestation and prints the workflow, commit and run. Output for both contracts: `docs/evidence/cli-info-build.txt`.
 2. Or by hand: take the Wasm hash from stellar.expert (or `stellar contract info hash --contract-id <C…> --network testnet`) and open `https://api.github.com/repos/karagozemin/CODEPIN/attestations/sha256:<hash>`. It returns the signed SLSA provenance. Every CI run that builds the same bytes adds an attestation, newest first and 30 per page, so look for commit `8e435cc`, which the contracts were deployed from (`?per_page=100` shows more).
-3. The full check, with the signature (steps 1 and 2, `verify-onchain` and the app only read the statement): download the `wasm` artifact of that CI run and run `gh attestation verify codepin_pin.wasm --repo karagozemin/CODEPIN`.
+3. To verify the attestation signatures, run these commands from the repository root after the rebuild above. Use an authenticated GitHub CLI.
 
-Both checks show where the code came from, not that it is safe.
+```bash
+gh attestation verify target/wasm32v1-none/release/codepin_guard.wasm --repo karagozemin/CODEPIN
+gh attestation verify target/wasm32v1-none/release/codepin_pin.wasm --repo karagozemin/CODEPIN
+```
+
+The commands verify repository provenance. Multiple runs can build identical bytes. For the original deployment, compare the workflow and commit against [the deployment record](../deployments/testnet.json) and the [original-run verification](test-log.md#submission-regression-checks). The app and `make verify-onchain` read the statements without verifying signatures. Neither reproducibility nor provenance establishes code safety.
 
 ## One signed entry, two transactions
 
@@ -40,7 +45,7 @@ Two testnet transactions carry the same signed authorization entry, byte for byt
 | [`3b4473f8…`](https://stellar.expert/explorer/testnet/tx/3b4473f86a2d5edb0d9c48e423602dcdf0f55b6c6b89c399bff627fe4ca9ad75) | `b4f8503f…` | old code `17946cea…` | Failed on its footprint, not its signature: the new code wasn't in the footprint, so the network refused to load it |
 | [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) | `b4f8503f…` (identical) | new code `7350268a…` | **Succeeded on the new code, after a fresh simulation: 100 base units of IN taken, nothing paid** |
 
-The footprint is added by whoever submits the transaction. The account's signature doesn't cover it, so anyone holding the entry can simulate again and prepare it for the new code. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
+The footprint is added by whoever submits the transaction. The separately signed authorization entry excludes the footprint. Its holder can simulate again and sign a new transaction while the entry remains usable. `verify-onchain.ts` fetches both transactions and compares the entries (test log D2.34).
 
 ## What is measured
 
@@ -65,7 +70,9 @@ Testnet evidence is against the current CI-built, attested deployments (test log
 - that the same signed entry is in `3b4473f8…` and `e1e13fe2…`;
 - for the 12 key transactions ([`tx-effects.ts`](../sdk/scripts/tx-effects.ts)): which tokens moved and how much, which contract raised the first error and with what code, and whether the target's function started.
 
-It doesn't check anything else about a transaction. Its last run (2026-12-16) matched everywhere ([`evidence/verify-onchain.json`](evidence/verify-onchain.json)). RPC nodes keep the diagnostic events behind the error checks for about 7 days, so copies are saved in `evidence/tx-xdr.json`, and the script says, per transaction and in its summary, what came from live services and what from these copies. Testnet is reset from time to time; after a reset, stellar.expert's archive and `evidence/` remain the record.
+The [16 December snapshot](evidence/verify-onchain.json) and [28 December recheck](test-log.md#readme-and-architecture-checks) cover the historical set. RPC retains diagnostics for a limited time. The verifier reports whether each trace came from RPC or [saved XDR](evidence/tx-xdr.json). A Testnet reset may also make live deployment and transaction checks unavailable.
+
+For other runs use the [video transaction table](test-log.md#testnet-and-diagnostic-sources), [hosted app, npm and Kit records](test-log.md#fresh-testnet-transactions) or [invoice verification](test-log.md#invoice-relay-verification). These are outside the historical verifier.
 
 ## Key transactions
 

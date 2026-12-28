@@ -1829,3 +1829,31 @@ Both lockfiles resolved their packages through the public npm registry. Running 
 | [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r) · moderate | 1.0.0 through 1.21.1 | Requires a slash-only base URL and a user-controlled request path in Axios. |
 
 The production Vite module list and Node's resolution trace for importing the published SDK both included Stellar's default fetch client and `feaxios@0.0.23`. Neither loaded the Axios package. Axios is installed transitively and consumers may select a different transport. This check does not cover arbitrary integrations. Both Stellar SDK 17.4.0 and the registry's 17.5.0 pin Axios 1.20.0. No compatible pin change was identified. Recheck when the upstream package allows Axios 1.22.0 or later. No override, downgrade or dependency changes were applied.
+
+## Documentation checks · 28 December 2026
+
+Read-only Testnet checks and local tests by Codex, UTC+3. No new transactions were sent.
+
+### Invoice Relay verification
+
+Checked [Stellar Invoice Relay at 80aa5e3](https://github.com/erdem-kocan/stellar-invoice-relay/tree/80aa5e33f0d42c164d0e369b6ab21ee31520560d), a requested, AI-assisted evaluation. The [review](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/review.md) describes the scope. Separate approver, administrator and relayer keys run in one process.
+
+- **Local.** In the separate checkout, `npm ci --ignore-scripts --no-audit --no-fund` and `npm test` compiled the client and passed four tests, including the Ed25519 signature check. That project pins `codepin-sdk@0.1.1` and overrides Axios to 1.23.0. See [issue #1](https://github.com/karagozemin/CODEPIN/issues/1) for the default install.
+- **Testnet, live RPC.** `npm run verify` checked all 13 [recorded transactions](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/test-log.md) against their hashes, ledgers, statuses and fees. The [verifier](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/src/verify.ts) also matched four signed entry digests, the payer and upgrade sources, call arguments and successful payment return values. It does not reconstruct signing times or the client's historical balance snapshots.
+
+| Invoice stage | Testnet ledger | RPC observation |
+|---|---|---|
+| 101, guarded on V1 | [6478205](https://stellar.expert/explorer/testnet/tx/1b6cf41bb37a39db813f7cf6fa8700b9a4ff954f996927f6698a9740e448eba2) | `SUCCESS`, 125 BILL base units requested, returned 1 |
+| Upgrade | [6478207](https://stellar.expert/explorer/testnet/tx/41144e91d3ad0196ae3120a39e48ac8bb4676b92d3f0d823e1d5272cad816c4c) | Administrator set V2 |
+| 102, held V1 entry | [6478208](https://stellar.expert/explorer/testnet/tx/cb9da5ed288a66e37ee10cb88977e1a41dc362372adf7cd13a0dccdb70cdc3ba) | `FAILED`, account returned from `__check_auth` before deployed guard error #1, no `pay` invocation |
+| 103, direct control | [6478209](https://stellar.expert/explorer/testnet/tx/92a73f829e5222f8d19323f38e9be2f0ce09962557881c686bc223290825ff89) | `SUCCESS`, 250 base units requested, returned 2 |
+| 102, fresh V2 entry | [6478210](https://stellar.expert/explorer/testnet/tx/83cd0d67d8ddc69ceabcb65f2997a1fa2d998a9a062cbefd2d7a93eda4a41262) | `SUCCESS`, 250 base units requested, returned 2 |
+
+### README and architecture checks
+
+- **Public clone, local server.** The one-command README shallow clone and `make app` at `f41f83cef71e9c038f0f7440294d38a8edd447af` served the CODEPIN HTML at `http://localhost:5175/` in 59.99 s with the default npm cache. The check stopped the server after the first successful response. No browser flow was run on this clone.
+- **Local.** `make test` passed 59 Rust, 52 SDK and 13 app tests, both TypeScript checks and the guard import check. In a separate empty directory `npm install codepin-sdk` installed 0.1.1, Stellar SDK 17.4.0 and Axios 1.20.0. The installed README matched `sdk/README.md`. Compiled the README deployment example and the exact signing block in the [typed example](../examples/guarded-call/guarded-call.ts) with the import switched to the installed package. The signed entry matched the expected hash, swap and transfer using test inputs. The downloaded quickstart matched the repository script. Its [earlier Testnet execution](#testnet-and-diagnostic-sources) remains the runtime record.
+- **Live Testnet.** `node check.mjs` returned the recorded guard ID and hash. The CLI returned `INCOMPLETE` with `NO_PINNED_RULE` on the invoice account. The [film transactions](#testnet-and-diagnostic-sources) at ledgers 6476958, 6476962, 6476966 and 6476993 matched RPC status and Horizon token movements. At 6476966 RPC diagnostics identified the guard as the first contract reporting #1 and contained no router swap.
+- **Historical set.** The verifier behind `make verify-onchain` ran from `sdk/` with output redirected to a temporary file. Six contract hashes, 30 outcomes, the identical entry, 12 token flows and two GitHub provenance lookups matched live. All 12 historical diagnostic comparisons used [archived XDR](evidence/tx-xdr.json).
+- **Build.** `make verify-build` with stellar-cli 30.0.1 matched both Testnet hashes. `gh attestation verify` succeeded on each rebuilt file with `--repo karagozemin/CODEPIN`. A repository match can include later builds of the same bytes. See [the earlier check restricted to the original commit](#submission-regression-checks).
+- **Documentation.** All four Mermaid diagrams parsed and rendered locally with Mermaid 11.17.2 in Chrome using GitHub-style light and dark CSS at 375 and 1,012 pixels. Wide tables scroll within their containers. No unpublished Markdown was sent to GitHub for rendering. The link check covered 14 tracked Markdown files. Of 140 distinct external HTTP destinations after removing fragments and excluding localhost, 138 returned HTTP 200. The two npm package pages returned 403 to curl. Package installation and registry metadata retrieval succeeded.

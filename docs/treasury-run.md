@@ -1,17 +1,17 @@
 # The 2-of-3 treasury run
 
-This is a real testnet run ([test log](test-log.md) D2.31, account [`CBGN…TFOX`](https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX)). A treasury is a smart account that needs 2 of its 3 signers to approve anything. The swap: "take 100 IN from the treasury, and give back at least 190 OUT" (the honest router pays 200). To compare, the same swap is proposed twice: once as a normal authorization and once through CODEPIN. All amounts here are base units of test tokens made for this run, so 100 IN is 0.0000100 IN. The run shows how the two authorizations behave, not an economic loss.
+The [Testnet treasury](https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX) required two of three signatures. Each proposal offered **100 base units of IN (0.0000100 IN)** for at least 190 base units of OUT. The original router paid 200 base units of OUT. These test tokens are separate from the TUSD and TBND in the [video](../README.md#the-swap-in-the-demo).
 
-The two proposals have the same signers and equivalent swap parameters, but they are signed separately, with their own nonces, authorization trees and signature bytes.
+The two proposals used the same signers and equivalent swap parameters. The ordinary and guarded paths had separate nonces, authorization trees and signature bytes. See [D2.31](test-log.md#d231-delayed-multisig-signing-a-2-of-3-treasury-testnet) for the original record.
 
 1. Signer 1 signs both proposals at 17:59:16 UTC (client time), while the router still runs the honest code. One signature isn't enough, so nothing happens yet.
 2. The router's code is replaced, in the ledger that closed at 17:59:18 UTC, by a malicious version with the same functions that skips the "at least 190" check and keeps the input ([tx `2da7edff…`](https://stellar.expert/explorer/testnet/tx/2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1)).
 3. Signer 2 signs both proposals at 18:29:22 UTC (client time), **30 minutes after signer 1** by the script's clock. For each proposal they sign exactly what signer 1 signed. A normal signature doesn't cover the code, so nothing in it shows the change.
 
-Then each proposal is submitted with its two signatures:
+The relayer submitted the guarded proposal first.
 
-- **Normal authorization:** the swap goes through on the new code. 100 base units of IN leave the treasury and nothing comes back ([tx `921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670), ledger closed 18:29:38 UTC).
 - **CODEPIN authorization:** the account accepts both signatures, then the CODEPIN check sees that the router's code isn't the code named in the signed proposal. The relayer's simulation already refuses it. Sent to the network anyway, the transaction fails: no tokens move, though the sender still pays the network fee ([tx `84080dd2…`](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b), ledger closed 18:29:28 UTC).
+- **Normal authorization:** the swap goes through on the new code. 100 base units of IN leave the treasury and nothing comes back ([tx `921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670), ledger closed 18:29:38 UTC).
 
 Signing happens off-chain, so the chain proves only when the transactions ran and what they contained. The signing times, and so the 30-minute gap, are client times from the script's own clock. Explorers show 100 base units as 0.0000100.
 
