@@ -39,7 +39,9 @@ fn sample(case: &str, expected: u32) -> Value {
     let pool = e.register(pool::WASM, ());
     let r = e.deployer().upload_contract_wasm(ROUTER);
     let p = e.deployer().upload_contract_wasm(pool::WASM);
-    let new = e.deployer().upload_contract_wasm(wasm::TARGET_V2);
+    let new = e.deployer().upload_contract_wasm(*include_bytes!(
+        "../../target/wasm32v1-none/release/fx_review_replacement.wasm"
+    ));
     let account = e.register(OzAccount, ());
     let verifier = register_verifier(&e);
     let key = ed25519_key(&e, &verifier, 0xA1);
@@ -151,12 +153,31 @@ fn sample(case: &str, expected: u32) -> Value {
         root.iter().map(|x| to_scval(&e, x)).collect(),
         vec![child],
     );
-    let entry = signed_entry(&e, &account, &[rule; 3], &[&key], 1, inv);
+    let mut entry = signed_entry(&e, &account, &[rule; 3], &[&key], 1, inv);
     let quote = if case == "short" { 199 } else { 200 };
     pc.set(&quote, &case.ends_with("post").then_some(new.clone()));
-    let observed = pc.quote();
-    if case == "before" {
+    if case == "before" || case == "fresh" {
         pc.upgrade(&new);
+    }
+    let observed = pc.quote();
+    if case == "fresh" {
+        // Refuse the old entry first, then repeat with a different nonce and pool pin.
+        e.set_auths(std::slice::from_ref(&entry));
+        let refused = e.try_invoke_contract::<Val, soroban_sdk::Error>(
+            &guard,
+            &Symbol::new(&e, name),
+            root.clone(),
+        );
+        assert_eq!(
+            refused.unwrap_err().unwrap(),
+            soroban_sdk::Error::from_contract_error(4204)
+        );
+        selected.iter_mut().find(|(a, _)| a == &pool).unwrap().1 = Wasm(new.clone());
+        root.set(3, Vec::from_slice(&e, &selected).into_val(&e));
+        let mut inv = entry.root_invocation.clone();
+        inv.function =
+            invocation(&guard, name, root.iter().map(|x| to_scval(&e, x)).collect()).function;
+        entry = signed_entry(&e, &account, &[rule; 3], &[&key], 2, inv);
     }
     if case == "boundary" {
         e.ledger()
@@ -219,7 +240,9 @@ fn sample(case: &str, expected: u32) -> Value {
     assert_eq!(error, expected, "{case} {result:?} {diag}");
     let end = balances();
     assert_eq!(start, ["1000", "0", "0", "10000"]);
-    if error == 0 {
+    if case == "fresh" {
+        assert_eq!(end, ["900", "201", "100", "9799"]);
+    } else if error == 0 {
         assert_eq!(end, ["900", "200", "100", "9800"]);
     } else {
         assert_eq!(end, start);
@@ -236,7 +259,7 @@ fn sample(case: &str, expected: u32) -> Value {
         "ledger":e.ledger().sequence(),"verifier":verifier.to_string().to_string(),"rule":rule,
         "key":hex32(&soroban_sdk::BytesN::from_array(&e,key.key.verifying_key().as_bytes())),
         "before":before,"settled":settled,"start":start,"end":end,"error":error,
-        "quote":original_quote.to_string(),"currentQuote":if case=="before"{None}else{Some(observed.to_string())},
+        "quote":original_quote.to_string(),"currentQuote":observed.to_string(),
         "cost":{"instructions":cost.instructions,"memory":cost.mem_bytes,"authBytes":bytes.len()}})
 }
 
@@ -249,6 +272,7 @@ fn exact_bounds_and_rollbacks() {
         sample("short", 4207),
         sample("over", 4206),
         sample("v1", 0),
+        sample("fresh", 0),
     ];
     if let Ok(path) = std::env::var("CODEPIN_LOCAL_RECORD") {
         std::fs::write(path, serde_json::to_string_pretty(&records).unwrap() + "\n").unwrap();

@@ -868,6 +868,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fx-review-replacement"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "fx-review-router"
 version = "0.0.0"
 dependencies = [

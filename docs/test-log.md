@@ -1885,3 +1885,7 @@ One successful local sample per guard, identical router/pool, two Stellar Asset 
 ### Offline tools · local 28 Dec
 
 `cd sdk && npm run typecheck && npm test` passed 60 SDK tests including a real MCP client/server over stdio. [Client transcript](review/client.json) records the initialize result, tool names and actual call data. Three invalid requests were also asserted. `node --import tsx review/verify.ts` regenerated the read model, compared the archive inputs and checked signed local swaps successfully. The tool's comparison of user-supplied balances is advisory.
+
+### Compatible pool and recovery · local 28 Dec
+
+Added a second local pool Wasm supporting the same pay ABI. The previous run used an unrelated fixture as the changed hash. Its six-record JSON remains in commit 369ed81. Fixed a compile-time include_bytes conversion, reran the same build and swap test command (4/4), then regenerated the checksum and client transcript. The extended seven-record run supersedes the cost sample above for the candidate. V2 exact now measured 2,832,285 instructions / 3,735,340 memory bytes / 1,668 signed bytes. V1 unchanged. A higher observed quote (201) still yielded #4204 on the stale pin. In the same host a fresh entry after refusal with nonce 2 and replacement pin delivered 201, preserving the 100 and 200 bounds. SDK swap review tests 6/6. The quote is a fixture read outside authorization.

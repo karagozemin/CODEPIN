@@ -54,7 +54,7 @@
           "CAF5QSPFQ5NIP4ANQGJZNQIICZUVZUNQ34SNLU3KQHBOEX4YNXXEAS6S": "sac",
           "CAI76HRMNIDBWSP3R4NRUN6EKSHMJVKBI4CGTREQICSB2G5FWODAJTMF": "sac",
           "CCIAIAJBUZC4IACOM2AF5CIFOA6UZT3CUHL7DHLGKUJOG53FDHY5Q65Y": "6e862fba38317230ddb805f1efeb9fc5451d6b3ff4b8952f633fb36e051fd855",
-          "CDTPKNFD7TNNVKSLAI3OJC4IBHLYOA53V7QN2I25PDM3O3XBGXLEXJZJ": "f7875e8337bf1eccdebd289949bea587332f7c26641d2390015f8cbb3ead16c2"
+          "CDTPKNFD7TNNVKSLAI3OJC4IBHLYOA53V7QN2I25PDM3O3XBGXLEXJZJ": "c8f8b633d00bccae4467a15bcbcbe8a33b900e60775593073b1bc30e6fb24492"
         }
       },
       "comparison": {
@@ -66,7 +66,7 @@
         "action": "Review terms and request a fresh signature"
       },
       "quote": "200",
-      "currentQuote": null,
+      "currentQuote": "201",
       "start": [
         "1000",
         "0",
@@ -81,7 +81,7 @@
       ],
       "cost": {
         "authBytes": 1668,
-        "instructions": 1460447,
+        "instructions": 1460591,
         "memory": 1316906
       }
     },

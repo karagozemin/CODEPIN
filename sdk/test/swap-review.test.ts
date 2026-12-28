@@ -72,3 +72,10 @@ test("record simulation combines both footprint halves, resolves shared code, re
   assert.deepEqual(missing.unresolved,[t.pool]);
   await assert.rejects(discoverSwap({...server,getLatestLedger:async()=>({sequence:51})} as unknown as rpc.Server,{} as Transaction));
 });
+test("a fresh nonce and pool version preserve the original owner bounds",()=>{
+  const stale=review("before"),fresh=review("fresh");
+  assert.equal(fresh.comparison.credit,"201");
+  assert.notEqual(fresh.approval.nonce,stale.approval.nonce);
+  assert.deepEqual(fresh.approval,{...stale.approval,nonce:"2",pins:stale.approval.pins.map(p=>
+    ({...p,code:stale.observation.before[p.address]}))});
+});

@@ -11,9 +11,10 @@ export const profile: ReviewAccount = {
   key:"bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a5",
   rule:0
 };
-export const cases = ["before","short","exact","post","over"] as const;
+export const cases = ["before","short","exact","post","over","fresh"] as const;
 export type Scenario = typeof cases[number];
 const reasons = {
+  fresh: [0,"Fresh approval settled","New nonce and pool hash. Both limits held."],
   before: [4204,"Pool code changed","Review the replacement Wasm and obtain a new signature."],
   short: [4207,"Below the minimum","Keep the minimum. Wait for a better quote."],
   exact: [0,"Both limits met","Settlement recorded locally. Do not retry."],
@@ -39,8 +40,8 @@ export function review(id: Scenario, source = samples) {
   const diff=compareSwap(approval,observation);
   const deltas=end.map((n,i)=>n-start[i]);
   if (JSON.stringify(r.before)!==JSON.stringify(r.settled) ||
-      (id==="before" ? diff.pre.length!==1 || diff.pre[0]!==approval.pool || r.currentQuote!==null :
-        diff.pre.length || r.currentQuote===null || (units(r.currentQuote)<units(approval.minCredit))!==(id==="short")) ||
+      (id==="before" ? diff.pre.length!==1 || diff.pre[0]!==approval.pool || units(r.currentQuote)<=units(approval.minCredit) :
+        diff.pre.length || (units(r.currentQuote)<units(approval.minCredit))!==(id==="short")) ||
       units(r.quote)!==units(approval.minCredit) ||
       (units(approval.amount)>units(approval.maxDebit))!==(id==="over") ||
       (code ? deltas.some(x=>x!==0n) : diff.status!=="consistent" ||
