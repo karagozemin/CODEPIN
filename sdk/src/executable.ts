@@ -19,23 +19,35 @@ export async function resolveCode(server: Reader, id: string): Promise<Identity>
     instance = await server.getContractInstance(id);
   } catch (e) {
     const error = e as { code?: number; message?: string };
-    return { kind: error?.code === 404 && error.message === "Could not obtain contract instance from server"
-      ? "missing" : "unresolved" };
+    return {
+      kind:
+        error?.code === 404 && error.message === "Could not obtain contract instance from server"
+          ? "missing"
+          : "unresolved",
+    };
   }
   try {
     const ex = instance.executable;
     switch (ex.type) {
-      case "contractExecutableStellarAsset": return { kind: "asset" };
-      case "contractExecutableWasm": return { kind: "direct", hash: digest(ex.value.value) };
+      case "contractExecutableStellarAsset":
+        return { kind: "asset" };
+      case "contractExecutableWasm":
+        return { kind: "direct", hash: digest(ex.value.value) };
       case "contractExecutableExternalRef": {
         const ref = ex.externalRef;
         if (ref.executableOwner.type !== "scAddressTypeContract" || !(ref.tag?.bytes instanceof Uint8Array))
           return { kind: "unresolved" };
         const owner = Address.fromScAddress(ref.executableOwner).toString();
         const hash = digest(await server.getExternalRefWasmHash(ref));
-        return { kind: "shared", owner, tag: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(ref.tag.bytes), hash };
+        return {
+          kind: "shared",
+          owner,
+          tag: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(ref.tag.bytes),
+          hash,
+        };
       }
-      default: return { kind: "unsupported" };
+      default:
+        return { kind: "unsupported" };
     }
   } catch {
     return { kind: "unresolved" };
@@ -47,7 +59,7 @@ export async function observeCodes(server: Reader & Pick<rpc.Server, "getLatestL
   for (let i = 0; i < 4; i++) {
     const ledger = (await server.getLatestLedger()).sequence;
     if (!Number.isSafeInteger(ledger) || ledger < 1) throw Error("Invalid ledger");
-    const codes = await Promise.all(ids.map(id => resolveCode(server, id)));
+    const codes = await Promise.all(ids.map((id) => resolveCode(server, id)));
     if ((await server.getLatestLedger()).sequence !== ledger) continue;
     const tags = new Map<string, string>();
     for (const code of codes) {
