@@ -2,7 +2,9 @@
   "name": "codepin-example-smart-account-kit",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "start": "tsx run.ts",
     "mutation-check": "tsx mutation-check.ts"
@@ -13,5 +15,10 @@
   },
   "devDependencies": {
     "tsx": "4.21.0"
+  },
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "axios": "1.23.0"
+    }
   }
 }
