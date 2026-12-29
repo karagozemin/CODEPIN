@@ -128,3 +128,7 @@ fleet-testnet: sdk/node_modules
 	@test "$(CONFIRM)" = disposable-testnet || (echo 'Set CONFIRM=disposable-testnet for a fresh public Testnet run'; exit 1)
 	$(MAKE) fleet-build
 	cd sdk && node --import tsx validation/fleet-run.ts --disposable-testnet
+
+.PHONY: verify-attested-checks
+verify-attested-checks: verify-deployment
+	cd sdk && node --import tsx validation/attested-checks.ts
