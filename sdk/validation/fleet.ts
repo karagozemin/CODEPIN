@@ -58,6 +58,15 @@ const rows = ["baseline", "stale", "unchanged", "fresh"] as const;
 export function verifyFleet(f: Fleet) {
   const { terms: t, wasm: w, reference, tag, direct, profile, before, after, update } = f;
   assert.equal(f.version, 1);
+  assert(Number.isSafeInteger(f.archivedLedger));
+  assert.equal(d.proof.wasm, d.wasm.guard);
+  assert.equal(d.proof.workflow, ".github/workflows/ci.yml");
+  assert.equal(d.repository, "karagozemin/CODEPIN");
+  assert.equal(new Set(f.setup.map(tx => tx.hash)).size, f.setup.length);
+  for (const tx of f.setup) {
+    assert.match(tx.hash, /^[a-f0-9]{64}$/);
+    assert.equal(tx.status, "SUCCESS");
+  }
   assert.match(f.source, /^[a-f0-9]{40}$/);
   assert.equal(profile.network, Networks.TESTNET);
   assert.equal(d.network, profile.network);
@@ -145,6 +154,17 @@ export function verifyFleet(f: Fleet) {
     const debit = refused ? 0n : 100n, credit = refused ? 0n : BigInt(b.quote);
     assert.deepEqual(e, { ...b, input:String(BigInt(b.input)-debit), output:String(BigInt(b.output)+credit),
       poolInput:String(BigInt(b.poolInput)+debit), poolOutput:String(BigInt(b.poolOutput)-credit) });
+  }
+  const sequence = [f.baseline, f.stale, f.unchanged, f.fresh];
+  for (const [index, current] of sequence.entries()) {
+    if (!index) continue;
+    const previous = sequence[index - 1].after;
+    assert.equal(current.before.input, previous.input);
+    assert.equal(current.before.output, previous.output);
+  }
+  for (const field of ["poolInput", "poolOutput"] as const) {
+    assert.equal(f.baseline.after[field], f.stale.before[field]);
+    assert.equal(f.stale.after[field], f.fresh.before[field]);
   }
   reviewPoolReplacement(swapV2(t, f.stale.approval.pins), swapV2(t, f.fresh.approval.pins), t, w.replacement);
   return { source: f.source, reference, tag, members: ids.slice(0,5), direct, guard:t.guard, terms:t,

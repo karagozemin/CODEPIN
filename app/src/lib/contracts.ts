@@ -3,6 +3,7 @@ import { Address, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { observeCodes, type Identity } from "@codepin/executable";
 import { hash } from "@stellar/stellar-sdk";
 import { attestationFor } from "@codepin/attestation";
+import release from "../../../deployments/testnet-v2-attested.json";
 import published from "../../../deployments/testnet.json";
 import { RPC_URL } from "./config";
 import { AppError } from "./errors";
@@ -11,6 +12,7 @@ import { readFunctions, readMeta, type FnInfo } from "./wasm";
 
 export interface ContractInfo {
   id: string;
+  metadataUnavailable?: boolean;
   identity: Identity;
   ledger: number;
   wasm: string | null;
@@ -28,7 +30,7 @@ export async function lookup(id: string): Promise<ContractInfo> {
   if (!("hash" in identity)) throw new AppError("Unresolved executable", "The instance or shared tag could not be read. Try again.");
   const wasm = identity.hash;
   const bytes = await net.server.getContractWasmByHash(Buffer.from(wasm, "hex")).catch(() => null);
-  if (!bytes) return { id, ledger, identity, wasm, functions: [], meta: {} };
+  if (!bytes) return { id, ledger, identity, wasm, metadataUnavailable: true, functions: [], meta: {} };
   if (Buffer.from(hash(Buffer.from(bytes))).toString("hex") !== wasm) throw Error("Wasm digest mismatch");
   return { id, ledger, identity, wasm, functions: readFunctions(bytes), meta: readMeta(bytes) };
 }
@@ -48,7 +50,9 @@ export async function attestation(wasm: string, meta: Record<string, string>): P
   if (!repo) return { state: "none", reason: "The contract doesn't name a source repository." };
   try {
     // Many commits can build the same bytes: for CODEPIN's own contracts, show the one they were deployed from.
-    const a = await attestationFor(repo, wasm, [published.guard, published.pin].find((d) => d.wasm === wasm)?.commit);
+    const preferred = release.wasm.guard === wasm ? release.proof.source
+      : [published.guard, published.pin].find((d) => d.wasm === wasm)?.commit;
+    const a = await attestationFor(repo, wasm, preferred);
     if (a.ok) return { state: "found", repo, workflow: a.workflow, commit: a.commit, run: a.run, others: a.all.length - 1 };
     if (a.http === 403 || a.http === 429) return { state: "unknown", reason: "GitHub is rate-limiting this address. Try again later." };
     if (a.http >= 500) return { state: "unknown", reason: `GitHub returned HTTP ${a.http}.` };

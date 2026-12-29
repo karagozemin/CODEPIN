@@ -266,3 +266,29 @@ test("tag identity, stable observations, movement and bounded ledger retries", a
   await assert.rejects(observeCodes({ ...reader, getContractInstance: () => server.getContractInstance(t.pool),
     getExternalRefWasmHash: async () => Buffer.alloc(32, ++ledger) } as unknown as rpc.Server, [t.pool, t.router]), /Mixed/);
 });
+
+import { executableOf } from "../src/chain.js";
+import type { Net } from "../src/net.js";
+test("matching resolved bytes never qualify a shared instance as a direct guard", async () => {
+  const digest = Buffer.alloc(32, 42);
+  const shared = xdr.ContractExecutable.contractExecutableExternalRef(ref);
+  const net = (executable: xdr.ContractExecutable) => ({
+    server: { getLedgerEntries: async (key: unknown) => ({
+      entries: [{ key, val: { contractData: { val: { instance: { executable } } } } }],
+    }) },
+  }) as unknown as Net;
+  const direct = xdr.ContractExecutable.contractExecutableWasm(digest);
+  const trusted = await executableOf(net(direct), t.pool);
+  assert.equal(trusted, "wasm:" + digest.toString("hex"));
+  assert.notEqual(await executableOf(net(shared), t.pool), trusted);
+  const moved = new xdr.ContractExecutableExternalRef({ executableOwner:ref.executableOwner, tag:"Pool / 2" });
+  for (const tag of [ref,moved]) {
+    const result = await resolveCode({
+      getContractInstance: async () => ({ executable:xdr.ContractExecutable.contractExecutableExternalRef(tag) }),
+      getExternalRefWasmHash: async () => digest,
+    } as unknown as rpc.Server, t.pool);
+    assert(result.kind === "shared");
+    assert.equal(result.tag, String(tag.tag));
+    assert.equal("wasm:" + result.hash, trusted);
+  }
+});

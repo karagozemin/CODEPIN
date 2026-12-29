@@ -29,3 +29,9 @@ for (const [name, mutate] of Object.entries(mutations)) {
     assert.throws(() => verifyFleet(r));
   });
 }
+
+test("matching per-swap deltas cannot conceal a discontinuity between receipts", () => {
+  const r = structuredClone(record);
+  r.stale.before.input = r.stale.after.input = "901";
+  assert.throws(() => verifyFleet(r));
+});

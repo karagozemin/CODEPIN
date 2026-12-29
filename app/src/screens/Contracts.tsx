@@ -13,7 +13,7 @@ export function Contracts({ id }: { id?: string }) {
   const [text, setText] = useState(id ?? "");
   const [bad, setBad] = useState(false);
   useEffect(() => { setText(id ?? ""); setBad(!!id && !isContractId(id)); }, [id]);
-  const { code } = useCodes(s.versions.map((v) => v.contract));
+  const { code, stale } = useCodes(s.versions.map((v) => v.contract));
   const router = demoOf(s)?.router;
   return (
     <>
@@ -30,8 +30,8 @@ export function Contracts({ id }: { id?: string }) {
         {s.versions.length > 0 && <h2>Pinned</h2>}
         {!s.versions.length && !id && <Empty title="Nothing pinned yet">Look up a contract, check its code, then pin it. Your approvals can then require exactly that code.</Empty>}
         <ul>{s.versions.map((v) => {
-          const now = code(v.contract), changed = now !== undefined && now !== v.wasm;
-          return <li key={v.contract}><a className="item" href={`#/contracts/${v.contract}`}><span className="prints"><Print hash={now ?? v.wasm} tone={changed ? "red" : "ink"} size={52} /><Print hash={v.wasm} tone="gold" size={52} /></span><span className="what"><strong>{nameOf(s, v.contract) ?? "Contract"}</strong><span className="mono">{shortId(v.contract)}</span></span><span className="kind">{utc(v.approvedAt)}</span>{now === undefined ? <Badge>Checking</Badge> : changed ? <Badge tone="bad">Code changed</Badge> : <Badge tone="ok">Same code</Badge>}</a></li>;
+          const now = code(v.contract), changed = typeof now === "string" && now !== v.wasm;
+          return <li key={v.contract}><a className="item" href={`#/contracts/${v.contract}`}><span className="prints"><Print hash={now ?? v.wasm} tone={changed ? "red" : "ink"} size={52} /><Print hash={v.wasm} tone="gold" size={52} /></span><span className="what"><strong>{nameOf(s, v.contract) ?? "Contract"}</strong><span className="mono">{shortId(v.contract)}</span></span><span className="kind">{utc(v.approvedAt)}</span>{now === undefined ? <Badge>{stale ? "Unavailable" : "Checking"}</Badge> : now === null ? <Badge>Unavailable</Badge> : changed ? <Badge tone="bad">Code changed</Badge> : <Badge tone="ok">Same code</Badge>}</a></li>;
         })}</ul>
       </section>
     </>
@@ -68,7 +68,7 @@ function ContractView({ id }: { id: string }) {
           {pinned && !changed && s.account && <a className="btn gold" href="#/approvals/new">New approval</a>}
           {pinned && <Button kind="text" onClick={() => unapprove(id)}>Unpin</Button>}
         </div>
-        <dl><AttestationRow key={c.wasm} c={c} /><History id={id} codeKey={c.wasm} pinned={pinned?.wasm} /></dl>
+        <dl>{c.metadataUnavailable ? <Row k="Build provenance">Wasm metadata unavailable. Try again.</Row> : <AttestationRow key={c.wasm} c={c} />}<History id={id} codeKey={c.wasm} pinned={pinned?.wasm} /></dl>
         {c.functions.length > 0 && <More title={`${c.functions.length} ${c.functions.length === 1 ? "function" : "functions"}`}><p className="mono fns">{c.functions.map((f) => <span key={f.name}>{f.name}</span>)}</p></More>}
       </>}
     </section>

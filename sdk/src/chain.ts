@@ -35,7 +35,7 @@ async function instances(net: Net, contracts: string[]): Promise<Map<string, any
   return out;
 }
 
-/** "wasm:<hex>" | "stellar_asset" | null (missing). Reads the ledger, no simulation. */
+/** Raw instance identity. Only direct Wasm yields "wasm:<hex>". Shared references retain their kind. */
 export async function executableOf(net: Net, contract: string): Promise<string | null> {
   const inst = (await instances(net, [contract])).get(contract);
   return inst ? describeExecutable(field(inst, "executable")) : null;
