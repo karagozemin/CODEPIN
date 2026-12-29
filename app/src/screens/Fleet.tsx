@@ -1,8 +1,10 @@
 import { useState } from "react";
 import record from "../../../docs/review/fleet.json";
+import { fleetView, movement } from "../../../sdk/review/fleet-view";
+import { go } from "../ui/route";
 import { observeCodes } from "@codepin/executable";
 import { net } from "../lib/chain";
-import { EXPLORER, REPO_URL, EVIDENCE_URL } from "../lib/constants";
+import { REPO_URL, EVIDENCE_URL } from "../lib/constants";
 import { shortId } from "../lib/format";
 import { Logo } from "../ui/Logo";
 import { Address, Copy, Hash, Tx } from "../ui/parts";
@@ -12,22 +14,8 @@ import "./fleet.css";
 const { terms, reference, tag, before, after, wasm, direct, baseline, update, stale, fresh, unchanged } =
   record;
 const titles = ["Original code", "One update", "Held approval", "Fresh approval"];
-const steps = [
-  ["100 IN → 200 OUT", "The first swap settled. A separate approval for pool 1 still names H1."],
-  [
-    "Five quotes rise to 201",
-    "One publication changed the shared tag. No pool moved. The held approval still requires H1.",
-  ],
-  [
-    "Refused · #4204",
-    "SwapGuard stopped before the router ran. The better quote meets the floor, but H2 was never approved.",
-  ],
-  [
-    "100 IN → 201 OUT",
-    "After the held entry expired, the script reviewed H2 and signed again. Same receiver, same limits.",
-  ],
-];
-const sources = [baseline.receipt, update, stale.receipt, fresh.receipt];
+const paths = ["/fleet", "/fleet/update", "/fleet/held", "/fleet/fresh"];
+const view = fleetView(record);
 const guide = REPO_URL + "/blob/main/docs/fleet.md";
 const proof = REPO_URL + "/blob/main/docs/review/fleet.json";
 
@@ -83,11 +71,26 @@ function Current() {
   );
 }
 
-export default function Fleet() {
-  const [step, setStep] = useState(0);
+export default function Fleet({ scene }: { scene?: string }) {
+  if (!view)
+    return (
+      <main className="review">
+        <p role="alert">
+          Fleet receipts are missing or inconsistent. <a href={proof}>Inspect the archive</a>
+        </p>
+      </main>
+    );
+  const step = Math.max(0, paths.indexOf("/fleet/" + scene));
+  const setStep = (i: number) => go(paths[i]);
   const observation = step ? after : before;
   const version = step ? "H2" : "H1";
-  const receipt = sources[step];
+  const receipt = [baseline.receipt, update, stale.receipt, fresh.receipt][step];
+  const headings = [
+    view.original,
+    `Five quotes rise to ${stale.before.quote}`,
+    view.refusal,
+    view.settlement,
+  ];
   const swap = [baseline, null, stale, fresh][step];
   return (
     <main className="review fleet">
@@ -98,7 +101,7 @@ export default function Fleet() {
       </header>
       <p className="kicker">Recorded Testnet · Unaudited · No wallet</p>
       <h1>One update. Five unchanged addresses.</h1>
-      <p>Which approval still works? Follow pool 1 through a shared code change.</p>
+      <p>Which approval still works? Follow pool 1.</p>
       <nav aria-label="Replay steps">
         {titles.map((title, i) => (
           <button key={title} aria-pressed={step === i} onClick={() => setStep(i)}>
@@ -135,29 +138,60 @@ export default function Fleet() {
               <br />
               <a href={`#/contracts/${direct}`}>{shortId(direct)}</a>
             </div>
-            <span>H1 · 200 OUT</span>
+            <span>H1 · {unchanged.before.quote} OUT</span>
+          </div>
+          <div className="fleet-line">
+            Router <Address id={terms.router} />
           </div>
           <small>
             Client reads · ledgers {observation.ledger}–{observation.through} · base units
           </small>
         </section>
         <section className="fleet-story" aria-live="polite">
-          <div className="kicker">Replay {step + 1} / 4 · pool 1 only</div>
-          <h2>{steps[step][0]}</h2>
-          <p>{steps[step][1]}</p>
-          <p>
-            <b>Signed {step === 3 ? "H2" : "H1"}</b> · Spend at most 100 IN
-            <br />
-            Receive at least 200 OUT
-          </p>
-          <p>
-            Router <Address id={terms.router} />
-          </p>
+          <div className="kicker">
+            Replay {step + 1} / 4 · {step === 3 ? "Wallet balances" : "Pool 1 only"}
+          </div>
+          <h2>{headings[step]}</h2>
+          {step < 2 && (
+            <>
+              <p>
+                {step === 0
+                  ? "The first swap settled. A separate approval for pool 1 still names H1."
+                  : "One publication changed the shared tag. The held approval still requires H1."}
+              </p>
+              <p>
+                <b>Signed H1</b> · Spend at most {terms.maxDebit} IN
+                <br />
+                Receive at least {terms.minCredit} OUT
+              </p>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <div className="comparison">
+                <div>{view.comparison}</div>
+                <strong>Pool 1 · Signed H1 → Observed H2</strong>
+              </div>
+              <p>{view.reason}</p>
+              <p>No swap tokens moved. The network fee was paid.</p>
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <p>{view.renewal}</p>
+              <p className="wallet-move">{view.limits}</p>
+              <div className="comparison">
+                <Tx hash={unchanged.receipt.hash} label={`Control · ledger ${unchanged.receipt.ledger} ↗`} />
+                <div>Direct H1 pool · Separate approval</div>
+                <strong>{movement(unchanged)}</strong>
+              </div>
+            </>
+          )}
           {swap && (
-            <p>
-              Wallet {swap.before.input} → {swap.after.input} IN
+            <p className="wallet-move">
+              {step === 3 ? "Fresh swap" : "Wallet"} · Fee {swap.receipt.feeStroops} stroops
               <br />
-              {swap.before.output} → {swap.after.output} OUT · Fee {swap.receipt.feeStroops} stroops
+              <strong>{movement(swap)}</strong>
             </p>
           )}
           <Tx
@@ -171,11 +205,21 @@ export default function Fleet() {
       </div>
       <section className="paper">
         <h2>One signed route</h2>
+        <p>The four pins cover the router, pool 1 and two asset contracts. Pools 2–5 were observed only.</p>
         <p>
-          The four pins cover the router, pool 1 and two asset contracts. Pools 2–5 were observed only. The
-          direct pool settled a separate <Tx hash={unchanged.receipt.hash} label="100 → 200 control swap" />.
+          A script signed for a disposable OZ account. A new signature does not revoke an earlier approval.
         </p>
-        <p>Consent was scripted with a disposable OZ account. A new signature cannot cancel a held entry.</p>
+        {step === 3 && (
+          <p>
+            <a href="#/live">Try a separate V2 swap with a passkey</a>
+            <br />
+            This single-pool Testnet trial requires setup. It can send public transactions only after you
+            start it.
+          </p>
+        )}
+        <p>
+          <a href="#/review/short">Same code, payout below the minimum? See the local rollback.</a>
+        </p>
         <details>
           <summary>Full IDs, signed terms and receipts</summary>
           {Object.entries({
@@ -197,17 +241,23 @@ export default function Fleet() {
               <Copy text={id} what={name} />
             </p>
           ))}
-          {[baseline, stale, fresh, unchanged].map(({ receipt: r, approval: a, before: b, after: e }, i) => (
+          <b>Receipts in ledger order</b>
+          {view.rows.map(({ receipt: r, approval: a, before: b, after: e }, i) => (
             <p key={r.hash}>
-              <Tx hash={r.hash} label={["Baseline", "Held", "Fresh", "Control"][i] + " · " + r.ledger} /> ·
+              <Tx hash={r.hash} label={["Baseline", "Held", "Control", "Fresh"][i] + " · " + r.ledger} /> ·
               Fee {r.feeStroops} stroops
               <br />
               Pool {b.poolInput} → {e.poolInput} IN · {b.poolOutput} → {e.poolOutput} OUT
               <br />
               Nonce {a.nonce} · expires {a.expiry}
+              {i === 0 && (
+                <>
+                  <br />
+                  <Tx hash={update.hash} label={`Tag publication · ${update.ledger}`} />
+                </>
+              )}
             </p>
           ))}
-          <a href={EXPLORER + "/tx/" + update.hash}>Tag publication</a>
         </details>
         <p>
           <a href={proof}>Archived XDR and observations</a> · <a href={guide}>Verification guide</a> ·{" "}

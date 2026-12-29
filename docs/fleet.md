@@ -4,6 +4,12 @@
 
 Choose **One update**, **Held approval**, then **Fresh approval**. Compare the five quotes with the direct control. Open the held receipt and check its ledger and fee. The archived diagnostic identifies the first contract error. An explorer's failed status alone cannot establish the cause.
 
+In [Held approval](https://codepin-app.vercel.app/#/fleet/held), compare the observed quote with the signed minimum. Pool 1 changed from H1 to H2, so SwapGuard stopped before routing. The quote was never a payment. The network fee is separate from the wallet’s swap balances.
+
+In [Fresh approval](https://codepin-app.vercel.app/#/fleet/fresh), read the **Control** receipt first. A separately approved swap on the direct H1 pool explains why this wallet starts the fresh swap with different balances. Only the second row shows the fresh swap on pool 1. The script waited for expiry and changed the pool hash, nonce and expiry while keeping the same receiver and limits.
+
+**Try a separate V2 swap with a passkey** opens a [single-pool Testnet trial](https://codepin-app.vercel.app/#/live). Setup and public transactions require you to start it. The [local rollback](https://codepin-app.vercel.app/#/review/short) shows a different case. With the code unchanged, 199 OUT falls below the 200 OUT floor and triggers #4207 on the local host.
+
 ## What the signer approved
 
 The [publisher](../fixtures/fx-fleet-publisher/src/lib.rs) initializes tag `fleet` with H1. Only the disposable admin can create members through it or publish H2 once. Publication removes its admin key from instance storage. Each member stores the router and allowed receiver. The [original](../fixtures/fx-fleet-pool/src/lib.rs) and [replacement](../fixtures/fx-fleet-plus/src/lib.rs) fixtures pay fixed amounts to that receiver. They are test code with no market pricing or deposit protection.
@@ -17,7 +23,7 @@ The five known members share an ExternalRef. The sixth pool has a direct H1 exec
 | Amount and maximum net debit | 100 IN | 100 IN |
 | Minimum net credit | 200 OUT | 200 OUT |
 | Receiver | OZ account | Same account |
-| Quote in base units | 200 | 201 |
+| Quote at review in base units | 200 | 201 |
 | Nonce and ledger expiry | Original | Fresh |
 
 The guard checks selected executables around the route and net token balances. It cannot certify a price, inspect all dependencies or protect later custody. A tag change that resolves to the same bytes passes the hash check. A quote above the minimum cannot authorize new code. Signing again does not revoke an old entry. Reconcile the original transaction first. If its status is unknown, stop. Check for settlement and wait out any reusable approval before signing again.

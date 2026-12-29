@@ -17,7 +17,7 @@ export function App() {
     <>
       {!wallet && page !== "fleet" && page !== "review" && page !== "live" && <Stage />}
       <Suspense fallback={<div className="loading" role="status"><span className="sr">Loading</span></div>}>
-        {page === "fleet" ? <Fleet /> : page === "live" ? <LiveSwap /> : page === "review" ? <Review id={rest[0] ?? "before"} /> : wallet ? <Wallet page={page} rest={rest} /> : page === "play" ? <Play /> : <Home />}
+        {page === "fleet" ? <Fleet scene={rest[0]} /> : page === "live" ? <LiveSwap /> : page === "review" ? <Review id={rest[0] ?? "before"} /> : wallet ? <Wallet page={page} rest={rest} /> : page === "play" ? <Play /> : <Home />}
       </Suspense>
     </>
   );

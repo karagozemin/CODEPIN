@@ -14,6 +14,9 @@
 .fleet-story { background:#151b20; color:#fff }
 .fleet-story .kicker,.fleet-story a,.fleet-story .ref { color:#ffda6e }
 .fleet-story p { margin:14px 0 }
+.fleet-story .comparison { padding:10px 12px; border-left:3px solid var(--gold); background:#252d33 }
+.fleet-story .comparison,.fleet-story .wallet-move { font-size:16px; font-variant-numeric:tabular-nums }
+.fleet-story strong { display:block }
 .fleet-story .btn { display:flex; margin-top:18px; color:#151b20 }
 .fleet details summary { cursor:pointer; font-weight:650 }
 .fleet button:focus-visible,.fleet a:focus-visible { outline:3px solid #388cea; outline-offset:2px }
@@ -33,4 +36,18 @@
   .review.fleet h1 { max-width:100% }
   .fleet nav { margin-top:16px }
   .fleet-story p { margin:9px 0 }
+  .fleet-story { font-size:15px }
+  .fleet-story .comparison,.fleet-story .wallet-move { font-size:14px }
+  .fleet-story .btn { margin-top:12px }
+  .fleet-story .comparison { padding:8px }
+  .review.fleet header { gap:10px }
+  .fleet nav button { padding:12px 2px; font-size:15px }
+}
+
+@media(max-width:360px) {
+  .review.fleet { padding-top:12px }
+  .review.fleet h1 { font-size:28px }
+  .review.fleet header + p { margin-top:14px; font-size:11px }
+  .fleet-story .comparison { padding-inline:5px }
+  .fleet-story .comparison strong { letter-spacing:-.025em }
 }
