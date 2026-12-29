@@ -813,6 +813,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "fx-fleet-plus"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "fx-fleet-pool"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "fx-fleet-publisher"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "fx-masquerade"
 version = "0.0.0"
 dependencies = [
