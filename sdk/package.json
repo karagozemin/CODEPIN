@@ -1,7 +1,7 @@
 {
   "name": "codepin-sdk",
-  "version": "0.1.1",
-  "description": "Stellar Testnet authorizations for OpenZeppelin smart accounts. V1 guarded calls and session keys. V2 swap limits available from repository source. Unaudited.",
+  "version": "0.2.0",
+  "description": "Stellar Testnet only. V1 guarded calls and sessions for OpenZeppelin smart accounts, V2 swap review and invoice funding diagnostics. Unaudited.",
   "keywords": [
     "stellar",
     "soroban",
