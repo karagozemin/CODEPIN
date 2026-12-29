@@ -29,7 +29,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "quickstart.mjs"
   ],
   "bin": {
     "codepin": "dist/cli.js"
