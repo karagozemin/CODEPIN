@@ -11,9 +11,9 @@
 
 **[Replay the five pools](https://codepin-app.vercel.app/#/fleet)** · [No JavaScript](https://karagozemin.github.io/CODEPIN/fleet/) · [Verify the evidence](docs/fleet.md)
 
-Which approval still works? Follow one signed swap through a shared executable change. Compare the direct control, the [held receipt](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) and the [replacement](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9). Recorded Testnet, no wallet. The video predates this feature.
+Which approval still works? Follow one signed swap through a shared executable change. Compare the direct control, the [held receipt](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) and the [replacement](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9). Recorded Testnet, no wallet. The [Fleet sequence starts at 1:49](https://youtu.be/2Q-qiPggq9M?t=109).
 
-**[Watch the earlier demo · 2:55](https://youtu.be/YKqmNi6ZocY)** · [Open the app](https://codepin-app.vercel.app/) · [Replay without a wallet](https://codepin-app.vercel.app/#/review) · [Integrate](#use-it-in-your-app) · [Receipts](#follow-the-receipts)
+**[Watch the full demo · 2:55](https://youtu.be/2Q-qiPggq9M)** · [Open the app](https://codepin-app.vercel.app/) · [Replay without a wallet](https://codepin-app.vercel.app/#/review) · [Integrate](#use-it-in-your-app) · [Receipts](#follow-the-receipts)
 
 A treasury signs a swap. Before the second signer or relayer acts, someone upgrades the router at the same address. The ordinary Soroban approval names the address, function and arguments. The new code can still use that approval, even if it ignores the minimum payout.
 
@@ -47,7 +47,7 @@ Amounts are token base units. The fee payer paid XLM on all three attempts. A ne
 **[Replay V1](https://karagozemin.github.io/CODEPIN/)** · In the [passkey run](docs/test-log.md#testnet-and-diagnostic-sources), the [ordinary approval](https://stellar.expert/explorer/testnet/tx/28a261da00d82006f51186f158606f853fa181b307eb33a4a6c28fafd78fd710) spent 100 whole TUSD and received zero TBND. The [guarded call](https://stellar.expert/explorer/testnet/tx/8a2ac64db10affa5607b1f5b4a8f6ce3a317d3b08de78e1ed646b8146af87381) stopped before the replacement router ran. The [2-of-3 treasury walkthrough](https://karagozemin.github.io/CODEPIN/#walkthrough) is a separate run.
 
 <p align="center">
-  <a href="https://youtu.be/YKqmNi6ZocY"><img src="docs/evidence/app/live/32-play-end.png" width="640" alt="Full demo covering V1, V2, MCP and Invoice 201. V1 comparison shown. The ordinary swap lost 100 TUSD. The pinned swap moved no tokens."></a>
+  <a href="https://youtu.be/2Q-qiPggq9M"><img src="docs/evidence/app/live/32-play-end.png" width="640" alt="Full demo covering V1, V2, Fleet, MCP and Invoice 201. V1 comparison shown. The ordinary swap lost 100 TUSD. The pinned swap moved no tokens."></a>
 </p>
 
 <a id="who-its-for"></a>
@@ -66,7 +66,9 @@ Treasuries collecting [multiple signatures](docs/treasury-run.md), wallets deleg
 
 [Open the read-only examples](https://codepin-mcp.niftyhome64.chatgpt.site/) or connect an MCP client to the [public Streamable HTTP endpoint](https://codepin-mcp.niftyhome64.chatgpt.site/api/mcp) without credentials.
 
-> Use `explain_record` to compare `testnet_before` with `testnet_fresh`. Which contract changed and how much did the wallet spend and receive?
+> Call `explain_record` with `{"id":"fleet"}`. Why did SwapGuard stop the swap even though the pool quoted 201 OUT against a 200 OUT minimum? How did the control and fresh swaps change the wallet balances?
+
+For the earlier single-pool trial, use `explain_record` to compare `testnet_before` with `testnet_fresh`. Which contract changed and how much did the wallet spend and receive?
 
 [MCP tools](docs/review/README.md#local-mcp-client) read archives and compare public samples. They cannot read live balances, sign or submit. Keep secrets and private approvals out of requests.
 

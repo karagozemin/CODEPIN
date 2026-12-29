@@ -1,6 +1,6 @@
 # Review a pending Stellar approval
 
-[Watch the full demo (2:55)](https://youtu.be/YKqmNi6ZocY) covering V1, V2, MCP and Invoice 201. Open the [recorded review](https://codepin-app.vercel.app/#/review) without a wallet. The [V2 Pages walkthrough](https://karagozemin.github.io/CODEPIN/v2/) shows actual receipts and an illustrative limits calculator. Only the [live trial](testnet.md#optional-live-trial--sends-transactions) sends Testnet transactions in this flow.
+[Watch the full demo (2:55)](https://youtu.be/2Q-qiPggq9M) covering V1, V2, Fleet, MCP and Invoice 201. Open the [recorded review](https://codepin-app.vercel.app/#/review) without a wallet. The [V2 Pages walkthrough](https://karagozemin.github.io/CODEPIN/v2/) shows actual receipts and an illustrative limits calculator. Only the [live trial](testnet.md#optional-live-trial--sends-transactions) sends Testnet transactions in this flow.
 
 [Invoice 102 and Invoice 201](invoice-relay.md) are separate integration exercises. Invoice 201 was a requested, AI-operated Testnet trial. Its stale swap stopped in enforcing simulation. The submitted #4204 at ledger 6490058 belongs to CODEPIN’s own trial.
 
@@ -39,7 +39,7 @@ The [V1 browser receipts](../test-log.md#testnet-and-diagnostic-sources), [treas
 
 For hosted examples, open the [browser tools](https://codepin-mcp.niftyhome64.chatgpt.site/) or connect to `https://codepin-mcp.niftyhome64.chatgpt.site/api/mcp` over Streamable HTTP without credentials. Compare `testnet_exact`, `testnet_before` and `testnet_fresh` with `explain_record`. These archived IDs are specific to the hosted service. Never send private data.
 
-**Fleet via local stdio.** Run `make review-mcp` from the repository root and inspect `tools/call.fleet`. The request is `{"name":"explain_record","arguments":{"id":"fleet"}}`. Compare the H1 approval, observed H2 quote, first diagnostic error, direct control and fresh receipt. Amounts and nonces are decimal strings. This reads the recorded archive without RPC, signing or submission. The hosted `testnet_fresh` ID belongs to the earlier single-pool trial at ledger 6490061. The local `short` case demonstrates #4207 rollback. Invoice 201 is a separate exercise.
+**Fleet via hosted MCP or local stdio.** Open [Fleet in the browser](https://codepin-mcp.niftyhome64.chatgpt.site/) or call `explain_record` with `{"id":"fleet"}` on the public endpoint. For the same record locally, run `make review-mcp` from the repository root and inspect `tools/call.fleet`. Compare the H1 approval, observed H2 quote, first diagnostic error, direct control and fresh receipt. Amounts and nonces are decimal strings. This reads the recorded archive without RPC, signing or submission. The hosted `testnet_fresh` ID belongs to the earlier single-pool trial at ledger 6490061. The local `short` case demonstrates #4207 rollback. Invoice 201 is a separate exercise.
 
 For an existing HTTP adapter, generate the self-contained Fleet data module from the pinned archive. From `sdk/` after `npm ci`, use a temporary output directory.
 
@@ -88,4 +88,4 @@ Use Chrome. The command above redirects screenshots away from [recorded examples
 
 V1 and V2 are on `main`. On a push to main, CI builds the app and publishes the V1, V2 and fleet Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) remains V1. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
 
-The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). Use the local `explain_record` tool for the [Fleet replay](../fleet.md). The historical client transcript predates this case. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.
+The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). Use `explain_record` with `{"id":"fleet"}` locally or on the hosted server for the [Fleet replay](../fleet.md). The historical client transcript predates this case. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.

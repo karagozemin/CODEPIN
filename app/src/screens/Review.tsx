@@ -392,7 +392,7 @@ export default function Review({ id }: { id: string }) {
       </nav>
       {view}
       <footer>
-        No wallet required · <a href={REPO_URL + "/tree/main"}>Source on main</a> · <a href="https://youtu.be/YKqmNi6ZocY">Full demo (2:55)</a> · <a href="https://codepin-mcp.niftyhome64.chatgpt.site/">Read-only MCP tools</a>
+        No wallet required · <a href={REPO_URL + "/tree/main"}>Source on main</a> · <a href="https://youtu.be/2Q-qiPggq9M">Full demo (2:55)</a> · <a href="https://codepin-mcp.niftyhome64.chatgpt.site/">Read-only MCP tools</a>
       </footer>
     </main>
   );
