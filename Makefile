@@ -132,3 +132,12 @@ fleet-testnet: sdk/node_modules
 .PHONY: verify-attested-checks
 verify-attested-checks: verify-deployment
 	cd sdk && node --import tsx validation/attested-checks.ts
+
+.PHONY: fleet verify-fleet verify-fleet-live
+fleet: app/node_modules
+	@echo 'Open http://localhost:5175/#/fleet'
+	cd app && npm run dev -- --open '/#/fleet'
+verify-fleet: sdk/node_modules
+	cd sdk && node --import tsx validation/verify-fleet.ts
+verify-fleet-live: sdk/node_modules
+	cd sdk && node --import tsx validation/verify-fleet.ts --live

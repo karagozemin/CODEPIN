@@ -26,6 +26,9 @@ export async function transcript() {
       assert(first.type === "text");
       return JSON.parse(first.text);
     }
+    const fleet = await call("explain_record", { id: "fleet" });
+    assert.equal(fleet.record.members.length, 5);
+    assert.equal(fleet.record.receipts[1].error.code, 4204);
     const before = await call("explain_record", { id: "before" });
     assert.equal(before.code, 4204);
     const session = await call("explain_record", { id: "session" });
