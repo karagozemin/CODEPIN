@@ -60,7 +60,7 @@ function ContractView({ id }: { id: string }) {
         <p>Instance events do not track tag updates. <a href="#/fleet">Explore the fleet</a></p>
       </div>}
       <Button kind="text" onClick={info.reload}>Check again</Button>
-      {!c.wasm ? <p>Built-in Stellar asset code.</p> : <>
+      {!c.wasm ? <p>A Stellar asset contract uses built-in code.</p> : <>
         {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>You pinned this contract on {utc(pinned.approvedAt)}. It runs different code now. Route Guard refuses this version. Updating a local pin does not revoke old signatures.</p></div>}
         <div className="codes">{changed && <Code title="The code you pinned" hash={pinned.wasm} tone="gold" />}<Code title={c.identity.kind === "shared" ? "Resolved Wasm" : changed ? "Running now" : "Its code"} hash={c.wasm} tone={changed ? "red" : pinned ? "gold" : "ink"}>{pinned && !changed && <Badge tone="ok">Pinned</Badge>}</Code></div>
         <div className="row">
