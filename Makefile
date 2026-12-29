@@ -117,3 +117,14 @@ verify-attested: sdk/node_modules
 	cd sdk && STELLAR="$(STELLAR)" node --import tsx validation/attested.ts --build
 verify-deployment: sdk/node_modules
 	cd sdk && node --import tsx validation/attested.ts
+
+.PHONY: fleet-build fleet-testnet
+fleet-build:
+	@for p in publisher pool plus; do \
+	  $(or $(STELLAR),stellar) contract build --package fx-fleet-$$p --profile release --meta source_repo=github:karagozemin/CODEPIN || exit 1; \
+	done
+
+fleet-testnet: sdk/node_modules
+	@test "$(CONFIRM)" = disposable-testnet || (echo 'Set CONFIRM=disposable-testnet for a fresh public Testnet run'; exit 1)
+	$(MAKE) fleet-build
+	cd sdk && node --import tsx validation/fleet-run.ts --disposable-testnet
