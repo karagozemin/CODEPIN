@@ -111,3 +111,9 @@ verify-v2: sdk/node_modules
 
 verify-v2-live: sdk/node_modules
 	@cd sdk && node --import tsx validation/verify.ts --live
+
+.PHONY: verify-attested verify-deployment
+verify-attested: sdk/node_modules
+	cd sdk && STELLAR="$(STELLAR)" node --import tsx validation/attested.ts --build
+verify-deployment: sdk/node_modules
+	cd sdk && node --import tsx validation/attested.ts
