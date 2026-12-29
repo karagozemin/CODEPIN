@@ -95,3 +95,7 @@ The scripts `testnet-day2.ts`, `testnet-d.ts` and `testnet-revoke.ts` under `sdk
 - `fx-oz-account` and `fx-oz-ed25519-verifier` are verbatim copies of OpenZeppelin's example `contract.rs` files at `1f88887`.
 
 Doc comments (`///`) in contracts become part of the contract spec, so they change the Wasm hash. Use `//` in fixtures whose hashes are recorded.
+
+## Pilot roadmap
+
+Seek independent wallet and treasury pilots on Testnet. Measure time from installation to the first correctly reviewed proposal, record where integration stalls and collect developer feedback on recovery after a code change. Publish reproducible examples with consent. [Invoice Relay](review/invoice-relay.md) was a requested, AI-operated Testnet exercise. Independent pilots remain a goal.

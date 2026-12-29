@@ -39,6 +39,18 @@ The [V1 browser receipts](../test-log.md#testnet-and-diagnostic-sources), [treas
 
 For hosted examples, open the [browser tools](https://codepin-mcp.niftyhome64.chatgpt.site/) or connect to `https://codepin-mcp.niftyhome64.chatgpt.site/api/mcp` over Streamable HTTP without credentials. Compare `testnet_exact`, `testnet_before` and `testnet_fresh` with `explain_record`. These archived IDs are specific to the hosted service. Never send private data.
 
+**Fleet via local stdio.** Run `make review-mcp` from the repository root and inspect `tools/call.fleet`. The request is `{"name":"explain_record","arguments":{"id":"fleet"}}`. Compare the H1 approval, observed H2 quote, first diagnostic error, direct control and fresh receipt. Amounts and nonces are decimal strings. This reads the recorded archive without RPC, signing or submission. The hosted `testnet_fresh` ID belongs to the earlier single-pool trial at ledger 6490061. The local `short` case demonstrates #4207 rollback. Invoice 201 is a separate exercise.
+
+For an existing HTTP adapter, generate the self-contained Fleet data module from the pinned archive. From `sdk/` after `npm ci`, use a temporary output directory.
+
+```sh
+out=$(mktemp -d)
+node --import tsx review/fleet-bundle.ts --write "$out/fleet.mjs"
+node --import tsx review/fleet-bundle.ts --check "$out/fleet.mjs"
+```
+
+The module exports `explainFleet({id:"fleet"})`. Keep the existing record IDs and add only `fleet` to the strict `explain_record` schema. Check for drift before packaging. The module uses Web Crypto to check its embedded data. Building the module does not update a hosted service.
+
 For local fixtures run `make review-mcp`. The maintained MCP SDK client launches the stdio server, initializes, lists tools, calls each and tests invalid requests. Compare the [machine transcript](client.json). To configure another client, set its working directory to the absolute sdk directory and launch Node there, or use the following configuration with the absolute module paths substituted.
 
 ```json
@@ -76,4 +88,4 @@ Use Chrome. The command above redirects screenshots away from [recorded examples
 
 V1 and V2 are on `main`. On a push to main, CI builds the app and publishes the V1, V2 and fleet Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) remains V1. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
 
-The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). The local `explain_record` tool also accepts `fleet` for the [new replay](../fleet.md). The historical client transcript predates this case. Hosted MCP support for the fleet is outside this release. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.
+The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). Use the local `explain_record` tool for the [Fleet replay](../fleet.md). The historical client transcript predates this case. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.

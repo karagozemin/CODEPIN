@@ -44,9 +44,10 @@ export async function transcript() {
       { ...args, end: [1, 2] },
     ])
       assert.equal((await client.callTool({ name: "compare_swap", arguments: params })).isError, true);
-    return { initialize, "tools/list": tools, "tools/call": { before, session, args, diff, decoded } };
+    return { initialize, "tools/list": tools, "tools/call": { fleet, before, session, args, diff, decoded } };
   } finally {
     await client.close();
   }
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(await transcript(), null, 2));
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  console.log(JSON.stringify(await transcript(), null, 2));

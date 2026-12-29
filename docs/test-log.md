@@ -4714,3 +4714,13 @@ The clean release rerun at d9647bf included the direct-trust and cross-receipt c
 Local worktree from `23b77a7`, Node 24.22.2 and Chrome 159.0.8154.113. App tests passed 13/13 and the targeted SDK fleet and swap review tests passed 30/30, with zero failures or skips. Both type checks, the review TypeScript project, the production app build, `make verify-fleet`, static generation with `--check` and `git diff --check` passed. The static JSON matched the original archive byte for byte.
 
 Automated browser checks passed at 320, 390, 1024 and 1440 px for Fleet and the existing review flow. Checks covered keyboard access, back and refresh, the intervening control, local #4207 rollback, the separate passkey setup screen, blocked RPC and script-free HTML. The separate read-only Testnet check matched current identities at ledger 6505562 and inspected a shared pool and the direct control. No new wallet setup, signing or submission. No independent human timing study.
+
+### Fleet MCP projection and release controls · 29 December 2026
+
+Local checkout based on `6c01527`, Node 24.22.2, npm 11.19.1. SDK 92/92 including four MCP tests, app 13/13, no skips. SDK and app type checks and builds, offline Fleet and V2 verification, review JSON, stdio transcript, static page checks and bundle drift check passed. Tests used existing local Wasm files. The HTTP test used a loopback server and compared the returned content with the verified archive projection. The archive, deployment manifests and historical transcripts were unchanged.
+
+Chrome checked the local replay at 320, 390, 1024 and 1440 px, including Held, Fresh, local short credit, the separate trial landing screen and blocked RPC fallback. No wallet setup or transaction was started. Read-only Testnet checks found the direct SwapGuard matching the attested manifest at ledger 6506050 and the Fleet identities matching at 6506057.
+
+Hosted baseline only. A fresh MCP client initialized the public service, listed three tools, called all 15 previous record IDs, compared a public observation and inspected a known fixture. The hosted schema lacked fleet. Both fleet and an unknown ID returned errors. Hosted testnet_fresh remained at ledger 6490061.
+
+Registry baseline at https://registry.npmjs.org/. The latest release was codepin-sdk 0.1.1 (27 files, V1). A new consumer installed Axios 1.20.0 through Stellar SDK 17.4.0. npm audit --omit=dev reported three high-severity package findings including the dependent packages. A separate consumer with the scoped root override installed 1.23.0 and reported zero findings, as did the SDK, app and Smart Account Kit roots. Stellar SDK 17.5.0 still pins 1.20.0. Issue #1 remains open.

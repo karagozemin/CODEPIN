@@ -38,7 +38,7 @@ Run from the repository root with Node 22.12+ and npm. The first install uses th
 | `make verify-fleet` | Decode the archive offline. Verify transaction hashes, relay and OZ signatures, signed trees, setup XDR, first error, router calls, net deltas and fees. |
 | `make verify-fleet-live` | Read RPC transaction data and current ledger identities. No signer, funding or submissions. |
 | `make verify-attested-checks` | Check direct guard bytes and the [separate boundary and wallet receipts](review/attested.json) against Testnet. |
-| `make review-mcp` | The local stdio client calls `explain_record` with `{"id":"fleet"}`. No hosted fleet tool is claimed. |
+| `make review-mcp` | The [local stdio client](review/README.md#local-mcp-client) calls `explain_record` with `{"id":"fleet"}`. See `tools/call.fleet` for the recorded terms and receipt links. |
 
 The [runner](../sdk/validation/fleet-run.ts) uses real Ed25519 authorization. A baseline settles first. Another approval passes enforcing simulation before publication. The relayer sends its prepared transaction once after publication. A separate control swap uses its own authorization. Scripted consent follows expiry and an explicit tree comparison. A live wallet must ask its user. RPC reads of quotes and simulations are client observations. Ledger records cannot establish human intent or the exact time of signing.
 
