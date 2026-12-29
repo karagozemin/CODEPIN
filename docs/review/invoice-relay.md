@@ -25,9 +25,18 @@ The original authorization was valid through ledger 6491565. The relay observed 
 
 **Funding and payment are separate transactions.** If funding succeeds and payment fails, the treasury still holds BILL. Reconcile the saved transaction hash, vendor balance and invoice receipt before attempting payment again. A receipt value of 1 identifies the invoice implementation version. One observed payment and a local order journal establish no general exactly-once guarantee. Both historical invoices are settled.
 
+## Choose the guard for each order
+
+The [Invoice Relay review](https://github.com/erdem-kocan/stellar-invoice-relay/blob/45263b1e43a668c91e2918d6edb6504241429c1d/docs/test-log.md#fleet-review) identified a difference between the guard used by Invoice 201 and the guard in Fleet. Both deployments use the same Wasm hash at different addresses.
+
+- Use `createInvoiceAdapter("attested")` for the [direct SwapGuard](../../deployments/testnet-v2-attested.json) used by Fleet.
+- Use `createInvoiceAdapter("experimental")` for the [original Invoice 201 deployment](../../deployments/testnet-experiment.json). The standalone functions retain this behavior.
+
+Choose the deployment from trusted application configuration. Save that choice with the order and reuse it for the quote, order check, failure handling and replacement. Never choose a guard based on the diagnostic emitter. A confirmed #4204 from the configured guard requires owner review. An unexpected contract error stays on hold. An unknown submission status requires receipt lookup first. None of these results grants consent to retry.
+
 ## Start locally
 
-Use Node 22.12+ in a repository checkout. The SDK pins Stellar SDK 17.4.0. Live discovery uses Testnet RPC `https://soroban-testnet.stellar.org` and `Networks.TESTNET`. Obtain the guard ID and hash from the [experiment configuration](../../deployments/testnet-experiment.json). Do not import an unpublished API from npm 0.1.1.
+Use Node 22.12+ in a repository checkout. The SDK pins Stellar SDK 17.4.0. Live discovery uses Testnet RPC `https://soroban-testnet.stellar.org` and `Networks.TESTNET`. Do not import an unpublished API from npm 0.1.1.
 
 ```sh
 cd sdk
@@ -42,7 +51,10 @@ The [typed adapter](../../sdk/review/invoice.ts) and [executable example](../../
 
 ```ts
 // In sdk/review/. Supply independently reviewed order details and account rules.
-import { invoiceQuote, checkOrder, replacement, nextAction } from "./invoice.js";
+import { createInvoiceAdapter } from "./invoice.js";
+
+// For a new order using the Fleet deployment. Keep historical orders on their original guard.
+const { invoiceQuote, checkOrder, replacement, nextAction } = createInvoiceAdapter("attested");
 
 const { report, draft } = await invoiceQuote(source, order);
 const call = draft(pinsConfirmedByOwner);
