@@ -1,6 +1,6 @@
 # The 2-of-3 treasury run
 
-The [Testnet treasury](https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX) required two of three signatures. Each proposal offered **100 base units of IN (0.0000100 IN)** for at least 190 base units of OUT. The original router paid 200 base units of OUT. These test tokens are separate from the TUSD and TBND in the [video](../README.md#the-swap-in-the-demo).
+The [Testnet treasury](https://stellar.expert/explorer/testnet/contract/CBGNQKLC6SYA7H56UJTJ5SHEHILPAAY42553PUO7YNMIH77E4KPHTFOX) required two of three signatures. Each proposal offered **100 base units of IN (0.0000100 IN)** for at least 190 base units of OUT. The original router paid 200 base units of OUT. These test tokens are separate from the TUSD and TBND in the [V1 passkey run](test-log.md#testnet-and-diagnostic-sources).
 
 The two proposals used the same signers and equivalent swap parameters. The ordinary and guarded paths had separate nonces, authorization trees and signature bytes. See [D2.31](test-log.md#d231-delayed-multisig-signing-a-2-of-3-treasury-testnet) for the original record.
 

@@ -47,9 +47,9 @@ function Account() {
       <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}><span className="mono">{shortId(s.account!.id)}</span><span className="net">Testnet</span></button>
       {open && <div className="menu">
         <dl><Row k="Wallet"><Address id={s.account!.id} /></Row>{s.payer && <Row k="Fee key"><Address id={s.payer.publicKey} /></Row>}<Row k="Passkey for">{location.hostname}</Row></dl>
-        <p className="muted">Approvals, pinned versions and testnet-only keys are stored in this browser. Your passkey stays on your device.</p>
+        <p className="muted">Approvals, pinned versions and testnet-only keys are stored in this browser. Your authenticator manages the passkey.</p>
         <div className="row"><a href="#/play">Walkthrough</a><a href={EVIDENCE_URL}>Recorded evidence</a></div>
-        {!sure ? <Button onClick={() => setSure(true)}>Start over</Button> : <><p>This forgets the wallet and its approvals in this browser. They can't be recovered here.</p><div className="row"><Button kind="red" onClick={() => { resetState(); go("/play"); }}>Forget and start over</Button><Button kind="text" onClick={() => setSure(false)}>Cancel</Button></div></>}
+        {!sure ? <Button onClick={() => setSure(true)}>Start over</Button> : <><p>This clears the wallet and approvals from this browser. It does not revoke signed entries or on-chain session rules.</p><div className="row"><Button kind="red" onClick={() => { resetState(); go("/play"); }}>Forget and start over</Button><Button kind="text" onClick={() => setSure(false)}>Cancel</Button></div></>}
       </div>}
     </div>
   );

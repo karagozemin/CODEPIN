@@ -166,7 +166,7 @@ export default function LiveSwap() {
         </a>
       </header>
       <h1>One swap. Two approvals.</h1>
-      <div className="kicker">V2 experiment · Stellar Testnet · Local build without CI attestation</div>
+      <div className="kicker">V2 experiment · Stellar Testnet · Deployed from local builds</div>
       <div className="sheet">
         <section className="terms">
           <h2>{headings[step]}</h2>
@@ -181,7 +181,7 @@ export default function LiveSwap() {
                   ? "Use this browser’s CODEPIN Testnet account."
                   : "Create an OpenZeppelin account with Smart Account Kit."}{" "}
                 This browser stores the fee key locally. Leaving clears the held transaction. A signed
-                approval may remain valid until its expiry.
+                approval can remain valid until expiry even if you sign again.
               </p>
               <p className="note">
                 Public test fixtures allow anyone to change the pool. Never send other assets here.
@@ -280,10 +280,10 @@ export default function LiveSwap() {
             {
               [
                 "Allow a few minutes for Testnet setup.",
-                "One passkey prompt. The separate fee account will hold the signed transaction.",
+                "Approve with your passkey. This page holds the transaction signed by the separate fee payer.",
                 "Only the pool changes. The router and token addresses stay the same.",
                 "Send the original approval to see the ledger decision. Testnet fees apply.",
-                "The pool version no longer matched your approval. Your tokens stayed in place. Compare the highlighted changes before signing again.",
+                "The pool version no longer matched your approval. Neither swap token moved. Compare the highlighted changes before signing again.",
                 "The replacement settled. Check both transactions and the balance changes.",
               ][step]
             }

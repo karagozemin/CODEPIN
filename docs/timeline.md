@@ -11,9 +11,11 @@ The submission period is Dec 14, 2026 19:00 to Dec 29, 2026 23:00 (UTC+3). Git c
 | Dec 15, 17:07:00 | First CI run (commit `8e435cc`); every later run is listed under [Actions](https://github.com/karagozemin/CODEPIN/actions) | GitHub Actions |
 | Dec 15, 17:11:08 | Guard deployed from the CI-built, attested Wasm (ledger 6264043) | [`df47900a0d15…`](https://stellar.expert/explorer/testnet/tx/df47900a0d15fa316fd83434a406f4fa2fd05c43d2f67adbe26225cf8de4177d) |
 
-## December 28 candidate work
+## December 28–29 · SwapGuard and integration
 
-The candidate adds the separate swap contract, local evidence reader, MCP tools and replay. The validation work adds a temporary Testnet manifest, CLI signer trials, browser approval flow and verification. Some local commit IDs in the lab notes predate removal of private drafting material from the public history. See the [Testnet chronology and ledgers](test-log.md#v2-disposable-testnet-receipts). The locally built experiment has no CI attestation.
+On December 28 the V2 work added SwapGuard, a local review interface, MCP tools, CLI and browser trials, and an archive verifier. The [external Invoice 201 report](review/invoice-relay.md#invoice-201) dates the requested, AI-operated Testnet trial to December 28 UTC.
+
+On December 29 at 01:54 UTC+3, [27f27fd](https://github.com/karagozemin/CODEPIN/commit/27f27fd1fd9cb2df7fcd7f9f8e491d20cd57e659) merged V2 into `main` alongside V1 and both Pages walkthroughs. The published npm 0.1.1 package covers V1. Some local commit IDs in the lab notes predate removal of private drafting material from the public history. See the [Testnet chronology and ledgers](test-log.md#v2-disposable-testnet-receipts). The experiment deployed a local build. [Later CI builds](../ARCHITECTURE.md#8-build-provenance) do not change its provenance.
 
 ## Reading the history
 

@@ -1,10 +1,16 @@
 # Evidence tables
 
-What was measured, and the testnet transactions behind it. Every result is recorded with its commands in [`test-log.md`](test-log.md). Testnet only, not audited. Token amounts are base units of test tokens made for each run (100 is 0.0000100); they show behaviour, not an economic loss.
+**Stellar Testnet only · Unaudited.** Use the [test log](test-log.md) for original commands and observations. The tables use token base units unless specified otherwise. For seven-decimal assets, 100 base units display as 0.0000100. These trials use disposable assets.
 
-## Candidate V2
+## V2 and external evidence
 
-The [temporary trial](review/testnet.md) has a dedicated [evidence section](test-log.md#v2-disposable-testnet-receipts) and read-only checks. Use `make verify-v2` for archive decoding and `make verify-v2-live` for network comparison. The remaining deployment tables and CI attestations apply to V1.
+| Evidence | How to check it |
+|---|---|
+| [V2 Testnet trial](review/testnet.md) | `make verify-v2` decodes 16 archived records. `make verify-v2-live` compares with Horizon and RPC while history is available. [Ledger 6490058](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) is a submitted failure. Use [diagnostic events](test-log.md#v2-disposable-testnet-receipts) to identify SwapGuard #4204. |
+| [Local examples](review/README.md) | `make review-json` checks archived examples including local host swaps. `make review-mcp` exercises read-only tools. Neither proves current ledger state. |
+| [Invoice Relay](review/invoice-relay.md) | [Invoice 102 recheck](test-log.md#invoice-relay-verification) and [Invoice 201 JSON](https://github.com/erdem-kocan/stellar-invoice-relay/blob/cc965d65b6ceddd4a22e4867a72b662b94d2b15a/docs/codepin-v2-evidence.json) are separate. For 201, compare the 17 submitted transaction hashes with the five simulations and the balance snapshots. The requested AI-operated trial withheld the stale swap after #4204 in simulation. |
+
+The [experimental SwapGuard](../deployments/testnet-experiment.json) was deployed from matching local builds. [Later CI provenance](../ARCHITECTURE.md#8-build-provenance) covers matching bytes. The deployment and attestation instructions below apply to V1.
 
 ## Verify the deployed contracts
 
@@ -38,7 +44,7 @@ gh attestation verify target/wasm32v1-none/release/codepin_guard.wasm --repo kar
 gh attestation verify target/wasm32v1-none/release/codepin_pin.wasm --repo karagozemin/CODEPIN
 ```
 
-The commands verify repository provenance. Multiple runs can build identical bytes. For the original deployment, compare the workflow and commit against [the deployment record](../deployments/testnet.json) and the [original-run verification](test-log.md#submission-regression-checks). The app and `make verify-onchain` read the statements without verifying signatures. Neither reproducibility nor provenance establishes code safety.
+The commands verify repository provenance. Multiple runs can build identical bytes. If the original run falls outside the default 30 results, page through the API, select the bundle for run `49558804489` and save its `bundle` object as JSON. Verify that file with the same command plus `--bundle <file> --source-digest 8e435cc9d83956f61454326c259765424672c5f7`. For the original deployment, compare the workflow and commit against [the deployment record](../deployments/testnet.json) and the [original-run verification](test-log.md#submission-regression-checks). The app and `make verify-onchain` read the statements without verifying signatures. Neither reproducibility nor provenance establishes code safety.
 
 ## One signed entry, two transactions
 
@@ -57,26 +63,26 @@ Testnet evidence is against the current CI-built, attested deployments (test log
 
 | Claim | Testnet evidence | Local host, and notes |
 |---|---|---|
-| A normal signature is still honoured after the target's code is replaced, if the holder re-simulates | router replaced [`af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab), then the stock swap signature lost 100 IN [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) (D2.20) | R1, router demo. First shown on testnet in D2.6 ([`58919352…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740), before CI builds; uses no CODEPIN contract) |
+| A still-valid ordinary authorization can run on replacement code after fresh simulation | router replaced [`af474df4…`](https://stellar.expert/explorer/testnet/tx/af474df4ddaac11519fb647d311fa39a269907e393e0dcce4c81a4d60227b4ab), then the stock swap signature lost 100 IN [`e1e13fe2…`](https://stellar.expert/explorer/testnet/tx/e1e13fe233328617fe5b14debb355a3ea39a30feee9351dc98528d2a165bccb4) (D2.20) | R1, router demo. First shown on testnet in D2.6 ([`58919352…`](https://stellar.expert/explorer/testnet/tx/58919352c69cd91edf9a5078f47e96975a995ff3839930a1e79cb0c66ff5f740), before CI builds; uses no CODEPIN contract) |
 | A 2-of-3 treasury (account `CBGN…TFOX`): signer 1 signs, the router is replaced, signer 2 signs 30 min later (recorded by the client, not provable on chain). Stock proposal loses the input; guarded proposal fails with #1 after both signatures and the threshold pass | upgrade [`2da7edff…`](https://stellar.expert/explorer/testnet/tx/2da7edff60f17d0ca9ce3b4c545a5a6da8064937f1840d4d1dbfe44521e640d1), stock [`921d740b…`](https://stellar.expert/explorer/testnet/tx/921d740b9e1f947cf3567790afd1d2800d9222c9a38ca03394c1c76436038670), guarded [`84080dd2…`](https://stellar.expert/explorer/testnet/tx/84080dd223ee8e856234717bd54b049495e7bf1d2e49d810953871be0b7dc12b) (D2.31) | testnet only; uses OZ's threshold policy example |
 | A check made by the callee's account policy during `require_auth` can be passed by malicious code that swaps itself to the pinned hash first | none (host-level behaviour) | R2; consistent with an independent host-level test |
 | The guard rejects a changed target, and a masquerading target, **before the target runs** (error #1) | guarded swap [`8954f067…`](https://stellar.expert/explorer/testnet/tx/8954f0670618a019163601ee349fd415f06fd8505a6259af9d83ba3d0138a28f), R4(B) [`c9df80e2…`](https://stellar.expert/explorer/testnet/tx/c9df80e21a9e7d42492f5d2b383affe7347d4c62161611224e88ee41a23b940d), R5(B) [`7e9d3dd7…`](https://stellar.expert/explorer/testnet/tx/7e9d3dd78ae12b44e5901e636c897f9323677127f039ca64ca96ed135888d5d3) (D2.20) | R4(B), R5(B), G5, G8 (CAP-85) |
 | D: a session key's swap is rejected after the router is replaced, and a masquerading target is rejected before it runs (error #4106) | D4a [`5d9d353f…`](https://stellar.expert/explorer/testnet/tx/5d9d353ffea909b5b5538e2420a24dc7a85a879143a31b75f3ee26fbb1b9dd0d), D4b [`c91a668f…`](https://stellar.expert/explorer/testnet/tx/c91a668fcb9696723717ce67786ebbda80456d91f8afbb60f04d6af1972f4233) (D2.20) | D4 |
 | D: the session flow works with a spending limit and a router-only recipient guard. In a separate run, after revocation, no rule names the key and all 6 attempts it then made were rejected | account `CBKP…GDC3`: install [`32786446…`](https://stellar.expert/explorer/testnet/tx/327864462c7edff9e25eaf2482c21074e351e3cbae0e07ae44e642f1620975ee) [`ead3ae59…`](https://stellar.expert/explorer/testnet/tx/ead3ae59d08fa989a4d604828a873ce7782fd92b912494c14ff6692f3bad2d08), swap [`b37cdb6f…`](https://stellar.expert/explorer/testnet/tx/b37cdb6f78439229ed482ff9b6d461b5c4560a18f9fbc4ce6f48c5c1969c9be2); account `CBKJ…G3KA`: revoke [`2467d042…`](https://stellar.expert/explorer/testnet/tx/2467d042b6c35af7e2aa89d4c54692f1e6e8f5a5fd05873e0c1c40a35c83a278) [`b9392e97…`](https://stellar.expert/explorer/testnet/tx/b9392e975f840ce4537fd799c6a0b922350a56fb075c6b7b53e20afa356e993e) (D2.20) | D flow, D6 |
 | D: adding the pin didn't weaken the signer requirement in any of the 9 tested configurations | none | D5 |
-| D: the pin does not constrain arguments; the loss is bounded by the spending limit | `codepin check` warning on a testnet account (D2.25, read-only) | D8 |
+| D: the pin leaves arguments free. A configured spending policy can limit the input transfer | `codepin check` warning on a testnet account (D2.25, read-only) | D8 |
 
 ## What verify-onchain.ts checks
 
 `cd sdk && npx tsx scripts/verify-onchain.ts` checks:
 - each contract's on-chain Wasm hash, and the GitHub provenance statements for it (all of them are listed, and one must be for the commit it was deployed from; their signatures are not verified);
-- whether each transaction listed on this page succeeded or failed as listed;
+- the outcomes of the fixed V1 transaction set in [the verifier](../sdk/scripts/verify-onchain.ts);
 - that the same signed entry is in `3b4473f8…` and `e1e13fe2…`;
 - for the 12 key transactions ([`tx-effects.ts`](../sdk/scripts/tx-effects.ts)): which tokens moved and how much, which contract raised the first error and with what code, and whether the target's function started.
 
 The [16 December snapshot](evidence/verify-onchain.json) and [28 December recheck](test-log.md#readme-and-architecture-checks) cover the historical set. RPC retains diagnostics for a limited time. The verifier reports whether each trace came from RPC or [saved XDR](evidence/tx-xdr.json). A Testnet reset may also make live deployment and transaction checks unavailable.
 
-For other runs use the [video transaction table](test-log.md#testnet-and-diagnostic-sources), [hosted app, npm and Kit records](test-log.md#fresh-testnet-transactions) or [invoice verification](test-log.md#invoice-relay-verification). These are outside the historical verifier.
+For other runs use the [V1 browser transaction table](test-log.md#testnet-and-diagnostic-sources), [hosted app, npm and Kit records](test-log.md#fresh-testnet-transactions) or [invoice verification](test-log.md#invoice-relay-verification). These are outside the historical verifier.
 
 ## Key transactions
 

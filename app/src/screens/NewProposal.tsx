@@ -74,7 +74,7 @@ export function NewProposal() {
             })}
             <fieldset className="field"><legend>How should it be signed?</legend>
               <label className="radio"><input type="radio" name="mode" checked={mode === "guarded"} onChange={() => setMode("guarded")} /><span><strong>Pinned</strong><small>Runs only on the code you checked. {version && <Hash hash={version.wasm} />}</small></span></label>
-              <label className="radio"><input type="radio" name="mode" checked={mode === "normal"} onChange={() => setMode("normal")} /><span><strong>Normal</strong><small>Runs on whatever code the contract has by then.</small></span></label>
+              <label className="radio"><input type="radio" name="mode" checked={mode === "normal"} onChange={() => setMode("normal")} /><span><strong>Normal</strong><small>Can run on replacement code.</small></span></label>
             </fieldset>
             {task.problem && <ProblemNotice problem={task.problem} />}
             <div className="row"><Button kind="gold" className="big" type="submit" busy={!!task.busy} disabled={!f?.supported}>Continue</Button></div><Doing text={task.busy} />

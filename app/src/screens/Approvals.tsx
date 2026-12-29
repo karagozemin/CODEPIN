@@ -117,10 +117,10 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
         <div>
           <Badge tone={STATUS[status][1]}>{STATUS[status][0]}</Badge>
           <h1 id="p-title">{titleOf(s, p)}</h1>
-          <p className="lede">{pinned ? "A pinned approval. It works only with the code you checked." : "A normal approval. It works with whatever code the contract has."}</p>
+          <p className="lede">{pinned ? "A pinned approval. It works only with the code you checked." : "A normal approval can still work after an upgrade."}</p>
 
-          {status === "changed" && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>{!p.signed ? "This was made for code the contract no longer runs, so it can't be signed." : pinned ? "The guard will refuse this call, so it can't move tokens." : "Your signature doesn't cover the code. If you send it, the new code runs with your approval."}</p></div>}
-          {status === "expired" && <div className="say"><strong>The signature has expired</strong><p>Signatures are valid for about a day.</p></div>}
+          {status === "changed" && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>{!p.signed ? "This was made for code the contract no longer runs, so it can't be signed." : pinned ? "The guard refuses this version. The approval could work again if the old code returns before expiry." : "Your signature doesn't cover the code. The new code may run with your approval."}</p></div>}
+          {status === "expired" && <div className="say"><strong>The signature has expired</strong><p>This wallet uses a 17,280-ledger signing window. Check the current code before signing again.</p></div>}
           {status === "sent" && !busy && <div className="say"><strong>Sent, but not confirmed</strong><p>Its result hasn't been read yet, and it may have gone through. Check before doing anything else.</p></div>}
           {o && !p.sent && <div className={`say ${o.status === "failed" || ranChanged ? "bad" : ""}`} role="status">
             <strong>{o.status === "refused" ? "The guard refused this call" : o.status === "failed" ? "The call failed" : ranChanged ? "Executed on code you didn't approve" : "Done"}</strong>
@@ -154,7 +154,7 @@ function Detail({ p, status, now, ledger, s }: { p: Proposal; status: ProposalSt
           <Row k="Created">{utc(p.createdAt)} <span className="muted">(this device)</span></Row>
           {p.signed && <Row k="Signed">{utc(p.signed.at)} <span className="muted">(this device)</span></Row>}
           {p.signed && !o && ledger !== undefined && ledger <= p.signed.expirationLedger && <Row k="Valid until">ledger {p.signed.expirationLedger.toLocaleString("en-US")} <span className="muted">({ledgersAsTime(p.signed.expirationLedger - ledger)})</span></Row>}
-          {p.discardedAt && <Row k="Discarded">{utc(p.discardedAt)} <span className="muted">(this device). The signature was deleted from this browser.</span></Row>}
+          {p.discardedAt && <Row k="Discarded">{utc(p.discardedAt)} <span className="muted">(this device). Discarding here cannot revoke a signature shared elsewhere.</span></Row>}
           {o?.ledger && <Row k="On chain">ledger {o.ledger.toLocaleString("en-US")}{o.closedAt && <>, closed {utc(o.closedAt)}</>}</Row>}
           {o?.before && o.after && Object.keys(o.before).map((t) => <Row key={t} k={`${s.tokens[t]?.symbol ?? shortId(t)} balance`}>{formatUnits(o.before![t], s.tokens[t]?.decimals ?? 0)} before, {formatUnits(o.after![t], s.tokens[t]?.decimals ?? 0)} after</Row>)}
         </dl>

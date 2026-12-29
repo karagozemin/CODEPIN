@@ -2,7 +2,7 @@
   "name": "codepin-app",
   "private": true,
   "version": "0.1.0",
-  "description": "CODEPIN web app (testnet): approvals, contracts and session keys. Static, no server.",
+  "description": "Static Stellar Testnet app for V1 approvals and session keys, V2 guarded swaps and recorded reviews.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

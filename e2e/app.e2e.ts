@@ -206,7 +206,7 @@ try {
 
   // ---- normal: runs on the new code and loses the tokens. Pinned: refused.
   await btn("Send it").click();
-  await see("It went through.");
+  await see("The ordinary approval");
   const n = (await byMode("normal")).outcome;
   check("normal: executed on the new code; 100 TUSD paid, nothing received", n.status === "executed" && n.ranWasm.startsWith("7350268a") && BigInt(n.before[demo.pay]) - BigInt(n.after[demo.pay]) === 1_000_000_000n && n.before[demo.receive] === n.after[demo.receive], { hash: n.hash, ledger: n.ledger, before: n.before, after: n.after });
   await page.waitForTimeout(1200);
@@ -214,7 +214,7 @@ try {
   await btn("Try the pinned one").click();
   await page.waitForTimeout(900);
   await btn("Send it").click();
-  await see("It doesn't fit.");
+  await see("The pinned approval");
   await shot("play-pinned-refused");
   await page.getByRole("link", { name: "See the transaction" }).waitFor({ timeout: T });
   const g = (await byMode("guarded")).outcome;
@@ -277,7 +277,7 @@ try {
   await btn("Replace the code").click();
   await see("Code changed since approval");
   await btn(/^Swap 10/).click();
-  await see("The account refused the session key");
+  await see("Session swap unconfirmed or refused");
   check("session key refused after the code changed (#4106)", await page.getByText("#4106").first().isVisible());
   await page.waitForTimeout(500);
   await shot("session-keys-refused");

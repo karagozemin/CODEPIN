@@ -1,5 +1,7 @@
 # CODEPIN architecture decision record
 
+> Historical V1 decision record. Route Guard (B) and Session Pin (D) both shipped with the [session tools](../ARCHITECTURE.md#installation-and-revocation). See the [current architecture](../ARCHITECTURE.md) for V2 SwapGuard. The dates and conditions below describe the original decision.
+
 **Status: DECIDED (2026-12-15): B + D, conditional on the SDK installing and checking D's configuration (§4.2).**
 
 **Sequence (gated, not dated):**

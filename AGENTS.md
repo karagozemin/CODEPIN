@@ -13,7 +13,7 @@ Guidance for humans and coding agents working in this repo.
 
 - OpenZeppelin `stellar-contracts` at `1f88887cacd8b4788226db406dbee32527293858`, and `soroban-sdk = 28.0.0` (required by that OZ revision).
 - Rust 1.95.0, `wasm32v1-none`.
-- Build Wasm with `stellar contract build`. Plain `cargo build` is refused by SDK 28. Published Wasm (deployed guard and pin) is built only by CI (`.github/workflows/ci.yml`, stellar-cli 30.0.1, SEP-0055 `source_repo` meta, GitHub build attestation); deploy only attested Wasm (`sdk/scripts/deploy-ci.ts`). The CLI version is embedded in each Wasm, so the Day 1–2 hashes in `docs/test-log.md` reproduce only with stellar-cli 27.0.0 (`make check-hashes-cli27`); changed 2026-12-15, see test log D2.20. Send CAP-85 operations with stellar-cli ≥ 30.
+- Build Wasm with `stellar contract build`. Plain `cargo build` is refused by SDK 28. Published V1 Wasm (deployed Route Guard and Session Pin) is built only by CI (`.github/workflows/ci.yml`, stellar-cli 30.0.1, SEP-0055 `source_repo` meta, GitHub build attestation); deploy only attested Wasm (`sdk/scripts/deploy-ci.ts`). The historical experimental SwapGuard deployment used matching local builds (deployments/testnet-experiment.json). Keep that provenance separate from V1. The CLI version is embedded in each Wasm, so the Day 1–2 hashes in `docs/test-log.md` reproduce only with stellar-cli 27.0.0 (`make check-hashes-cli27`); changed 2026-12-15, see test log D2.20. Send CAP-85 operations with stellar-cli ≥ 30.
 - `@stellar/stellar-sdk` 17.4.0 (exact) in `sdk/`.
 
 ## Hash stability
@@ -27,8 +27,11 @@ The Day 1–2 Wasm hashes in `docs/test-log.md` must still reproduce with stella
 ## Commands
 
 ```bash
+make review          # verify the replay data and serve the app at /#/review
+make verify-v2       # V2 archive verification, offline after dependency setup
+make verify-v2-live  # read-only Horizon and RPC comparison
 make app             # web app on http://localhost:5175; needs only Node.js
-make test            # Rust tests, SDK and app typecheck + tests, and the guard import check (finds env.json itself)
+make test            # Rust tests, SDK and app typecheck + tests, and both guard import checks (finds env.json itself)
 make test-rust       # only: cargo test -p codepin-tests -- --test-threads=1
 make build           # every Wasm (./scripts/build-fixtures.sh)
 make setup           # npm ci in sdk/ and app/
@@ -36,7 +39,7 @@ make verify-onchain  # re-checks the recorded testnet evidence; needs only Node.
 cd e2e && npm ci && npm run app   # the app end to end (testnet, needs Chrome and a built app)
 ```
 
-`app`, `demo` and `test*` install packages when they are missing. `demo` and `test*` also build the Wasm when a contract's source is newer.
+The app, playground, SDK tests and app tests install missing npm packages. `demo`, `test` and `test-rust` also build the Wasm when a contract's source is newer.
 
 ## Commits
 

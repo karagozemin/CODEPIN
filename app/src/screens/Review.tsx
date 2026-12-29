@@ -84,9 +84,9 @@ function renderSwap(id: Scenario) {
   const explanation = {
     before: "The router stayed the same. Its pool changed. The guard refused the swap despite a better quote.",
     short: "Same code. The pool offered 199, one unit below your floor. The guard rolled back the transfers.",
-    exact: "The router and pool matched at both checks. The owner spent 100 and the recipient received 200.",
+    exact: "The router and pool matched before and after the swap. The owner spent 100 and the recipient received 200.",
     over: "The signed call requested 101 against a cap of 100. The guard rolled back both transfers.",
-    post: "The pool updated itself during payout. The second check reversed the upgrade and both transfers.",
+    post: "The pool updated itself during payout. The final code check reversed the upgrade and both transfers.",
     fresh: "A new signature covered the replacement pool. The recipient received 201.",
   }[id];
   return (
@@ -132,7 +132,7 @@ function renderSwap(id: Scenario) {
                   a.amount +
                   ")",
                 Network: a.network,
-                "Expires at ledger": a.expiry,
+                "Valid through ledger": a.expiry,
                 "Credential nonce": a.nonce,
                 "Quote at review (unsigned)": r.quote,
               }).map(([k, v]) => (
@@ -226,8 +226,7 @@ function Archive({ id }: { id: string }) {
         <>
           <h2>Invoice 102 · Back to finance</h2>
           <p>
-            The guard refused the held approval with #{invoice.mismatch.code}. Finance reviewed a replacement for
-            the same vendor.
+            The guard refused the held approval with #{invoice.mismatch.code}. The relay used a fresh approval for the same vendor.
           </p>
           <Matrix
             headers={["Terms", "Held", "Fresh"]}
@@ -251,9 +250,14 @@ function Archive({ id }: { id: string }) {
           <p className="note">
             Solicited AI-assisted test by an acquaintance.{" "}
             <a href="https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/docs/review.md">
-              Read the integration feedback
+              Read the integration report
             </a>
             .
+          </p>
+          <p className="note">
+            <a href={REPO_URL + "/blob/main/docs/review/invoice-relay.md#invoice-201"}>Invoice 201</a>
+            {" "}was a separate, requested AI-operated Testnet trial. The stale swap stopped in simulation.
+            After expiry and explicit approval, V2 funded the treasury and V1 paid the vendor in a separate transaction.
           </p>
         </>
       ) : id === "session" ? (
@@ -317,7 +321,7 @@ function TestnetReceipts() {
       <p>
         The {link(trial.setup.upgrade, "pool upgrade")} changed one signed version. The old approval moved
         no tokens. The replacement used a new nonce and the new pool hash. Amounts are base units.
-        The relayer paid XLM fees on all three attempts.
+        The relayer paid XLM fees on all three attempts. A new signature does not revoke the old one.
       </p>
       <details>
         <summary>Compare signed versions and guard diagnostics</summary>
@@ -336,7 +340,7 @@ function TestnetReceipts() {
       </details>
       <p className="note">
         <a href={evidenceUrl}>Receipt JSON</a> ·{" "}
-        <a href={REPO_URL + "/blob/rc/testnet-validation/docs/test-log.md#v2-disposable-testnet-receipts"}>Diagnostic archive</a>
+        <a href={REPO_URL + "/blob/main/docs/test-log.md#v2-disposable-testnet-receipts"}>Diagnostic archive</a>
         {" · "}No wallet, login or transaction required for replay.
       </p>
     </section>
@@ -388,7 +392,7 @@ export default function Review({ id }: { id: string }) {
       </nav>
       {view}
       <footer>
-        No wallet required · <a href={REPO_URL + "/tree/rc/testnet-validation"}>RC source</a> · Verify offline with <code>make review-json</code>
+        No wallet required · <a href={REPO_URL + "/tree/main"}>Source on main</a> · <a href="https://youtu.be/YKqmNi6ZocY">Full demo (2:55)</a> · <a href="https://codepin-mcp.niftyhome64.chatgpt.site/">Read-only MCP tools</a>
       </footer>
     </main>
   );

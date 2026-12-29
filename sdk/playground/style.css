@@ -115,6 +115,9 @@ table.gt td { padding: 8px 12px 8px 0; }
 #w1:focus-visible ~ .w-tabs [for="w1"], #w2:focus-visible ~ .w-tabs [for="w2"], #w3:focus-visible ~ .w-tabs [for="w3"],
 #w4:focus-visible ~ .w-tabs [for="w4"], #w5:focus-visible ~ .w-tabs [for="w5"] { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 640px) {
+  dl.ids { grid-template-columns: minmax(0, 1fr); }
+  dl.ids dt, table.gt th, .card code { overflow-wrap: anywhere; }
+  dl.ids dd { margin-bottom: 8px; }
   .w-tabs span { display: none; }
   .w-tabs label { text-align: center; }
   .w-board { grid-template-columns: 1fr; gap: 6px; }

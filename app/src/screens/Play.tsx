@@ -110,7 +110,7 @@ export function Play() {
   const screens: Record<Phase, () => ReactNode> = {
     make: () => <>
       <h2>{made > 1 ? "Building your wallet" : "Make your wallet"}</h2>
-      <p className="lede">{made > 1 ? "Each row of the block is one finished step on testnet." : "Your device saves a passkey. It's the only key that can approve payments from this wallet."}</p>
+      <p className="lede">{made > 1 ? "Each row of the block is one finished step on testnet." : "Create a passkey to approve calls from this Testnet wallet. A separate key pays fees."}</p>
       {main(made > 1 ? "Continue" : "Create with passkey", make)}
     </>,
     pin: () => <>
@@ -135,8 +135,8 @@ export function Play() {
       {main("Replace the code", attack, "red")}
     </>,
     normal: () => result ? <>
-      <h2 className="bad">It went through.</h2>
-      <p className="lede">100 {PAY.code} left your wallet and nothing came back. The signature was valid, so the network ran the new code.</p>
+      <h2 className="bad">The ordinary approval</h2>
+      <p className="lede">The normal approval allows the replacement router to take 100 {PAY.code} without paying you back. Check the transaction for the outcome.</p>
       <div className="row"><button className="btn big gold" onClick={() => setResult(null)}>Try the pinned one</button><TxLink hash={pair!.normal.outcome?.hash} /></div>
     </> : <>
       <h2>Send the normal signature</h2>
@@ -144,8 +144,8 @@ export function Play() {
       {main(pair?.normal.sent ? "Check the result" : "Send it", sendNormal, pair?.normal.sent ? "gold" : "red")}
     </>,
     pinned: () => result ? <>
-      <h2>It doesn't fit.</h2>
-      <p className="lede">The guard compared the code with the one you signed for and refused the call. Your tokens didn't move.</p>
+      <h2>The pinned approval</h2>
+      <p className="lede">Route Guard checks the router against your signature. A mismatch stops the swap. Check the receipt for the outcome.</p>
       <div className="row"><button className="btn big gold" onClick={() => { setResult(null); play("done"); }} disabled={busy}>See both results</button>{pair!.guarded.outcome?.hash && <TxLink hash={pair!.guarded.outcome.hash} />}</div>
       <p className="doing" role="status">{task.busy && <><i className="dots" aria-hidden="true"><b /><b /><b /></i>{task.busy}</>}</p>
     </> : <>
@@ -161,7 +161,7 @@ export function Play() {
         <li><span>Pinned signature</span><strong>{effectOf(s, pair!.guarded)}</strong><TxLink hash={pair!.guarded.outcome?.hash} /></li>
       </ul>
       <div className="row"><button className="btn big gold" onClick={() => setList(true)}>See all {receipts.length} transactions</button><a className="btn text" href="#/approvals">Open my wallet</a></div>
-      <p className="fine">Next: <a href="#/session-keys">give an app a limited key</a></p>
+      <p className="fine">V1 checks the router alone. <a href="#/review">Replay a V2 pool change</a> or <a href="#/session-keys">give an app a limited key</a>.</p>
     </>,
   };
 

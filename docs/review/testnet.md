@@ -1,6 +1,6 @@
 # Same router, different pool code
 
-**Recorded Stellar Testnet trial · No login, wallet, passkey or transaction required.** Read the linked receipts or inspect the [sanitized JSON](v2.json). The optional interactive replay is available at `/#/review` after running `make review`. Its local examples use different accounts.
+**Recorded Stellar Testnet trial · No login, wallet, passkey or transaction required.** Read the linked receipts or inspect the [sanitized JSON](v2.json). Open the [recorded walkthrough](https://karagozemin.github.io/CODEPIN/v2/) or [app replay](https://codepin-app.vercel.app/#/review). Its local examples use different accounts.
 
 | Approval and ledger | Signed pool | Wallet IN / OUT | Pool IN / OUT | Return value |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@ The [upgrade at 6490057](https://stellar.expert/explorer/testnet/tx/17697b0f9a62
 | Original pool SHA-256 | `bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e` |
 | Replacement pool SHA-256 | `79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3` |
 
+The [Invoice 201 trial](invoice-relay.md#invoice-201) used a different pool. In that requested, AI-operated Testnet exercise, enforcing simulation returned #4204 and the relay withheld the stale swap. Its 17 submissions are separate from the 16 records below.
+
 ### What to verify
 
 Horizon reports inclusion, success and fees. The [archived RPC diagnostics](../test-log.md#v2-disposable-testnet-receipts) identify the first contract error and emitter. Operation metadata supplies persisted token changes and return values. [#4204](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) stopped before dispatch. [#4205](https://stellar.expert/explorer/testnet/tx/473da51ccc0ff3b6d3895fe5aa300a4aba2a05c79a31b948031c42f69b6ad68b) caught a mid-call change. [#4206](https://stellar.expert/explorer/testnet/tx/1e44db7bd5b16b364669bdec658a2181cb808a1d0acbbc787ee05c26b05b0c53) rejected a debit of 100 above a cap of 99. [#4207](https://stellar.expert/explorer/testnet/tx/e2422e2a6ea1c9f12e04d2a36210f3d8a6cf4463f8f44cd7ca1a44a8ee2fbbd2) rejected a credit of 199 below 200. The failed operations left both wallets and pools unchanged in these assets.
@@ -26,11 +28,11 @@ The [2-of-3 swap](https://stellar.expert/explorer/testnet/tx/c4e8380ecc3869fb300
 
 ## Optional live trial · sends transactions
 
-Use a clean browser profile on localhost with Node 22.12 or newer. The [experiment manifest](../../deployments/testnet-experiment.json) points to a temporary Testnet deployment. Its Wasm came from two matching local builds. Later matching CI builds cannot change that origin. Never fund the fixtures with anything valuable. Anyone can change the original pool or call its payout function.
+Use a clean browser profile on the [hosted app](https://codepin-app.vercel.app/#/live) or serve it locally with Node 22.12 or newer. The [experiment manifest](../../deployments/testnet-experiment.json) points to a temporary Testnet deployment. Its Wasm came from two matching local builds. Later matching CI builds cannot change that origin. Never fund the fixtures with anything valuable. Anyone can change the original pool or call its payout function.
 
 ### Try the wallet
 
-1. Run `make review` and open Try V2 swap at `/#/live`. The recorded route at `/#/review` remains available without a passkey or ledger access.
+1. For local use, run `make review` and open **Try V2 swap** at `/#/live`. The recorded route at `/#/review` remains available without a passkey or ledger access.
 2. Allow Friendbot to fund disposable keys. Create a passkey or use this browser's CODEPIN demo account. The Kit and browser retain wallet state. Setup creates a new router, pool and assets. The signed transaction and the separate relayer key live in this page only.
 3. Expand the addresses and check the Testnet guard, owner, receiver, router, pool and two SACs. Review 100 IN maximum and 200 OUT minimum in base units. The quote is observational.
 4. Approve with a passkey. The relayer holds the prepared envelope. Change the pool code and compare both hashes. Submit the held swap. Inspect the transaction link and attribution before continuing.
@@ -80,14 +82,14 @@ The CLI prepares failures before the change. The over-cap trial uses the footpri
 
 ## Build boundary
 
-To compare the experiment without deploying, extract two fresh archives of the same contract source. Use this RC checkout with the original experiment contract and fixture sources. In a source ZIP, extract two separate copies and start inside each copy at the build command. Use Rust 1.95.0 with wasm32v1-none and stellar-cli 30.0.1.
+To compare the experiment without deploying, extract two fresh archives of the same contract source. For the original sources use [c18c6f9](https://github.com/karagozemin/CODEPIN/tree/c18c6f964778a304e6080cd2d037a024a88fb824). Use a clone containing that commit. Replace the CLI path below with your installed binary. Use Rust 1.95.0 with wasm32v1-none and stellar-cli 30.0.1.
 
 ```sh
 set -eu
 work=$(mktemp -d)
 for label in a b; do
   mkdir "$work/$label"
-  git archive HEAD | tar -x -C "$work/$label"
+  git archive c18c6f964778a304e6080cd2d037a024a88fb824 | tar -x -C "$work/$label"
   (cd "$work/$label" && STELLAR=/absolute/path/to/stellar ./scripts/build-fixtures.sh --meta source_repo=github:karagozemin/CODEPIN &&
     shasum -a 256 target/wasm32v1-none/release/*.wasm > "../$label.sha")
 done

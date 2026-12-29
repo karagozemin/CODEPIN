@@ -1,4 +1,4 @@
-// Candidate source imports. No signing, funding or submission.
+// V2 imports from repository source. No signing, funding or submission.
 import { type Keypair } from "@stellar/stellar-sdk";
 import {
   Net,

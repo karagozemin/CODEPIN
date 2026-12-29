@@ -56,9 +56,11 @@
   <section id="evidence">
     <div class="eyebrow">Recorded Testnet evidence</div>
     <h2>Follow the receipts</h2>
-    <p>Open a record to inspect the hash, fees and token changes. Stellar Expert links show submitted transactions. The <a href="{{rc}}/docs/test-log.md#v2-disposable-testnet-receipts">RPC diagnostics</a> identify guard errors. The guard checks only selected dependencies.</p>
+    <p>Open a record to inspect the hash, fees and token changes. Stellar Expert links show submitted transactions. The <a href="{{rc}}/docs/test-log.md#v2-disposable-testnet-receipts">RPC diagnostics</a> identify guard errors. SwapGuard checks selected versions before and after the swap and enforces both net balance limits. Signing again does not revoke an earlier approval.</p>
     <div class="records">{{evidence}}</div>
-    <p class="sources"><a href="receipts.json">Receipt JSON</a> · <a href="route.json">Route and balances</a> · <a href="{{rc}}/docs/review/testnet.md">Verification guide ↗</a></p>
+    <p class="sources"><a href="receipts.json">Receipt JSON</a> · <a href="route.json">Route and balances</a> · <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/review/testnet.md">Verification guide ↗</a></p>
+    <p class="sources"><a href="https://youtu.be/YKqmNi6ZocY">Full demo · 2:55</a> · <a href="https://codepin-app.vercel.app/#/review">Replay in the app</a> · <a href="https://codepin-mcp.niftyhome64.chatgpt.site/">Read-only MCP tools</a></p>
+    <p>In the separate <a href="https://github.com/karagozemin/CODEPIN/blob/main/docs/review/invoice-relay.md#invoice-201">Invoice 201 trial</a>, enforcing simulation caught the pool change before submission. This requested, AI-operated Testnet exercise used V2 funding and a separate V1 payment.</p>
   </section>
 
   <section class="lab" id="limits">

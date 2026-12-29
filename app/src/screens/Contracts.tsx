@@ -53,8 +53,8 @@ function ContractView({ id }: { id: string }) {
   return (
     <section className="card contract" aria-labelledby="c-title">
       <header><h2 id="c-title">{nameOf(s, id) ?? (id === PIN.id ? "CODEPIN pin" : "Contract")}</h2><Address id={id} /></header>
-      {!c.wasm ? <p>A Stellar asset contract. Its code is part of the network, so there is nothing to pin.</p> : <>
-        {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>You pinned this contract on {utc(pinned.approvedAt)}. It runs different code now. Pinned approvals for the old code will be refused.</p></div>}
+      {!c.wasm ? <p>No direct Wasm hash is available. A Stellar asset contract uses built-in code. This view cannot resolve shared executable references.</p> : <>
+        {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>You pinned this contract on {utc(pinned.approvedAt)}. It runs different code now. Route Guard refuses this version. Updating a local pin does not revoke old signatures.</p></div>}
         <div className="codes">{changed && <Code title="The code you pinned" hash={pinned.wasm} tone="gold" />}<Code title={changed ? "Running now" : "Its code"} hash={c.wasm} tone={changed ? "red" : pinned ? "gold" : "ink"}>{pinned && !changed && <Badge tone="ok">Pinned</Badge>}</Code></div>
         <div className="row">
           {(!pinned || changed) && <Button kind={changed ? "" : "gold"} className={changed ? "" : "big"} onClick={() => approve({ contract: id, wasm: c.wasm!, approvedAt: new Date().toISOString() })}>{changed ? "Pin the new code" : "Pin this code"}</Button>}

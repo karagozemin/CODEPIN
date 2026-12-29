@@ -1,7 +1,7 @@
 {
   "name": "codepin-sdk",
   "version": "0.1.1",
-  "description": "Sign Stellar smart-contract calls that only run on the Wasm you reviewed: guarded calls and pinned session keys for OpenZeppelin smart accounts. Testnet only, not audited.",
+  "description": "Stellar Testnet authorizations for OpenZeppelin smart accounts. V1 guarded calls and session keys. V2 swap limits available from repository source. Unaudited.",
   "keywords": [
     "stellar",
     "soroban",

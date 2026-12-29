@@ -10,12 +10,12 @@ import { Address, Badge, Button, Code, Doing, Empty, More, Notice, PageHead, Pro
 import { nameOf } from "./Approvals";
 
 const VERDICT: Record<string, [Tone, string]> = {
-  PASS: ["ok", "Everything was read. Nothing unsafe and nothing to review."],
-  WARN: ["warn", "Everything was read and nothing unsafe was found. Review the points below."],
-  INCOMPLETE: ["warn", "Some of the configuration couldn't be read, so something unsafe could have been missed."],
+  PASS: ["ok", "No issues found in the recognized rules."],
+  WARN: ["warn", "Review the warnings below before using this key."],
+  INCOMPLETE: ["warn", "The checker could not verify a complete set of pinned rules."],
   FAIL: ["bad", "The configuration is unsafe. Fix or revoke it."],
 };
-const INTRO = "A session key lets an app make small payments without asking for your passkey each time. If the contract's code changes, the key stops working.";
+const INTRO = "A session key lets an app make small payments without asking for your passkey each time. Session Pin checks the router during authorization. A separate token rule can still allow direct transfers.";
 
 export function SessionKeys() {
   const s = useApp();
@@ -84,7 +84,7 @@ function Installed({ v, s, reload, refreshing }: { v: SessionView; s: AppState; 
                       const tk = s.tokens[x.token];
                       return <p className="lede" key={x.ruleId}>{x.spendingLimit ? <>Up to <strong>{formatUnits(x.spendingLimit.limit, tk?.decimals ?? 0)} {tk?.symbol ?? "tokens"}</strong> every {x.spendingLimit.periodLedgers.toLocaleString("en-US")} ledgers ({ledgersAsTime(x.spendingLimit.periodLedgers)}), paid only to {x.recipients ? x.recipients.map((r) => nameOf(s, r) ?? shortId(r)).join(", ") : "any address"}.</> : <><Badge tone="warn">No limit</Badge> on {tk?.symbol ?? shortId(x.token)}.</>}</p>;
                     })}
-                    {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>The account refuses this key for {name ?? shortId(t.contract)} until you revoke it and add one for the new code.</p></div>}
+                    {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>The pinned rule rejects this version of {name ?? shortId(t.contract)}. Review the new code and any remaining token permissions.</p></div>}
                     <div className="row">
                       {mine && <Button kind="gold" onClick={use} disabled={busy}>Swap 10 {PAY.code} with this key</Button>}
                       {mine && router === t.contract && now !== undefined && <Button kind={changed ? "" : "red"} onClick={() => replace(changed ? ROUTER.honest : ROUTER.malicious)} disabled={busy}>{changed ? "Put the code back" : "Replace the code"}</Button>}
@@ -92,7 +92,7 @@ function Installed({ v, s, reload, refreshing }: { v: SessionView; s: AppState; 
                     <Doing text={task.busy} />
                     {used && !busy && (used.ok
                       ? <div className="say" role="status"><strong>Swap executed</strong><p>The session key signed it, with no passkey prompt. {used.hash && <Tx hash={used.hash} />}</p></div>
-                      : <div className="say" role="status"><strong>The account refused the session key</strong><p>{describeCodes(used.errorCodes) || "The network rejected the call."} No tokens moved and no transaction was sent.</p></div>)}
+                      : <div className="say" role="status"><strong>Session swap unconfirmed or refused</strong><p>{describeCodes(used.errorCodes) || "The wallet could not confirm success."} Check the transaction status before trying again.</p></div>)}
                   </div>
                   <div className={`pairing ${changed ? "jam" : "fit"}`}><Code title="The code it's pinned to" hash={t.wasmHashes[0]} tone="gold" /><Code title="Running now" hash={now} tone={changed ? "red" : "ink"}>{now !== undefined && <span className={changed ? "bad" : "muted"}>{changed ? "Different" : "Same code"}</span>}</Code></div>
                 </div>
@@ -137,7 +137,7 @@ function AddKey({ s, done, cancel, refresh }: { s: AppState; done: () => void; c
       <h2 id="add-title">Let an app swap for you</h2>
       <div className="sentence"><span>Up to</span><label><span className="sr">Spending limit in {PAY.code}</span><input inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value)} aria-invalid={!raw} aria-describedby={raw ? undefined : "lim-err"} /></label><span>{PAY.code} per</span><label><span className="sr">Period</span><select value={period} onChange={(e) => setPeriod(e.target.value)}>{PERIODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label><span>on the test router.</span></div>
       {!raw && <p className="err" id="lim-err">Enter an amount above 0 with at most {PAY.decimals} decimals.</p>}
-      <p className="muted">The key is made and stored in this browser. It can choose any swap arguments, so the limit is what caps a loss. Two passkey prompts, one per rule.</p>
+      <p className="muted">The key is made and stored in this browser. It chooses swap arguments and can pay the router directly. The limit caps input spending. Two passkey prompts, one per rule.</p>
       <div className="row"><Button kind="gold" className="big" type="submit" busy={!!task.busy} disabled={!raw}>Add key</Button><Button kind="text" onClick={cancel} disabled={!!task.busy}>Cancel</Button></div>
       <Doing text={task.busy} />
       {task.problem && <ProblemNotice problem={task.problem} />}

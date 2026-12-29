@@ -1,40 +1,51 @@
 # Development
 
-How to build, test and run CODEPIN, and why its tools are pinned. Testnet only.
+**Testnet only · Unaudited.** Both versions are on `main`. The app builds against repository source. The published `codepin-sdk@0.1.1` provides V1.
 
 ## Prerequisites
 
 | Tool | Version | Why |
 |---|---|---|
-| Node.js | 22.12 or newer | TypeScript SDK, tests, playground |
+| Git and Make | Available on PATH | Checkout and root commands |
+| Node.js with npm | 22.12 or newer | TypeScript SDK, tests, playground |
 | Rust | 1.95.0 with target `wasm32v1-none` | pinned in `rust-toolchain.toml`; rustup installs it on first use |
 | stellar-cli | any recent (25.2.0 or newer; CI uses 30.0.1) | builds the Wasm (soroban-sdk 28 refuses plain `cargo build`) |
-| python3 | any 3.x | guard import check |
+| python3 | any 3.x | import checks for Route Guard and SwapGuard |
 
-The tests don't depend on Wasm hashes, so any recent CLI works. The CLI writes its own version into each Wasm, so a local build matches the deployed contracts only with stellar-cli 30.0.1 and the CI's `--meta` flag: `make verify-build` does exactly that (see [`verification.md`](verification.md#rebuild-the-code-and-compare-it-with-the-chain)).
-
-## Candidate review
-
-On a checkout containing the [local review](review/README.md), use `make review` for the no-wallet demo. `make review-json` runs offline after dependency installation. Only `make reproduce-review` compares the new machine record byte for byte and requires CLI 27.0.0. Keep its Wasm separate from the CI build. Browser tests that write screenshots into historical paths should run in a disposable clone.
-
-Use [the Testnet runbook](review/testnet.md) for `make verify-v2`, `make verify-v2-live`, the passkey trial and fresh CLI runs. The read-only commands export JSON to stdout. Keep all new trial outputs outside historical evidence paths.
+The CLI embeds its version in Wasm. Use 30.0.1 and the CI metadata for [V1 deployment verification](verification.md#rebuild-the-code-and-compare-it-with-the-chain). The [V2 experiment](review/testnet.md#build-boundary) used matching local builds. Use CLI 27.0.0 without CI metadata for historical hashes and byte-for-byte local review reproduction. Force a rebuild with `make build STELLAR=/path/to/stellar` when switching versions.
 
 ## From a fresh clone
 
 ```bash
-git clone https://github.com/karagozemin/CODEPIN.git && cd CODEPIN
-make app              # the web app on http://localhost:5175 (testnet); needs only Node.js
-make verify-onchain   # re-checks the recorded testnet evidence; needs only Node.js
-make prereqs          # checks the tools above, which the commands below need
-make demo             # playground without passkeys on http://127.0.0.1:5173 (testnet; a fresh world per visitor)
-make demo-cli         # the playground's scenario as a script, JSON to stdout (testnet)
-make test             # Rust suite (real Ed25519 signatures, local host), SDK and app tests + typecheck, guard import check
-make verify-build STELLAR=/path/to/stellar-30.0.1   # deployed guard and pin == this source
+git clone https://github.com/karagozemin/CODEPIN.git
+cd CODEPIN
+make review     # Verify examples and start http://localhost:5175/#/review
 ```
 
-Each command installs the npm packages if they are missing, and builds the Wasm if it is missing or older than a contract's source. `make setup` and `make build` do those two steps on their own. `make -n -W contracts/codepin-guard/src/lib.rs test` shows the rebuild that a change to the guard would cause.
+The app and read-only checks need Node, npm and Make. Use a second terminal in the checkout for the following commands. The first install needs registry access.
 
-`make demo` needs testnet access and friendbot. If friendbot is rate-limited, the page says so and creates nothing; open `http://127.0.0.1:5173/#recorded` to see the recorded testnet runs instead.
+| Command | Scope |
+|---|---|
+| `make app` | Start the same V1 and V2 app without running the review verifier. |
+| `make review-json` and `make review-mcp` | Inspect [recorded examples](review/README.md) and test the local stdio tools. |
+| `make verify-v2` | Decode the V2 archive offline after installation. |
+| `make verify-v2-live` and `make verify-onchain` | Read Testnet for V2 and V1 respectively. The V1 command writes `verify-onchain.out.json`. |
+| `make prereqs` and `make test` | Check build tools, then run local Rust tests with real signatures, SDK and app type checks and tests, and both Wasm import checks. |
+| `make reproduce-review` | Generate local host results with CLI 27 fixtures and compare to the committed JSON. |
+| `make verify-build STELLAR=/path/to/stellar-30.0.1` | Rebuild the V1 guard and policy and compare with Testnet. |
+
+`make setup` checks prerequisites and runs `npm ci` for the SDK and app. `make test` and the playground targets build missing or stale Wasm. `make test-sdk` alone does not build the fixtures needed by spec tests. To build the application and both Pages walkthroughs after setup, run these commands from the root.
+
+```sh
+npm run build --prefix app
+(cd sdk && npx tsx playground/build-site.ts ../dist/pages --check)
+```
+
+Serve `dist/pages` as a directory with both `index.html` and `v2/index.html`. [Browser checks](review/README.md#browser-checks) cover the app’s read-only routes. Use a disposable checkout for tests that write historical screenshot paths.
+
+## Live Testnet workflows
+
+**These flows send transactions.** Use disposable accounts. The passkey app uses `/#/play` for V1 and `/#/live` for [V2](review/testnet.md). For V1 without passkeys, `make demo` serves a playground at `http://127.0.0.1:5173`. Creating a world needs Friendbot. Open `/#recorded` there for earlier runs without funding. `make demo-cli` runs the V1 scenario directly.
 
 ## Environment variables
 
@@ -57,28 +68,26 @@ A full fresh-clone transcript is in `docs/evidence/fresh-clone-transcript.txt`. 
 
 ## Testnet evidence scripts
 
-Run these from `sdk/`. `CODEPIN_ADMIN_SECRET` is the secret key of a funded testnet account.
+From `sdk/`, run the V1 read-only checks below. Set `ACCOUNT` to a smart account contract ID and `SOURCE` to a public G address that exists on Testnet.
 
 ```bash
-CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-day2.ts > out.json   # R1, R4(B), R5(B)
-CODEPIN_ADMIN_SECRET=S... npx tsx scripts/testnet-d.ts > out.json      # D: install, check, flow, D4
-npx tsx scripts/testnet-revoke.ts > out.json                           # planSessionRevoke end to end
-npx tsx scripts/verify-onchain.ts > out.json                           # re-checks docs/verification.md
-npx tsx scripts/deploy-ci.ts <ci-wasm-dir> <run-id> > out.json         # deploys CI-built guard and pin (refuses unattested Wasm)
-npx tsx src/cli.ts check <C...account> --source <G...funded account>   # codepin check
+npx tsx scripts/verify-onchain.ts > out.json
+npx tsx src/cli.ts check "$ACCOUNT" --source "$SOURCE" --json
 ```
+
+The scripts `testnet-day2.ts`, `testnet-d.ts` and `testnet-revoke.ts` under `sdk/scripts/` submit transactions. The first two require `CODEPIN_ADMIN_SECRET`. The V1 deployment script `deploy-ci.ts` also writes the V1 manifest. Keep deployment and evidence collection separate from review.
 
 ## Pinned versions and why
 
 - **OpenZeppelin `stellar-contracts` at `1f88887`** (v0.9.0-rc.1). Its `smart_account` module is the account model CODEPIN works with.
-- **`soroban-sdk = 28.0.0`, not 30.** OZ `1f88887` depends on soroban-sdk 28, and mixing SDK majors in one contract build isn't supported. SDK-28 contracts deploy and run on the Protocol 30 testnet (checks C1–C3 in the test log), including CAP-85 executable references.
-- **stellar-cli.** CI builds the published Wasm with **30.0.1**, a checksum-pinned release binary. 30.0.1 or newer is also needed to send CAP-85 operations on P30. The Day 1–2 records were built with 27.0.0, and their hashes reproduce only with that CLI, because the CLI version is written into each Wasm.
+- **`soroban-sdk = 28.0.0`.** OZ `1f88887` depends on soroban-sdk 28, and mixing SDK majors in one contract build isn't supported. SDK-28 contracts deploy and run on the Protocol 30 testnet (checks C1–C3 in the test log), including CAP-85 executable references.
+- **stellar-cli.** CI builds the published Wasm with **30.0.1**, a checksum-pinned release binary. Use CLI 30 or newer to send CAP-85 operations on Protocol 30. The Day 1–2 records were built with 27.0.0, and their hashes reproduce only with that CLI, because the CLI version is written into each Wasm.
 - **Rust 1.95.0** with target `wasm32v1-none` (`rust-toolchain.toml`).
 
 ## Test fixtures are not examples
 
 - `fixtures/fx-target-*`, `fx-masquerade` and `fx-selfupdate-*` expose an **unauthenticated `upgrade()`**. It stands in for the upgrade power a target's admin already has, so the tests can change code on demand. **It is test-only and must never be copied into real contracts.**
-- `fx-masquerade` is deliberately malicious.
+- `fx-masquerade` is deliberately malicious. The V2 pool fixture allows unrestricted upgrades and payouts.
 - `fx-oz-account` and `fx-oz-ed25519-verifier` are verbatim copies of OpenZeppelin's example `contract.rs` files at `1f88887`.
 
 Doc comments (`///`) in contracts become part of the contract spec, so they change the Wasm hash. Use `//` in fixtures whose hashes are recorded.

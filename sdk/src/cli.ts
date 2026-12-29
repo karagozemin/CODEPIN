@@ -33,6 +33,8 @@ async function main(): Promise<number> {
   const [cmd, account] = process.argv.slice(2);
   if (cmd !== "check" || !account || !account.startsWith("C")) {
     console.error("usage: codepin check <C... account> [--source G...] [--rpc URL] [--passphrase P] [--pin-wasm H,..] [--rg-wasm H,..] [--sl-wasm H,..] [--json]");
+    console.error("Read-only V1 Session Pin check on Stellar Testnet. Supply an existing public G address via --source or CODEPIN_SOURCE. No secret key is required.");
+    console.error("Exit codes: 0 PASS or WARN, 1 FAIL, 2 usage or network error, 3 INCOMPLETE. This command does not verify V2 swaps.");
     return 2;
   }
   const source = arg("source", process.env.CODEPIN_SOURCE);

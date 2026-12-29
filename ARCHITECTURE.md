@@ -1,19 +1,16 @@
 # CODEPIN architecture
 
-The central question is **which code starts running when a pending approval reaches its target?** There are two places to express the decision on an existing OpenZeppelin (OZ) smart account.
+An ordinary Soroban approval can survive a contract upgrade. CODEPIN lets an existing OpenZeppelin (OZ) smart account constrain which executable may run. For swaps it can also constrain how much two balances change. **Stellar Testnet only · Unaudited.**
 
-- [Route Guard](#route-guard) puts one expected executable in the call the signer approves. The guard compares it with the direct target's executable immediately before dispatch.
-- [Session Pin](#session-pin) stores permitted hashes and functions in a policy. The account consults it while authorizing its own `execute`. Other policies can still run before dispatch.
+| Path | What the signer or owner chooses | Where enforcement ends |
+|---|---|---|
+| [V1 Route Guard](#route-guard) | One call, its arguments and a direct target executable | Immediately before dispatch. The target enforces any payout. |
+| [V1 Session Pin](#session-pin) | A rule with allowed targets, functions and Wasm hashes | During authorization of `account.execute`. Later policies can intervene. |
+| [V2 SwapGuard](#swapguard) | A swap route, selected dependencies, maximum net debit and minimum net credit | Checks around dispatch and two balance changes within the guard call. |
 
-Both are deployed on **Stellar Testnet only** and are unaudited. [Deployment record](deployments/testnet.json) · [Reproduction guide](docs/verification.md) · [Terminology](docs/glossary.md)
+The app and [SDK source](sdk/src/index.ts) on `main` include both versions. [npm 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1) covers V1. The [V1 contracts](deployments/testnet.json) came from attested CI artifacts. The [experimental V2 guard](deployments/testnet-experiment.json) came from matching local builds.
 
-| To investigate | Start with |
-|---|---|
-| What a signature permits | [Threat model](#1-problem-and-threat-model) · [Self-update experiments](#2-why-the-check-runs-on-the-caller-side) · [System diagram](#3-components-and-trust-boundaries) |
-| How to integrate | [SDK and signing](#sdk-and-integration) · [Failure semantics](#failure-semantics) · [Cost](#what-the-guard-costs) · [Web app](#9-web-app) |
-| How to challenge a claim | [Invariants](#6-invariants) · [Limitations](#7-known-limitations) · [Build provenance](#8-build-provenance) · [Alternatives](#10-alternatives-and-related-work) |
-
-**Scope.** Sections 1–10 describe V1. [Section 11](#11-swap-guard-v2) covers the experimental candidate, with a separate ABI, guard address and evidence set.
+[System diagram](#3-components-and-trust-boundaries) · [Signing and integration](#sdk-and-integration) · [Failures](#failure-semantics) · [Invariants](#6-invariants) · [Limits](#7-known-limitations) · [Verification](docs/verification.md) · [Glossary](docs/glossary.md)
 
 ## 1. Problem and threat model
 
@@ -55,7 +52,7 @@ If signers also control upgrades, coordination may suffice. With a third-party r
 
 ### Scope
 
-The goal is to constrain entry into a specific target for a particular approval or rule. CODEPIN does not freeze upgrades, verify source safety, constrain all side effects, or secure balances held by a contract after execution. Rediscovering the original hash cannot reveal intermediate changes to storage.
+V1 covers a direct target. V2 extends one swap interface to selected dependencies and two net balance limits. A matching router alone says nothing about the pool it calls. CODEPIN does not freeze upgrades, verify source safety, constrain all side effects, or secure balances held by a contract after execution. Rediscovering the original hash cannot reveal intermediate changes to storage.
 
 ## 2. Why the check runs on the caller side
 
@@ -69,36 +66,53 @@ These are local host experiments. The [credited host probe](docs/evidence/kalepa
 
 ## 3. Components and trust boundaries
 
-The [CODEPIN SDK](sdk/src) runs inside a client. A separate fee payer is optional. The application never needs to give it the signer's key. The diagram shows a relayed guard call that requires OZ account authorization. Arrows in the lower half denote host-mediated operations.
+The wallet selects a path and signs an authorization tree. A relayer can pay for a separate transaction without receiving the wallet key. The host mediates every contract call. The dotted edges show checks and evidence reads.
 
 ```mermaid
----
-config:
-  flowchart:
-    nodeSpacing: 24
-    rankSpacing: 48
-    padding: 8
----
 flowchart TD
-  W["Wallet + SDK"] -->|Request| S["Signer"]
-  S -->|Signature| W
-  W -->|Signed operation| R["Relayer"]
-  R -->|Submit via RPC| N
-  N["Stellar · Soroban host"] -->|Invoke| G["Route Guard"]
-  G -->|Auth via host| A["OZ account"]
-  G -->|If hash matches| T["Target"]
+  W["Wallet + SDK"] -->|Review tree| S["Passkey or key signers"]
+  S -->|Signed entry| F["Fee payer or relayer"]
+  F -->|Prepare and submit| H["Stellar RPC and Soroban host"]
+  H --> G["V1 Route Guard"]
+  H --> V["V2 SwapGuard"]
+  H --> E["Account execute"]
+  G -.->|Auth| A["OZ account rules"]
+  V -.->|Auth| A
+  E -.->|Self auth| A
+  A -.->|Session rule| P["V1 Session Pin"]
+  G -->|Match| T["Target or router"]
+  E -->|Authorized| T
+  V -->|Selected pins match| R["Router and pool"]
+  R --> B["Asset contracts"]
+  V -.->|Balance reads| B
+  H -.->|Recorded receipts| D["Evidence archive"]
+  D -.-> Q["Pages, app replay and MCP"]
+  L["Local host fixtures"] -.-> Q
 ```
 
-The [guard](contracts/codepin-guard/src/lib.rs) and [pin policy](contracts/codepin-pin/src/lib.rs) are separate Wasm deployments. One can be used without the other. Neither requires replacing the account contract. The [web app](#9-web-app) and [Kit example](examples/smart-account-kit) provide wallet integrations. The [playground](sdk/playground) and [fixtures](fixtures) set up controlled scenarios. Some fixtures deliberately allow anyone to upgrade them.
+The guards and policy are separate contracts. A wallet can use any one of them without changing the account implementation. The [Kit example](examples/smart-account-kit) and [app](#9-web-app) choose their own authorization paths. The [playground](sdk/playground) uses disposable [fixtures](fixtures), some with unrestricted upgrades.
+
+### Review and execution
+
+| Surface | What it can establish |
+|---|---|
+| [V1 Pages](https://karagozemin.github.io/CODEPIN/) and [V2 Pages](https://karagozemin.github.io/CODEPIN/v2/) | Recorded Testnet transactions. The limits calculator compares local numbers only. |
+| [App review](https://codepin-app.vercel.app/#/review) | Testnet receipts alongside separate [local host examples](tests/tests/swap_review.rs). The replacement prompt replays a decision without signing. |
+| [Local MCP](sdk/review/mcp.ts) and [hosted MCP](https://codepin-mcp.niftyhome64.chatgpt.site/) | `explain_record` reads examples, `compare_swap` compares supplied observations and `inspect_approval` checks public samples. The [hosted endpoint](https://codepin-mcp.niftyhome64.chatgpt.site/api/mcp) adds archived Testnet cases. Neither service queries the live ledger, signs or submits. [Client guide](docs/review/README.md#local-mcp-client). |
+| [Testnet app](https://codepin-app.vercel.app/) | Starting V1 `/#/play` or V2 `/#/live` setup creates disposable resources. Submissions are public and can cost fees even on failure. |
 
 <a id="4-flow-a-one-off-signatures-through-the-guard"></a>
 <a id="route-guard"></a>
 
-## 4. Route Guard
+<a id="4-route-guard"></a>
+
+## 4. One-off approvals
+
+### V1 Route Guard
 
 [`CodepinGuard::call`](contracts/codepin-guard/src/lib.rs#L42-L68) takes `account: Address`, `target: Address`, `expected: Executable`, `func: Symbol` and `args: Vec<Val>`. It returns the target's `Val` on success. The SDK encodes `Executable::Wasm` as an XDR vector with symbol `Wasm` and 32 hash bytes. Supply the 64 hex digits of the reviewed target Wasm. The contract compares the entire executable enum. The SDK helper builds the Wasm case.
 
-### What the signer sees
+#### What the signer sees
 
 For the example swap, the account authorizes this tree. `H` is the approved router hash. Define `args` as `[account, tokenIn, tokenOut, 100, 190]` in the types expected by the router.
 
@@ -112,7 +126,7 @@ An ordinary entry starts at `router.swap`. Adding the outer node binds the guard
 
 **An authorization tree is selective.** It tracks the authorization required from this account. The payout from the router need not be a node for the user. Each call that actually requires the account's authority must be satisfiable. Direct invoker authorization, calls needing no authorization and `require_auth_for_args` can give other trees. Inspect the target's implementation and simulate the exact operation before relying on these helpers.
 
-### Dispatch order
+#### Dispatch order
 
 ```mermaid
 ---
@@ -153,7 +167,7 @@ The guard has no state, admin, constructor or upgrade method. Deploy it directly
 
 **A public invoker must have no privileges.** Anyone can use the guard as the direct caller of a target. A role stored against its address or a nested argument can escape the shallow check. Never give the guard roles, funds or allowances. [G9b–G9d2](tests/tests/b_guard_g.rs) cover nested values, a stored admin, a blocked top-level transfer and the direct-invoker boundary.
 
-### What the guard costs
+#### What the guard costs
 
 On 16 December 2026 the [measurement script](sdk/scripts/measure-overhead.ts) alternated the direct and guarded swap on Testnet. Both paths used the same account, one Ed25519 signer, router, tokens and submitter. Each swap specified 100 input units, a minimum of 190 output units and a 1,000-ledger signature lifetime. The comparison excluded one warm-up per path. The first created a balance entry and cost 1,729,205 stroops. All five measured executions per path gave the values below.
 
@@ -171,6 +185,77 @@ On 16 December 2026 the [measurement script](sdk/scripts/measure-overhead.ts) al
 The fee is the submitter's balance delta checked against the transaction result. CPU, memory, reads and writes come from host `core_metrics`. Sizes are signed XDR lengths. The extra invocation adds an authorization context and repeats the arguments. The fee difference was 0.0001648 XLM at those rates. [CAP-66](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0066.md) explains why live state reads can cost zero disk bytes.
 
 [Raw transactions](docs/evidence/overhead-testnet.json) · [Method and results](docs/test-log.md#d249-what-the-guard-costs-testnet). These numbers apply only to this operation and environment. A separate [local session experiment](docs/test-log.md#d211-architecture-d-spike-d1d7-and-a-standing-permission-flow-local-host) measured 593,145 additional instructions (+19.7%) on an `execute` swap.
+
+<a id="11-swap-guard-v2"></a>
+<a id="swapguard"></a>
+
+### V2 SwapGuard
+
+[SwapGuard](contracts/codepin-swap/src/lib.rs) is a separate stateless contract. A signer can pin a pool independently of the router. The receiver can differ from the input owner. The contract supports one swap ABI, two distinct Stellar Asset Contracts (SACs) and a fixed transfer subtree in the [SDK profile](sdk/src/swap.ts). It has no owner, storage, upgrade function or asset-management interface. As with V1, deploy directly from trusted Wasm, never through an external reference, and grant it no assets, allowances or permissions.
+
+#### Approval lifecycle
+
+```mermaid
+sequenceDiagram
+  participant W as Wallet
+  participant S as Simulation RPC
+  participant G as SwapGuard
+  participant A as OZ account
+  participant R as Router and pool
+  W->>S: Unsigned swap, record auth
+  S-->>W: Footprint and authorization roots
+  W->>S: Read instances and resolve shared tags
+  S-->>W: Candidates and unresolved reads
+  W->>W: Owner reviews versions, holders, limits and tree
+  W->>S: Fee payer prepares signed entry in enforce mode
+  S-->>W: Simulation result
+  W->>G: Submit prepared swap via fee payer
+  G->>A: require_auth on exact root
+  A-->>G: Check configured rules, verifier and signature
+  G->>G: Validate pins, read SAC balances, recheck pins
+  G->>R: swap with the signed arguments
+  R-->>G: Return from pool payout
+  G->>G: Read final balances, recheck pins and compare deltas
+  G-->>W: Return router result or roll back swap
+```
+
+#### From discovery to dispatch
+
+The [source SDK](sdk/src/swap.ts) builds this owner authorization. The input goes to the pool. In the V1 example it goes to the router.
+
+```text
+swap_v2(owner, router, terms, pins)
+└── router.swap(owner, receiver, pool, input, output, amount)
+    └── input.transfer(owner, pool, amount)
+```
+
+1. [Simulate](https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive) a single proposed router operation using record mode. [Discovery](sdk/src/discovery.ts) accepts one matching root and reads the identity from address or addressV2 credentials. The wallet builds new credentials. During selection it reconstructs the entire route authorization, including the input transfer, and compares its XDR and authorizer. A footprint lists possible ledger accesses. It cannot establish invocation order, hidden branches, actual transfers or future state.
+2. Inspect contract instance keys in both footprint halves, up to 256 ledger keys and 32 distinct instances. Reject duplicate instance keys. Read each instance with Stellar SDK 17.4.0. Direct Wasm supplies a digest, a SAC supplies its built-in kind, and an external reference resolves through the owner's executable tag via `getExternalRefWasmHash`. Failed reads remain unresolved. Abort on an observed ledger advance. These RPC reads require an honest server and are not an atomic snapshot. A large footprint can require a retry. Contract code keys alone can't establish an address-to-version mapping.
+3. The owner selects 4–8 distinct addresses and their reviewed values. The SDK sorts by address XDR. The contract rejects unordered or duplicate pins and excludes the guard itself. Required entries are the router, pool and both assets. Other selected entries must be Wasm. Optional unresolved instances are outside protection unless selected, in which case the builder rejects them. The SDK never derives acceptable limits from a quote. An unsupported target, pairing, missing pin or failed simulation has no automatic V1 fallback.
+4. [Soroban authorization](https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization) binds the guard address and versioned function `swap_v2(owner, router, terms, pins)`. Terms contain pool, receiver, input, output, amount, max_debit and min_credit. The pool payout spends its own reserve. An authorization tree covers calls requiring that account's permission. It is not a trace of every contract. The guard fixes the dispatch arguments. The account remains responsible for authorizing its children.
+5. Credentials carry the nonce and inclusive expiration ledger. The network passphrase is external context hashed into the signature preimage. The OZ digest additionally binds account and ordered rule IDs. [decodeSwap](sdk/src/swap.ts) requires a trusted, single external Ed25519 key, verifier, default rule, guard and network. It rebuilds the full invocation and OZ payload and verifies the signature. It cannot authenticate a supplied profile, prove deployed code, rule liveness or nonce availability. The sample key is a public test fixture. Never configure it on a real account.
+6. After authorization, validate the selection and check all executables before touching tokens. Read both balances, then check the selection immediately before dispatch. Read both final balances and check the selection again before evaluating limits. The host resolves executable references. The committed value is the resolved executable, so a tag change to identical code is allowed. Changes restored between snapshots, state changes, later calls, unselected dependencies and effects outside the frame remain uncovered. An earlier authorization policy can run before the initial balance reads. The guard returns the router result unchanged. Its balance checks do not rely on that return value.
+
+#### Economic conditions and evidence
+
+Use canonical decimal integer strings and checked i128 arithmetic. Format decimals using token metadata only for display. A seven-decimal token displays 100 base units as 0.0000100. Input and output are different SACs. Require positive transfer amount and bounds. The account may receive its own proceeds or name another holder. A recipient is a G or C address in the SDK. The only comparisons are
+
+```text
+owner input before − owner input after ≤ max_debit
+recipient output after − recipient output before ≥ min_credit
+```
+
+Equality succeeds. A refund can offset gross expenditure and an unrelated credit during the route can satisfy the floor. Neither the origin of funds nor unrelated assets, SAC issuer powers, fees outside the frame or funds left on deposit are covered. Only built-in balances are trusted. A failed guard invocation rolls its effects back. Submitted failures may still cost network fees. The local quote getter is an unsigned observation. Even a more attractive quote cannot override a changed pin. Executing arbitrary getters would add callbacks and an application-specific trust assumption.
+
+| Swap guard error | Decision |
+|---|---|
+| 4201, 4202, 4203 | Check terms, ordered required pins or unsupported asset kind. |
+| 4204 | A selected executable differs before dispatch. No completed call snapshot. |
+| 4205 | A selected executable differs after dispatch. Inspect the route before reuse. |
+| 4206, 4207 | Net debit too high or net credit too low. Retain the owner's limits. |
+| 4208 | Arithmetic failed. Stop and inspect values. |
+
+Classify by the first diagnostic emitter and code. A generic failure or missing status cannot establish any of these outcomes. The [review model](sdk/review/model.ts) separates pre-call observations, committed balances and the returned domain error. A reverted run has no committed post-call sample. A hypothetical comparison has no settlement authority. The [Testnet receipt guide](docs/review/testnet.md) follows a pool upgrade, an included #4204 failure at ledger 6490058 and a separately approved swap. The two transactions have different nonces. **A replacement never revokes a prior authorization.** Use `make reproduce-review` with CLI 27.0.0 fixture builds for the local controls. [Cost measurements](docs/test-log.md#compatible-pool-and-recovery--local-28-dec) compare one exact-bound path on the same host. `make review-json` exposes instructions, memory and authorization sizes. Reproduction verifies the local artifacts, while independent live checks remain necessary for deployment claims.
 
 <a id="5-flow-b-session-keys-with-the-pin"></a>
 <a id="session-pin"></a>
@@ -266,7 +351,7 @@ Findings take precedence over gaps, then warnings. Usage and top-level network e
 
 ## SDK and integration
 
-The [published ESM package](https://www.npmjs.com/package/codepin-sdk) exposes the [root exports](sdk/src/index.ts) and a separate `codepin` binary. The [README examples](README.md#use-it-in-your-app) target `codepin-sdk@0.1.1` with `@stellar/stellar-sdk@17.4.0`. The app compiles local SDK source. Internal playground utilities and evidence decoders are outside the public package API.
+The [published ESM package](https://www.npmjs.com/package/codepin-sdk) supplies V1 helpers and a `codepin` binary for Session Pin checks. The [repository entry point](sdk/src/index.ts) also exports discovery, swap and decision helpers. Build from [source](sdk/README.md#v2-from-source) for those APIs. The [README examples](README.md#use-it-in-your-app) target `codepin-sdk@0.1.1` with `@stellar/stellar-sdk@17.4.0`. The app compiles local SDK source. Internal playground utilities and evidence decoders are outside the public package API.
 
 | Module | Responsibility | Caller supplies or checks |
 |---|---|---|
@@ -275,14 +360,18 @@ The [published ESM package](https://www.npmjs.com/package/codepin-sdk) exposes t
 | [Calls](sdk/src/calls.ts) | `guardedCall`, `sessionExecute` and `directCall` build operation arguments, the proposed authorization tree and context count. `i128` encodes an amount. | Supply exact argument types and nested transfers. Use `bigint` for large amounts. The builders neither sign nor discover arbitrary call graphs. |
 | [OZ auth](sdk/src/ozAuth.ts) | `contractFn` builds nodes. `ed25519Signer` adapts a keypair and verifier. `signOzAuthEntry` collects signatures over one digest and encodes the signer map and rule IDs. | Supply the approved tree, correct signers and verifier, rule IDs, `randomNonce()`, expiration ledger and network passphrase. |
 | [Network](sdk/src/net.ts) | `invokeOp` attaches entries. `Net.build` constructs an envelope. `simulate` defaults to enforcement. `prepare` builds, simulates, assembles and signs with the transaction source. `send` submits and polls. `invoke` combines preparation and submission. | Decide whether to release the job. Check final status, result, movements and diagnostics. `Net.read` uses simulation. |
+| [V2 discovery](sdk/src/discovery.ts) and [swap](sdk/src/swap.ts) | `discoverSwap` records candidates. `selectSwap` checks the simulated tree and selected versions. `swapV2` builds the signed call structure. | Verify the network independently. Review exact pins, terms and children. [Example](sdk/review/example.ts). |
+| [Relay decisions](sdk/src/decision.ts) | `relayDecision` interprets the first diagnostic error for known guards, authorization and footprint failures. | Provide the correct stage, trusted IDs and base64 events. Reconcile uncertain submissions. |
 | [Sessions](sdk/src/session.ts) | Plan, install, inspect and revoke account rules as described [above](#installation-and-revocation). | Authorize administration and reconcile partial operations. |
 
 ### Existing accounts and external relayers
 
 1. Verify the account implementation, signer format, permissions and guard deployment. Review the target release independently. A current hash obtained from an RPC server tells you what it reports now. It cannot choose a trustworthy release for you.
 2. Construct the tree and assign one rule ID per account context in traversal order. The [swap example](examples/guarded-call/guarded-call.ts) repeats 0 because its default rule applies everywhere. For multisig, agree on one payload, including the nonce and expiry, before collecting signatures. The account determines the threshold.
-3. Send the signed operation to the fee payer. The [two-signer wallet test](docs/evidence/wallet-relay-check.mjs) sends one XDR operation to a [child process](docs/evidence/wallet-relay-check.mjs#L18-L41) that pays the fee using only the Stellar SDK. Only the wallet branch imports CODEPIN. The [2-of-3 treasury](docs/treasury-run.md) was a separate experiment.
+3. Send the operation containing the signed entry to the fee payer. The [two-signer wallet test](docs/evidence/wallet-relay-check.mjs) sends one XDR operation to a [child process](docs/evidence/wallet-relay-check.mjs#L18-L41) that pays the fee using only the Stellar SDK. Only the wallet branch imports CODEPIN. The [2-of-3 treasury](docs/treasury-run.md) was a separate experiment.
 4. Before sponsorship, decode the operation, check the contract, function, arguments, authorized tree, credential address, expiry and fee bounds against your job. Simulate with enforcement. If the approval is stale, return it for review. Never silently replace the expected hash or switch to a direct call.
+
+**Expiration and replacement.** The last valid ledger is inclusive. A failed attempt can leave an unused approval valid if the reviewed code returns. A new nonce creates separate authority. Reconcile the transaction hash, balances and application receipt before retrying. Wait past expiry or enforce duplicate prevention at the application level. For V2, `reviewPoolReplacement` checks the rebuilt call and tree against trusted terms with only the approved pool hash changed. Request fresh consent. The helper neither authenticates that release nor invalidates any entry.
 
 For a disposable Testnet account, the [quickstart](examples/quickstart/quickstart.mjs) lists verifier and account Wasm references, deploys the verifier and passes the external signer to the account constructor. It depends on those Wasm entries remaining available. After expiry or a reset, check the network and deployment record before attempting setup again.
 
@@ -299,15 +388,18 @@ The [example](examples/smart-account-kit/run.ts) uses `smart-account-kit@0.11.1`
 
 [Stellar Invoice Relay](https://github.com/erdem-kocan/stellar-invoice-relay) is a requested, AI-assisted evaluation in a separate repository. A single process used distinct keys for the Ed25519 approver, upgrade administrator and fee payer. Its [invoice contract](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/contract/src/lib.rs) records which version paid each invoice. In the [approval builder](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/src/approval.ts) the nested transfer goes to the **vendor**, unlike the router example. The fee payer receives serialized operation XDR.
 
-Invoice 101 paid 125 BILL base units on V1. The relayer prepared 102 before the upgrade. Afterward, re-preparation failed in simulation and submitting the held envelope incurred a fee and guard error #1. Direct control 103 paid 250 on V2. A fresh V2 approval paid 102 once for 250. [Recorded balances and receipts](https://github.com/erdem-kocan/stellar-invoice-relay/blob/main/docs/test-log.md#payment-outcomes) are client observations. The [RPC recheck](docs/test-log.md#invoice-relay-verification) verifies the submitted operations and results. The experiment covers one signer and a short delay.
+The version numbers in this first exercise refer to the invoice contract. CODEPIN used V1 throughout. Invoice 101 paid 125 BILL base units on V1. The relayer prepared 102 before the upgrade. Afterward, re-preparation failed in simulation and submitting the held envelope incurred a fee and guard error #1. Direct control 103 paid 250 on V2. A fresh V2 approval paid 102 once for 250. [Recorded balances and receipts](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/docs/test-log.md#payment-outcomes) are client observations. The [RPC recheck](docs/test-log.md#invoice-relay-verification) verifies the submitted operations and results. The experiment covers one signer and a short delay.
+
+**[Invoice 201](docs/review/invoice-relay.md#invoice-201)** used two distinct authorizations. In this requested, AI-operated Testnet exercise, enforcing simulation caught the upgraded pool (#4204). The relay never submitted the stale swap. After expiry and explicit approval of the new hash, SwapGuard exchanged 100 IN for 201 BILL. A separate Route Guard payment sent 200 BILL to the vendor, leaving 1 BILL in the treasury (base units). Payment failure would leave the treasury funded. The trial provides no atomicity across steps, general exactly-once guarantee, independent human validation or production adoption.
 
 ## Failure semantics
 
-Use the first failing component and call order to classify a refusal. A failed transaction alone cannot prove that CODEPIN enforced a pin. Contract error numbers are local to their emitter. The actions below are recommendations for integrators. The SDK exposes simulation results, errors and raw diagnostics. It does not implement a queue or a general rejection classifier.
+Use the first failing component and call order to classify a refusal. A failed transaction alone cannot prove that CODEPIN enforced a pin. Contract error numbers are local to their emitter. The actions below are recommendations for integrators. Use the source SDK’s [decision helper](sdk/src/decision.ts) for recognized errors. The application owns its queue and settlement journal.
 
 | Observation | Interpretation and recommended action |
 |---|---|
 | `SUCCESS` in a ledger | Check the actual contract path, return value and token deltas. A successful ordinary swap can pay nothing. |
+| [SwapGuard #4201–4208](#economic-conditions-and-evidence) | Distinguish invalid inputs, pre- and post-dispatch mismatches, balance limits and arithmetic failure. Never weaken the signed constraints on retry. |
 | Guard `ExecutableMismatch` (#1) | The lookup returned a different executable or no value. Check the deployment and target. For a replacement version, require review and a fresh approval. |
 | Guard `TargetIsGuard` (#2) or `GuardAddressInArgs` (#3) | Reject the constructed operation and inspect the selected addresses. |
 | Pin `ExecutableNotAllowed` (#4106) | Missing, non-Wasm or unlisted executable at enforcement. Review the rule and target with the owner. Signing again with the same key cannot update the allowlist. |
@@ -327,6 +419,7 @@ Each row names the enforcement point, a condition for relying on it and a way to
 
 | Property and enforcement | Required condition or limit | Experiment |
 |---|---|---|
+| [SwapGuard](contracts/codepin-swap/src/lib.rs) checks selected executables around dispatch and enforces two net limits | Trusted guard, two distinct SACs and correct holders. Temporary changes between reads can escape detection. | [Local controls](tests/tests/swap_review.rs) · [Testnet #4204–4207 and equality](docs/review/testnet.md) |
 | [OZ authorization](sdk/src/ozAuth.ts) binds the [guard root](contracts/codepin-guard/src/lib.rs) and its arguments | Correct digest scheme and trusted guard. A second, direct approval is separate authority. | [G4, G6a, G6b](tests/tests/b_guard.rs#L430-L490) mutate the root or try a direct call. |
 | [Guard comparison](contracts/codepin-guard/src/lib.rs) precedes entry into the target | Direct deployment and host dispatch semantics. An earlier restoration of the approved code passes. | [R4(B), R5(B), G5](tests/tests/b_guard.rs) · [Testnet controls](docs/verification.md#what-is-measured) |
 | [Guard lookup](contracts/codepin-guard/src/lib.rs) uses the resolved executable | Host implements CAP-85. A matching hash reveals no upgrade history. | [G8](tests/tests/b_guard_g.rs) changes shared references. |
@@ -340,29 +433,41 @@ Each row names the enforcement point, a condition for relying on it and a way to
 ## 7. Known limitations
 
 - **Custody outlives authorization.** Pinning a vault deposit does nothing to prevent a later upgrade from moving funds already held there. A swap is a better fit when its reviewed code enforces the intended result in the same transaction.
-- **Code identity is a narrow property.** Neither mechanism checks downstream dependencies, storage, oracle data, protocol behavior or code safety. A restored hash can coexist with changed state. Signed authority limits what the entry grants on behalf of that signer. The target may have other authority of its own.
-- **The guard changes the immediate caller.** Contracts relying on direct invocation by the user's account may behave differently. Grant the guard no privileges. A signer can skip it with another signature. The guard cannot repair a weak rule.
+- **Code identity is a narrow property.** V1 leaves dependencies unchecked. V2 checks only the selected set at specific points. Neither version verifies storage, oracle data, protocol behavior or code safety. A restored hash can coexist with changed state. Signed authority limits what the entry grants on behalf of that signer. The target may have other authority of its own.
+- **Both guards change the immediate caller.** Contracts relying on direct invocation by the user's account may behave differently. Grant neither guard privileges, allowances or funds. A signer can skip it with another signature. The guard cannot repair a weak rule.
 - **Session authority is configuration-dependent.** Check alternate rules, later contexts and partial removal. A key can set zero minimum output or select another beneficiary if a function permits it. In [D8](tests/tests/d_pin.rs#L1773), the recipient guard sees the input sent to the router. A spending limit caps that input without protecting the output.
 - **Dependencies need review.** The [production dependency review](docs/test-log.md#production-dependency-review) and [issue #1](https://github.com/karagozemin/CODEPIN/issues/1) trace two advisory IDs through `@stellar/stellar-sdk@17.4.0` to `axios@1.20.0`. The observed default Node and browser paths used `feaxios`. That observation neither proves exploitability nor clears other transports. The invoice prototype applied its own Axios 1.23.0 override. CODEPIN's pins are unchanged and general override compatibility is unverified.
 
 ## 8. Build provenance
 
-[`deployments/testnet.json`](deployments/testnet.json) is the canonical record of the network passphrase, two contract IDs, Wasm SHA-256 hashes, deployment transactions, commit and CI run. [Explorer links and build instructions](docs/verification.md#verify-the-deployed-contracts) identify the same artifacts. The [package test](sdk/test/package.test.ts) compares the embedded copy with the file.
+[`deployments/testnet.json`](deployments/testnet.json) is the V1 record of the network passphrase, two contract IDs, Wasm SHA-256 hashes, deployment transactions, commit and CI run. [Explorer links and build instructions](docs/verification.md#verify-the-deployed-contracts) identify the same artifacts. The [package test](sdk/test/package.test.ts) compares the embedded copy with the file.
 
 1. **Build.** [CI](.github/workflows/ci.yml) uses [Rust 1.95.0 and `wasm32v1-none`](rust-toolchain.toml), `soroban-sdk` 28.0.0 and checksum-pinned stellar-cli 30.0.1. [`stellar contract build`](scripts/build-fixtures.sh) adds `source_repo=github:karagozemin/CODEPIN` following [SEP-55](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). The CLI embeds its version. Historical Day 1–2 builds used CLI 27.0.0 and have [separate hashes](docs/verification.md#historical-day-12-deployments-built-locally-with-stellar-cli-2700).
 2. **Test and attest.** The quality job uses the built Wasm, checks formatting and Clippy, runs local Rust tests, compares SDK vectors, checks guard imports, type-checks and tests the SDK and app, and builds the app. The build job publishes GitHub attestations outside pull requests. An attestation identifies a build. Check the quality job separately. Browser and live Testnet runs are separate evidence.
-3. **Deploy.** [`deploy-ci.ts`](sdk/scripts/deploy-ci.ts) requires matching provenance metadata for the requested run before deploying a Wasm. It trusts the GitHub response. Both current deployments trace to [run 49558804489](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489), commit `8e435cc`. Later builds can attest the same bytes.
+3. **Deploy.** [`deploy-ci.ts`](sdk/scripts/deploy-ci.ts) requires matching provenance metadata for the requested run before deploying a Wasm. It trusts the GitHub response. Both V1 deployments trace to [run 49558804489](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489), commit `8e435cc`. Later builds can attest the same bytes.
 4. **Reproduce.** [`make verify-build`](scripts/verify-build.sh) rebuilds both contracts with the exact metadata and compares local hashes with those returned by Testnet for the recorded IDs. This path depends on the checkout, toolchain and network view. [Verify the attestation signature](docs/verification.md#check-the-build-attestation) with `gh` as a separate provenance check. [SEP-58](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0058.md) describes reproducibility metadata. CODEPIN makes no compliance claim.
+
+**V2 provenance.** The [experiment manifest](deployments/testnet-experiment.json) records two matching local builds. [CI run 52340834025](https://github.com/karagozemin/CODEPIN/actions/runs/52340834025) subsequently built matching bytes with an [attestation](https://github.com/karagozemin/CODEPIN/attestations/87956573). This does not change which artifact was deployed. V1 deployment verification does not cover SwapGuard.
 
 ### Reading historical evidence
 
+Use `make verify-v2` for [archived V2 receipts](docs/review/v2.json) and `make verify-v2-live` to compare with Horizon, RPC and current executables while available. [Invoice 201 records](docs/review/invoice-relay.md#invoice-201) belong to the external relay and are outside both CODEPIN verifiers.
+
 [`make verify-onchain`](sdk/scripts/verify-onchain.ts) checks a [fixed historical set](docs/verification.md#what-verify-onchaints-checks). Horizon supplies transaction outcomes, envelope comparison and token movements. RPC supplies contract data and recent diagnostics. The verifier labels [archived XDR](docs/evidence/tx-xdr.json) used for older call traces and errors. It reads GitHub provenance statements without verifying bundle signatures.
 
-The [video records](docs/test-log.md#testnet-and-diagnostic-sources), [ten additional transactions](docs/test-log.md#fresh-testnet-transactions) and [invoice run](docs/test-log.md#invoice-relay-verification) have separate coverage. RPC retention, ledger entry archival and Testnet resets are different failure modes. An archived trace records an earlier observation. It cannot confirm the present deployment or replace a missing live balance check.
+The [V1 browser records](docs/test-log.md#testnet-and-diagnostic-sources), [ten additional transactions](docs/test-log.md#fresh-testnet-transactions) and [invoice run](docs/test-log.md#invoice-relay-verification) have separate coverage. RPC retention, ledger entry archival and Testnet resets are different failure modes. An archived trace records an earlier observation. It cannot confirm the present deployment or replace a missing live balance check.
 
 ## 9. Web app
 
 The [hosted application](https://codepin-app.vercel.app/) is static. It builds and signs in the browser, using the [Kit wallet adapter](app/src/lib/wallet.ts), [session code](app/src/lib/sessions.ts) and a locally generated fee payer. There is no CODEPIN signing server. Keep the same WebAuthn relying party across sessions.
+
+The V1 [proposal builder](app/src/lib/proposals.ts) records the simulated account tree, verifies its root against the proposed call and shows transfers for review. The browser sets the passkey entry’s expiry 17,280 ledgers ahead. Discarding a proposal or changing a local pin cannot revoke an entry already shared. The [contract lookup](app/src/lib/contracts.ts) displays direct Wasm only. Use V2 discovery to resolve shared references.
+
+The [live V2 screen](app/src/screens/LiveSwap.tsx) shares [route construction](sdk/validation/route.ts) with the CLI. It verifies the network and configured guard, creates a router, pool and two assets, then uses Kit to sign. The browser holds the prepared transaction in memory. The demonstration deliberately submits it after the upgrade. Replacement requires an attributed #4204 failure, unchanged balances and new consent. Leaving the page loses the trial state. Save transaction hashes for reconciliation.
+
+The live V2 relayer has a separate in-memory key. The browser’s stored fee key covers wallet operations. Recording simulation discovers candidates, while enforcing simulation checks the signed entry. The client can repeat discovery across ledger changes and back off on preflight queue errors. The [network helper](sdk/src/net.ts) sets an inclusion bid of 1,000,000 stroops before resource fees. Read the actual charge from the ledger. It never retries a submission automatically.
+
+The [compatibility runner](sdk/validation/wallets.ts) separately exercises a 2-of-3 account and a delegated key with expiring rules for SwapGuard, router and input token. Recipient and spending policies apply to the token. This path does not install Session Pin or require V2 for every action. The single-key decoder cannot verify threshold or Kit signatures. See [wallet evidence](docs/review/testnet.md#what-to-verify).
 
 | Data | Where it goes |
 |---|---|
@@ -381,7 +486,7 @@ Another option from the [design discussions](docs/design-input.md) was to collec
 
 ### Comparing Stellar implementations
 
-The [extended comparison](docs/related-work.md) covers executable and setting guards, embedded libraries, upgrade monitors, agent policies and three additional public leads. These older tables compare V1.
+The [extended comparison](docs/related-work.md) covers executable and setting guards, embedded libraries, upgrade monitors, agent policies and three additional public leads. The tables below distinguish both CODEPIN versions.
 
 [Discussion #1595](https://github.com/orgs/stellar/discussions/1595) raised the wallet use case in 2024. CAP-68 already describes executable-dependent account policies and dependency checks. The distinction here is the placement of the check and who can authorize a change.
 
@@ -389,6 +494,7 @@ The following comparison is a source review of the linked revisions. **Unknown**
 
 | Implementation | Who sets the commitment and where | When and what is checked |
 |---|---|---|
+| [CODEPIN SwapGuard](contracts/codepin-swap/src/lib.rs) | Signer selects 4–8 pins, swap terms and two balance limits. | Around a fixed router call, with net checks at the owner and receiver. |
 | [CODEPIN Route Guard](contracts/codepin-guard/src/lib.rs) | Signer includes the direct target, executable, function and arguments in the guard root. | One direct target after authorization, immediately before invocation. |
 | [CODEPIN Session Pin](contracts/codepin-pin/src/lib.rs) | Owner configures target, hashes and functions per account rule. The key signs `execute`. | One direct target during self-authorization. Later policies can intervene. |
 | [Linchpin](https://github.com/promise-paula/linchpin/blob/11722d7a25449fa76f7e4e1eef3d2dcd007f939e/contracts/guard/src/lib.rs#L31-L57) | Caller authorizes a guard call including one reviewed hash and call parameters. | Compares the direct target's Wasm before invocation. |
@@ -398,82 +504,16 @@ The following comparison is a source review of the linked revisions. **Unknown**
 
 | Integration | Account and session path | Evidence at the reviewed revision |
 |---|---|---|
-| CODEPIN | Existing OZ account with a guarded tree or a session rule plus token policies. | [Kit](examples/smart-account-kit) · [Testnet and local controls](docs/verification.md) |
+| CODEPIN | Existing OZ account with a V1 or V2 guarded tree, or a V1 session rule with token policies. | [Kit](examples/smart-account-kit) · [Testnet and local controls](docs/verification.md) |
 | Linchpin | Route through a separate guard. Existing OZ integration and session support unknown. | [Vault demo, guard and upgrade threshold estimates](https://github.com/promise-paula/linchpin/blob/11722d7a25449fa76f7e4e1eef3d2dcd007f939e/README.md#how-it-works) |
 | Void If Altered | Client simulates and seals a request for a guard. Existing OZ and standing session integration unknown. | [Request construction and treasury demo](https://github.com/Driedsandwich/void-if-altered/blob/9c949ee4f1630cf527c531d49b3b677b4119832c/README.md#how-it-works) |
 | Ancla | OZ-based account for account-wide checks, plus a distinct rule policy. Equivalent session-key workflow unknown. | [Testnet scenarios including a rule bypass and escrow](https://github.com/Psybre/Ancla/blob/c2f991bc5bedf5aaa937e7c4b6a8c6cd7c2295a3/README.md#what-it-does) |
 | Fuenzer Lock | Integrate a Rust library into the calling contract. Wallet and session integration unknown. | [Vault and shared-executable Testnet records](https://github.com/Yogs4R/fuenzer-lock/blob/43434f1601c23de526d562dc07f08ceff1c3b971/README.md#proof-on-testnet) |
 
-For a router that uses other contracts, Void If Altered covers a broader explicit set and enforces balance changes itself. Fuenzer Lock lets a contract developer choose several dependency checks. CODEPIN's swap relies on the reviewed router to enforce minimum output. Its integration focus is one signer-selected target or a reusable permission on an existing OZ account.
+For a router that uses other contracts, Void If Altered covers a broader explicit set and enforces balance changes itself. Fuenzer Lock lets a contract developer choose several dependency checks. V1 relies on the router for minimum output. V2 enforces its own net floor on a specific swap interface. The [replacement review](sdk/src/swap.ts) keeps the intended recipient and limits fixed.
 
 ### Protocol-level routes
 
 These questions remain open. Reading an executable during a direct target's `require_auth` has the frame problem shown by R2. Checking code as of transaction start would concern that transaction alone. [Draft CAP-90](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0090.md) raises a further question about carrying a hash in a custom signature payload for the account's own `execute`. None of these protocol approaches was tested here.
 
 [Kit #51](https://github.com/stellar/smart-account-kit/issues/51) and [OpenZeppelin #1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028) ask about session signing and policy placement. [Clear-signing descriptors](https://github.com/orgs/stellar/discussions/2026) are a separate design direction. Mainnet use would require further review and an audit.
-
-## 11. Swap guard V2
-
-[SwapGuard](contracts/codepin-swap/src/lib.rs) is a separate stateless contract. A signer can demand that a particular pool remains unchanged even when a router is unchanged. The receiver can differ from the paying account. This choice addresses a narrower problem than a general intent engine. The contract supports one swap ABI, two distinct Stellar Asset Contracts (SACs) and a fixed transfer subtree in the [SDK profile](sdk/src/swap.ts). It has no owner, storage, upgrade function or asset-management interface. As with V1, deploy directly from trusted Wasm, never through an external reference, and grant it no assets, allowances or permissions.
-
-### Approval lifecycle
-
-```mermaid
-sequenceDiagram
-  participant W as Wallet
-  participant S as Simulation RPC
-  participant G as SwapGuard
-  participant A as OZ account
-  participant R as Router and pool
-  W->>S: Unsigned swap, record auth
-  S-->>W: Footprint and authorization roots
-  W->>S: Read instances and resolve shared tags
-  S-->>W: Candidates and unresolved reads
-  W->>W: Owner reviews versions, holders, limits and tree
-  W->>G: Signed swap_v2 via fee payer
-  G->>A: require_auth on exact root
-  A-->>G: Check configured rules, verifier and signature
-  G->>G: Validate pins, read SAC balances, recheck pins
-  G->>R: swap with the signed arguments
-  R-->>G: Return from pool payout
-  G->>G: Read final balances, recheck pins and compare deltas
-  G-->>W: Return or abort atomically
-```
-
-The [host tests](tests/tests/swap_review.rs) produce the recorded walkthrough at `/#/review`. The [interactive route](app/src/screens/LiveSwap.tsx) at `/#/live` uses the [disposable Testnet configuration](deployments/testnet-experiment.json). It shares [route construction](sdk/validation/route.ts) with the CLI. Each trial deploys its own router and pool, creates two assets and funds them. The wallet trusts a configured guard hash and verifies the Testnet passphrase. There is no attestation for this temporary deployment.
-
-[Discovery](sdk/src/discovery.ts) reads address or addressV2 identity in recording mode. The wallet builds its own credentials. Candidate instance reads run concurrently and retain footprint order. Crossing a ledger invalidates the observation. The client can repeat discovery and back off on a busy simulation queue. Submission has no automatic retry. The explicit selection and exact auth tree remain necessary even if simulation succeeds.
-
-**Approval lifetime.** The browser signs through Smart Account Kit and holds an enforcing-mode transaction in memory. Another Testnet key pays for the transaction. Both keys belong to the same local trial. The browser shows a hash before sending, stops on uncertain settlement and requires an attributed guard refusal, unchanged wallet balances and new consent before signing a replacement. The replacement helper rebuilds both trees and limits changes to the reviewed pool hash. It cannot revoke the old entry or prove that replacement code is safe.
-
-**Testnet transport.** Smart Account Kit owns browser wallet deployment and its creation verification. For the candidate browser's rule changes, Kit signs the administrative request. The shared network client re-simulates the same function and signed entries in enforce mode and submits with the disposable payer. Its inclusion bid is 1,000,000 Testnet stroops, separate from resource costs. Actual charges come from the ledger. The published V1 application and contracts are unchanged.
-
-**Wallet boundary.** The [compatibility runner](sdk/validation/wallets.ts) uses a threshold account and three expiring CallContract rules. The latter bind guard, router and token contexts to a session key with token policies. Other allowed calls can skip the guard. This path does not install Session Pin. The single-key CLI decoder does not validate Kit or threshold credentials. The [verification log](docs/test-log.md#v2-disposable-testnet-receipts) identifies the exact combinations and their controls.
-
-1. [Simulate](https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive) a single proposed router operation using record mode. The SDK accepts one address credential with a matching root. During selection it reconstructs the entire route authorization, including the input transfer, and compares its XDR and authorizer. A footprint lists possible ledger accesses. It cannot establish invocation order, hidden branches, actual transfers or future state.
-2. Inspect contract instance keys in both footprint halves, up to 256 ledger keys and 32 distinct instances. Reject duplicate instance keys. Read each instance with Stellar SDK 17.4.0. Direct Wasm supplies a digest, a SAC supplies its built-in kind, and an external reference resolves through the owner's executable tag via `getExternalRefWasmHash`. Failed reads remain unresolved. Abort on an observed ledger advance. These RPC reads require an honest server and are not an atomic snapshot. A large footprint can require a retry. Contract code keys alone can't establish an address-to-version mapping.
-3. An owner selects 4–8 distinct addresses and their reviewed values, sorted by address XDR. Required entries are the router, pool and both assets. Other selected entries must be Wasm. Optional unresolved instances are outside protection unless selected, in which case the builder rejects them. The SDK never derives acceptable limits from a quote. An unsupported target, pairing, missing pin or failed simulation has no automatic V1 fallback.
-4. [Soroban authorization](https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization) binds the guard address and versioned function `swap_v2(owner, router, terms, pins)`. Terms contain pool, receiver, input, output, amount, max_debit and min_credit. The SDK's signed child is `router.swap(owner, receiver, pool, input, output, amount)`, with `input.transfer(owner, pool, amount)` beneath it. The pool payout spends its own reserve. An authorization tree covers calls requiring that account's permission. It is not a trace of every contract. The guard fixes the dispatch arguments. The account remains responsible for authorizing its children.
-5. Credentials carry the nonce and inclusive expiration ledger. The network passphrase is external context hashed into the signature preimage. The OZ digest additionally binds account and ordered rule IDs. [decodeSwap](sdk/src/swap.ts) requires a trusted, single external Ed25519 key, verifier, default rule, guard and network. It rebuilds the full invocation and OZ payload and verifies the signature. It cannot authenticate a supplied profile, prove deployed code, rule liveness or nonce availability. The sample key is a public test fixture. Never configure it on a real account.
-6. After authorization, validate the selection and check all executables before touching tokens. Read both balances, then check the selection immediately before dispatch. Read both final balances and check the selection again before evaluating limits. The host resolves executable references. The committed value is the resolved executable, so a tag change to identical code is allowed. Changes restored between snapshots, state changes, later calls, unselected dependencies and effects outside the frame remain uncovered. An earlier authorization policy can run before the initial balance reads. No standing Session Pin rule changes.
-
-### Economic conditions and evidence
-
-Use canonical decimal integer strings and checked i128 arithmetic. Format decimals using token metadata only for display. A seven-decimal token displays 100 base units as 0.0000100. Input and output are different SACs. Require positive transfer amount and bounds. The account may receive its own proceeds or name another holder. A recipient is a G or C address in the SDK. The only comparisons are
-
-```text
-owner input before − owner input after ≤ max_debit
-recipient output after − recipient output before ≥ min_credit
-```
-
-Equality succeeds. A refund can offset gross expenditure and an unrelated credit during the route can satisfy the floor. Neither the origin of funds nor unrelated assets, SAC issuer powers, fees outside the frame or funds left on deposit are covered. Only built-in balances are trusted. A failed guard invocation rolls its effects back. Submitted failures may still cost network fees. The local quote getter is an unsigned observation. Even a more attractive quote cannot override a changed pin. Executing arbitrary getters would add callbacks and an application-specific trust assumption.
-
-| Swap guard error | Decision |
-|---|---|
-| 4201, 4202, 4203 | Check terms, ordered required pins or unsupported asset kind. |
-| 4204 | A selected executable differs before dispatch. No completed call snapshot. |
-| 4205 | A selected executable differs after dispatch. Inspect the route before reuse. |
-| 4206, 4207 | Net debit too high or net credit too low. Retain the owner's limits. |
-| 4208 | Arithmetic failed. Stop and inspect values. |
-
-Classify by the first diagnostic emitter and code. A generic failure or missing status cannot establish any of these outcomes. The [review model](sdk/review/model.ts) separates pre-call observations, committed balances and the returned domain error. A reverted run has no committed post-call sample. A hypothetical comparison has no settlement authority. The local fixture's upgrade control and transaction outcomes are reproducible with `make reproduce-review`. [Cost measurements](docs/test-log.md#compatible-pool-and-recovery--local-28-dec) compare one exact-bound path on the same host. `make review-json` exposes instructions, memory and authorization sizes. Reproduction verifies the local artifacts, while independent live checks remain necessary for deployment claims.

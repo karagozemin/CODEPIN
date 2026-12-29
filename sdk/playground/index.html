@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CODEPIN playground (testnet)</title>
+<title>CODEPIN V1 playground (Stellar Testnet)</title>
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <h1 class="brand"><img src="logo.png" width="56" height="56" alt="">CODEPIN playground</h1>
-  <p class="lede">A Soroban signature covers the contract, function and arguments, but not the contract's code. Here you sign a swap, replace the router with malicious code, and submit. Everything runs on the Stellar <strong>testnet</strong> in a fresh world created just for you. No testnet funds, or friendbot busy? <button class="linkbtn" id="b-recorded">View a recorded run</button> instead: it shows earlier testnet transactions and creates nothing.</p>
+  <p class="lede">An ordinary Soroban authorization entry covers the contract, function and arguments, but not the contract's code. Here you sign a swap, replace the router with malicious code, and submit. Starting this V1 demo sends <strong>Stellar Testnet</strong> transactions using disposable accounts. No testnet funds, or friendbot busy? <button class="linkbtn" id="b-recorded">View a recorded run</button> instead: it shows earlier testnet transactions and creates nothing.</p>
 
   <div class="alert" id="alert"></div>
 
@@ -48,8 +48,8 @@
   </div>
 
   <div class="card">
-    <h2>2. A session key that may only swap on R1</h2>
-    <p>The owner installs a session key with the SDK installer: it may call <code>swap</code> on this router only while the router runs R1, spend at most 300 IN, and send IN only to the router. The check runs before the router's code starts.</p>
+    <h2>2. A session key with a pinned swap rule</h2>
+    <p>The owner installs a session key with the SDK installer: it may call <code>swap</code> on this router only while the router runs R1, spend at most 300 IN base units per 17,280 ledgers, and send IN only to the router. Session Pin runs during authorization. The token rule also permits direct transfers to the router.</p>
     <div class="steps">
       <button data-act="upgradeR1"><span class="n">a</span>Restore router to R1</button>
       <button data-act="installSession"><span class="n">b</span>Install session key</button>
@@ -69,7 +69,7 @@
   <div class="card note">
     <strong>What this does not show.</strong>
     <ul>
-      <li>Pinning protects operations that complete inside the transaction (a swap with <code>min_out</code>). It does not protect funds left in a contract's custody, which a later upgrade can still take.</li>
+      <li>V1 checks the direct target. The router must enforce <code>min_out</code>. It does not protect funds left in a contract's custody, which a later upgrade can still take.</li>
       <li>The guard is opt-in per signature: a direct signature that skips it is not protected.</li>
       <li>The session-key pin is configuration-bound, and other policies that run after it can still change the target before the call (D7). The guard is the stronger path when that matters.</li>
       <li>The router here has an unauthenticated <code>upgrade()</code> so you can play the attacker. It is a test fixture.</li>

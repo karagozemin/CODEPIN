@@ -32,8 +32,8 @@ function experimentLinks() {
     return `<a href="https://stellar.expert/explorer/testnet/tx/${hash}">${label} · ${hash.slice(0, 8)}</a>`;
   };
   return [
-    link("Pool change", rows.before.receipt.hash),
-    link("Final checkpoint", rows.post.receipt.hash),
+    link("Old approval refused", rows.before.receipt.hash),
+    link("Mid-call change", rows.post.receipt.hash),
     link("Debit cap", rows.over.receipt.hash),
     link("Credit floor", rows.short.receipt.hash),
     link("Exact terms", rows.exact.receipt.hash),

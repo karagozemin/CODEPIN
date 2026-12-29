@@ -65,8 +65,8 @@ export function Home() {
       <main>
         {section(0, <>
           <h1>Approve the code, not just the address.</h1>
-          <p className="lede">A Stellar contract can change code after you sign. CODEPIN checks the version you approved before the call runs.</p>
-          <div className="row starts"><a className="btn gold big" href="#/play">Try on Testnet</a><span className="trial-links"><a className="replay" href="#/live">Try V2 swap</a><a className="replay" href="#/review">Replay without a passkey</a></span></div>
+          <p className="lede">A Stellar contract can change code after you sign. V1 checks the router. V2 also checks the pool and net swap amounts.</p>
+          <div className="row starts"><a className="btn gold big" href="#/play">Try V1 on Testnet</a><span className="trial-links"><a className="replay" href="#/live">Try V2 swap</a><a className="replay" href="#/review">Replay without a passkey</a></span></div>
           <Toy scene={scene} active={act === 0} stop={() => { turn.current++; }} />
         </>)}
         {section(1, <>
@@ -80,17 +80,17 @@ export function Home() {
         </>)}
         {section(3, <>
           <h2>A pinned signature has to fit.</h2>
-          <p className="lede">CODEPIN puts the code's fingerprint into what you sign. On any other code the call is refused before it starts, and your tokens stay where they are.</p>
+          <p className="lede">V1 Route Guard checks the router’s fingerprint against your signed approval. A mismatch stops the call before the router runs.</p>
           <p className="proof">Separate pinned approval · <a href={`${EXPLORER}/tx/${TREASURY.pinned}`} target="_blank" rel="noreferrer">refused, no swap tokens moved</a></p>
         </>)}
         {section(4, <>
-          <h2>Now try to rob yourself.</h2>
-          <p className="lede">Sign a swap two ways with a passkey. Upgrade the router and compare the results.</p>
+          <h2>Try the router upgrade.</h2>
+          <p className="lede">Sign a V1 swap two ways with a passkey. Upgrade the router and compare the results on Testnet.</p>
           <div className="row">
             <a className="btn gold big" href="#/play">Start</a>
             <a className="replay" href={`${EVIDENCE_URL}#walkthrough`}>No passkey? Replay the treasury swap</a>
           </div>
-          <p className="fine">Only the direct call is checked. Deposits stay at risk. Testnet only, unaudited.</p>
+          <p className="fine">V1 checks the direct target. V2 checks selected contracts and net balance changes. Neither protects deposits. Testnet only, unaudited.</p>
         </>)}
       </main>
     </div>
@@ -116,7 +116,7 @@ function Toy({ scene, active, stop }: { scene: BlockScene | null; active: boolea
   return (
     <div className="toy">
       <div className="row"><button className="btn" onClick={swap} disabled={busy}>{swapped ? "Put the code back" : "Replace the code"}</button><button className="btn" onClick={() => void press()} disabled={busy}>Press the key</button></div>
-      <p role="status" className={said}>{said === "fits" ? "It fits. The call runs." : said === "jams" ? "It doesn't fit. The call is refused." : swapped ? "Same address, different code. Will the key still fit?" : "The block is a contract's code. The yellow key is your approval."}</p>
+      <p role="status" className={said}>{said === "fits" ? "It fits. The call runs." : said === "jams" ? "It doesn't fit. The call is refused." : swapped ? "Same address, different code. Will the key still fit?" : "Local preview. The block represents code and the key represents approval."}</p>
     </div>
   );
 }

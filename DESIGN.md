@@ -2,6 +2,12 @@
 
 For anyone changing the web app in `app/`. Tokens and components live in `app/src/ui/style.css`; the 3D scene in `app/src/scene/scene.ts`.
 
+## Product surfaces
+
+The home and V1 play screens use the hash block described below. The [app review](app/src/screens/Review.tsx) pairs recorded Testnet receipts with independent local host examples. Label the source of each outcome. A replay confirmation never signs. The [live V2 trial](app/src/screens/LiveSwap.tsx) names the selected versions, holders and net limits before passkey approval. Keep the quote separate from the signed minimum and require explicit review of a replacement.
+
+The static [V1 walkthrough](sdk/playground/recorded.html) and [V2 receipts](docs/pages-v2/review.html) must remain readable without JavaScript. The interactive V2 limits calculator only changes local numbers. Use the same logo and typography across both versions. Keep full hashes available alongside abbreviated labels.
+
 ## The idea
 
 A contract's code hash has 64 hex digits. The app draws them as 64 columns in an 8 × 8 block, each as tall as its digit. An approval is a **key**: the mould of one hash. On the same code every pin lands at once and the key sits flush. On other code it stops on the first column that is too tall.
@@ -60,7 +66,7 @@ Host Grotesk for text, Commit Mono for hashes, addresses and argument names. Bot
 ## Components
 
 - **Button** (`.btn`): has a 4–6 px solid side and goes down when pressed. `gold` is the main action, one per screen. `red` harms you (replace the code, send to changed code, revoke). `ink` is neutral but important. `text` is for ways out.
-- **Badge**: a short status in words. Yellow when something waits for you, red for changed code, ink for settled and safe, grey for the rest.
+- **Badge**: a short status in words. Yellow when something waits for you, red for changed code, ink for completed actions, grey for the rest.
 - **Print** (`Print.tsx`): the block seen from above, for lists. Square size is the digit's value.
 - **Code card** (`Code` in `parts.tsx`): the print, a title and all 64 digits with a copy button. Two of them side by side are the comparison. When they differ, the pair shakes once.
 - **Rows** (`.item`): prints, what it is, how it was signed, status. The whole row is the link.

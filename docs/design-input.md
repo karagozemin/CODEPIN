@@ -65,7 +65,7 @@ Earlier public evidence of the need: he opened [stellar-protocol discussion #159
 
 **Changed:** The threat model is framed around this split. CODEPIN matters when the signer does not control the target's upgrades: a third-party router or vault, or the owner of a CAP-85 reference.
 
-**Evidence:** [ARCHITECTURE.md, section 1](../ARCHITECTURE.md#when-it-matters-who-controls-the-upgrade), and the README's [Who it's for](../README.md#who-its-for). A changed CAP-85 reference: G8.
+**Evidence:** [ARCHITECTURE.md, section 1](../ARCHITECTURE.md#when-it-matters-who-controls-the-upgrade), and the README's [Who benefits](../README.md#who-benefits). A changed CAP-85 reference: G8.
 
 ## Özgün Özerk, OpenZeppelin
 

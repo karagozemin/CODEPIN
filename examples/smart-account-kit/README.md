@@ -1,4 +1,6 @@
-# CODEPIN with smart-account-kit (testnet)
+# CODEPIN V1 with Smart Account Kit
+
+**Stellar Testnet only · Unaudited.** The Node example below sends transactions. For V2, see the [browser passkey flow](../../app/src/screens/LiveSwap.tsx) and [recorded Testnet trials](../../docs/review/testnet.md). Those use SwapGuard with selected dependencies and net limits. The V1 Session Pin policy remains separate.
 
 A small example of CODEPIN used from a wallet built on [`smart-account-kit`](https://github.com/stellar/smart-account-kit) (npm `smart-account-kit`, pinned to **0.11.1**). One script, [`run.ts`](run.ts):
 
@@ -42,9 +44,9 @@ It needs testnet access and friendbot. Recorded runs: [`docs/evidence/smart-acco
 
 Before it signs, the kit reads the smart account's current Wasm hash and refuses to sign if that hash isn't in its `acceptedWasmHashes` list (`WalletCodeNotAcceptedError`) or has no known authorization digest scheme (`AuthDigestSchemeError`); see `resolveAuthDigestScheme` in the package's `dist/kit/auth-digest-scheme.js`, 0.11.1. So a wallet built on the kit won't sign for account code it can't map.
 
-CODEPIN applies the same idea to the **target** of the call: the code the signature is for is named by hash, and anything else is refused. Two differences:
+The Kit and CODEPIN check different contracts.
 - the kit checks the wallet's own code, off-chain, when it signs;
-- CODEPIN's check runs on-chain, before the target is called, so it also covers what changes between signing and execution (the guard for one-off signatures, the pin for session keys).
+- Route Guard checks the signed target hash immediately before dispatch. Session Pin reads an allowlist during authorization of `execute`. A later policy can still change the target. The session key chooses arguments and may have other permissions, including a direct token transfer.
 
 ## Versions
 
