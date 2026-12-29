@@ -4,7 +4,7 @@ import { friendbot, invokeOp } from "@codepin/net";
 import { relayDecision } from "@codepin/decision";
 import { reviewPoolReplacement } from "@codepin/swap";
 import { bytes, control, createRoute, inspect, snapshot } from "../../../sdk/validation/route";
-import d from "../../../deployments/testnet-experiment.json";
+import d from "../../../deployments/testnet-v2-attested.json";
 import { codeOf, net, ops } from "../lib/chain";
 import { EXPLORER, GUARD } from "../lib/config";
 import { getState } from "../lib/store";
@@ -106,6 +106,7 @@ export default function LiveSwap() {
     status("Preparing…");
     try {
       if (!trial) {
+        if ((await net.server.getNetwork()).passphrase !== net.passphrase) throw Error("Unexpected Testnet RPC");
         status("Funding disposable Testnet keys…");
         await fundPayer();
         if (!getState().account) {
@@ -166,7 +167,7 @@ export default function LiveSwap() {
         </a>
       </header>
       <h1>One swap. Two approvals.</h1>
-      <div className="kicker">V2 experiment · Stellar Testnet · Deployed from local builds</div>
+      <div className="kicker">V2 experiment · Stellar Testnet · CI-attested SwapGuard</div>
       <div className="sheet">
         <section className="terms">
           <h2>{headings[step]}</h2>
