@@ -4,6 +4,7 @@ import { Home } from "./screens/Home";
 import { useRoute } from "./ui/route";
 
 // The entry page loads without the Stellar SDK.
+const Fleet = lazy(() => import("./screens/Fleet"));
 const LiveSwap = lazy(() => import("./screens/LiveSwap"));
 const Review = lazy(() => import("./screens/Review"));
 const Play = lazy(() => import("./screens/Play").then((m) => ({ default: m.Play })));
@@ -14,9 +15,9 @@ export function App() {
   const wallet = ["approvals", "contracts", "session-keys"].includes(page);
   return (
     <>
-      {!wallet && page !== "review" && page !== "live" && <Stage />}
+      {!wallet && page !== "fleet" && page !== "review" && page !== "live" && <Stage />}
       <Suspense fallback={<div className="loading" role="status"><span className="sr">Loading</span></div>}>
-        {page === "live" ? <LiveSwap /> : page === "review" ? <Review id={rest[0] ?? "before"} /> : wallet ? <Wallet page={page} rest={rest} /> : page === "play" ? <Play /> : <Home />}
+        {page === "fleet" ? <Fleet /> : page === "live" ? <LiveSwap /> : page === "review" ? <Review id={rest[0] ?? "before"} /> : wallet ? <Wallet page={page} rest={rest} /> : page === "play" ? <Play /> : <Home />}
       </Suspense>
     </>
   );

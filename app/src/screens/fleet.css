@@ -1,0 +1,36 @@
+.fleet header { flex-wrap:wrap; gap:14px }
+.fleet header + p { margin-top:36px }
+.review.fleet h1 { font-size:clamp(34px,4.3vw,60px); line-height:1.05; margin:12px 0 }
+.fleet nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:25px 0 8px }
+.fleet nav button { border:0; cursor:pointer; padding:14px 4px; font-weight:650; border-radius:12px; color:var(--ink); background:#dde2e5 }
+.fleet nav [aria-pressed=true] { background:var(--gold) }
+.fleet-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:8px }
+.fleet-map,.fleet-story { border-radius:18px; padding:clamp(14px,3vw,32px); background:white; min-width:0 }
+.fleet-line { display:flex; gap:6px; justify-content:space-between; align-items:center; padding:7px 10px; flex-wrap:wrap }
+.fleet .spine { font-weight:650; background:#f1f3f4; border-radius:10px }
+.fleet .branch { border-left:2px solid #a3adb5; margin-left:16px; font:500 15px/1.5 var(--mono) }
+.fleet .selected { background:var(--gold-soft); border-color:#956606; font-weight:700 }
+.fleet .control { border:2px dashed #a3adb5; margin:12px 0; border-radius:10px }
+.fleet-story { background:#151b20; color:#fff }
+.fleet-story .kicker,.fleet-story a,.fleet-story .ref { color:#ffda6e }
+.fleet-story p { margin:14px 0 }
+.fleet-story .btn { display:flex; margin-top:18px; color:#151b20 }
+.fleet details summary { cursor:pointer; font-weight:650 }
+.fleet button:focus-visible,.fleet a:focus-visible { outline:3px solid #388cea; outline-offset:2px }
+@media(max-width:760px) {
+  .fleet-grid { grid-template-columns:1fr }
+  .fleet-story { grid-row:1 }
+  .fleet nav { grid-template-columns:repeat(2,1fr) }
+  .fleet .branch { font-size:13px; margin-left:4px }
+  .fleet header { font-size:14px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .fleet * { transition:none!important; animation:none!important }
+}
+.review.fleet header>a:nth-child(2) { display:inline-flex }
+@media(max-width:760px) {
+  .review.fleet header + p { margin-top:22px }
+  .review.fleet h1 { max-width:100% }
+  .fleet nav { margin-top:16px }
+  .fleet-story p { margin:9px 0 }
+}
