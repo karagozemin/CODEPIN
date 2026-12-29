@@ -38,15 +38,21 @@ let version = 0;
 const changed = () => { version++; listeners.forEach((f) => f()); };
 const POLL_MS = 8000;
 
+const pending = new Map<string, symbol>();
 export async function refreshCodes(ids: Iterable<string> = watchers.keys()) {
-  try {
-    const list = [...new Set(ids)];
-    const got = await Promise.all(list.map(codeOf));
-    list.forEach((id, i) => codes.set(id, got[i]));
-    failed = false;
-  } catch {
-    failed = true;
-  }
+  const token = Symbol();
+  await Promise.all([...new Set(ids)].map(async id => {
+    pending.set(id, token);
+    try {
+      const value = await codeOf(id);
+      if (pending.get(id) === token) codes.set(id, value);
+    } catch {
+      if (pending.get(id) === token) codes.delete(id);
+    } finally {
+      if (pending.get(id) === token) pending.delete(id);
+    }
+  }));
+  failed = [...watchers.keys()].some(id => !codes.has(id));
   changed();
 }
 

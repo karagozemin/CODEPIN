@@ -1,6 +1,7 @@
 /** Contract lookup: current code, build attestation (SEP-55) and recent code changes. */
 import { Address, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { executableOf } from "@codepin/chain";
+import { observeCodes, type Identity } from "@codepin/executable";
+import { hash } from "@stellar/stellar-sdk";
 import { attestationFor } from "@codepin/attestation";
 import published from "../../../deployments/testnet.json";
 import { RPC_URL } from "./config";
@@ -10,7 +11,8 @@ import { readFunctions, readMeta, type FnInfo } from "./wasm";
 
 export interface ContractInfo {
   id: string;
-  /** null: a Stellar asset contract, whose code is part of the network. */
+  identity: Identity;
+  ledger: number;
   wasm: string | null;
   functions: FnInfo[];
   meta: Record<string, string>;
@@ -19,12 +21,16 @@ export interface ContractInfo {
 export const isContractId = (s: string) => StrKey.isValidContract(s);
 
 export async function lookup(id: string): Promise<ContractInfo> {
-  const ex = await executableOf(net, id);
-  if (ex === null) throw new AppError("Contract not found", "No contract with this ID is live on testnet. It may be archived, on another network, or lost in a testnet reset.");
-  if (!ex.startsWith("wasm:")) return { id, wasm: null, functions: [], meta: {} };
-  const wasm = ex.slice(5);
-  const bytes = await net.server.getContractWasmByHash(Buffer.from(wasm, "hex"));
-  return { id, wasm, functions: readFunctions(bytes), meta: readMeta(bytes) };
+  const { ledger, codes: [identity] } = await observeCodes(net.server, [id]);
+  if (identity.kind === "missing") throw new AppError("Contract not found", "Missing or archived on Testnet.");
+  if (identity.kind === "unsupported") throw new AppError("Unsupported executable", "This SDK cannot identify the code.");
+  if (identity.kind === "asset") return { id, ledger, identity, wasm: null, functions: [], meta: {} };
+  if (!("hash" in identity)) throw new AppError("Unresolved executable", "The instance or shared tag could not be read. Try again.");
+  const wasm = identity.hash;
+  const bytes = await net.server.getContractWasmByHash(Buffer.from(wasm, "hex")).catch(() => null);
+  if (!bytes) return { id, ledger, identity, wasm, functions: [], meta: {} };
+  if (Buffer.from(hash(Buffer.from(bytes))).toString("hex") !== wasm) throw Error("Wasm digest mismatch");
+  return { id, ledger, identity, wasm, functions: readFunctions(bytes), meta: readMeta(bytes) };
 }
 
 // ------------------------------------------------------------------ attestation

@@ -1,3 +1,4 @@
+import { resolveCode } from "./executable.js";
 import { Address, rpc, type Transaction, type xdr } from "@stellar/stellar-sdk";
 import { preflight } from "./net.js";
 import { swapRoute, swapV2, type SwapTerms, type VersionPin } from "./swap.js";
@@ -26,23 +27,10 @@ export async function resolveInstances(
     unresolved: string[] = [];
   await Promise.all(
     ids.map(async (address) => {
-      try {
-        const ex = (await server.getContractInstance(address)).executable;
-        if (ex.type === "contractExecutableStellarAsset") {
-          observed.push({ address, code: "sac", shared: false });
-          return;
-        }
-        const shared = ex.type === "contractExecutableExternalRef";
-        const hash = shared
-          ? await server.getExternalRefWasmHash(ex.externalRef)
-          : ex.type === "contractExecutableWasm"
-            ? ex.value.value
-            : undefined;
-        if (hash?.length !== 32) throw new Error("Missing executable");
-        observed.push({ address, code: Buffer.from(hash).toString("hex"), shared });
-      } catch {
-        unresolved.push(address);
-      }
+      const ex = await resolveCode(server, address);
+      if (ex.kind === "asset") observed.push({ address, code: "sac", shared: false });
+      else if ("hash" in ex) observed.push({ address, code: ex.hash, shared: ex.kind === "shared" });
+      else unresolved.push(address);
     }),
   );
   observed.sort((a, b) => ids.indexOf(a.address) - ids.indexOf(b.address));

@@ -1,3 +1,4 @@
+import { observeCodes } from "../src/executable.js";
 // Controlled Testnet fixtures only. Never use these unrestricted contracts with real assets.
 import { Address, Networks, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { executableOf } from "../src/chain.js";
@@ -52,15 +53,18 @@ export async function snapshot(ops: Ops, t: SwapTerms) {
   const { net, payer } = ops;
   const balance = async (id: string, holder: string) =>
     String(scValToNative(await net.read(payer, id, "balance", [addr(holder)])));
-  const [input, output, poolInput, poolOutput, router, pool, quote] = await Promise.all([
+  const [input, output, poolInput, poolOutput, observation, quote] = await Promise.all([
     balance(t.input, t.owner),
     balance(t.output, t.receiver),
     balance(t.input, t.pool),
     balance(t.output, t.pool),
-    executableOf(net, t.router),
-    executableOf(net, t.pool),
+    observeCodes(net.server, [t.router, t.pool]),
     net.read(payer, t.pool, "quote"),
   ]);
+  const [router, pool] = observation.codes.map(c => {
+    if (!("hash" in c)) throw Error("Route executable unavailable");
+    return "wasm:" + c.hash;
+  });
   return { input, output, poolInput, poolOutput, router, pool, quote: String(scValToNative(quote)) };
 }
 

@@ -226,3 +226,43 @@ test("pool replacement preserves the reviewed tree, display and submission argum
   ])
     assert.throws(() => reviewPoolReplacement(old, changed, t, code));
 });
+
+import { observeCodes, resolveCode } from "../src/executable.js";
+test("ledger-only identities distinguish unavailable, missing, malformed and non-Wasm", async () => {
+  const read = async (ex: unknown, hash?: unknown) => resolveCode({
+    getContractInstance: async () => {
+      if (ex === null) throw { code: 404, message: "Could not obtain contract instance from server" };
+      if (!ex) throw Error("offline");
+      return { executable: ex };
+    },
+    getExternalRefWasmHash: async () => hash,
+  } as unknown as rpc.Server, t.pool);
+  assert.equal((await read(null)).kind, "missing");
+  assert.equal((await read(undefined)).kind, "unresolved");
+  assert.equal((await read({ type: "future" })).kind, "unsupported");
+  assert.equal((await read(xdr.ContractExecutable.contractExecutableStellarAsset())).kind, "asset");
+  const type = "contractExecutableExternalRef";
+  for (const externalRef of [ref, {}, { executableOwner: ref.executableOwner }, { tag: "x" }]) {
+    assert.equal((await read({ type, externalRef })).kind, "unresolved");
+  }
+  for (const h of [Buffer.alloc(31), "a".repeat(32), Buffer.alloc(33)]) {
+    assert.equal((await read({ type, externalRef: ref }, h)).kind, "unresolved");
+    assert.equal((await read({ type: "contractExecutableWasm", value: { value: h } })).kind, "unresolved");
+  }
+});
+test("tag identity, stable observations, movement and bounded ledger retries", async () => {
+  let ledger = 1, n = 0;
+  const reader = { ...server, getLatestLedger: async () => ({ sequence: ++n === 1 ? 49 : 50 }),
+    getExternalRefWasmHash: async () => Buffer.alloc(32, ledger) } as unknown as rpc.Server;
+  const read = () => observeCodes(reader, [t.pool, t.router]);
+  const first = await read();
+  assert.equal(n, 4);
+  assert.equal(first.codes[1].kind, "direct");
+  assert.deepEqual(first.codes[0], { kind: "shared", owner: t.router, tag: "pool", hash: "01".repeat(32) });
+  assert.deepEqual(await read(), first);
+  ledger++;
+  assert.deepEqual((await read()).codes[0], { ...first.codes[0], hash: "02".repeat(32) });
+  await assert.rejects(observeCodes({ ...reader, getLatestLedger: async () => ({ sequence: ++n }) } as rpc.Server, [t.pool]), /Unstable/);
+  await assert.rejects(observeCodes({ ...reader, getContractInstance: () => server.getContractInstance(t.pool),
+    getExternalRefWasmHash: async () => Buffer.alloc(32, ++ledger) } as unknown as rpc.Server, [t.pool, t.router]), /Mixed/);
+});

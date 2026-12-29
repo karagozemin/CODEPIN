@@ -47,21 +47,28 @@ function ContractView({ id }: { id: string }) {
   // Look up again when the watched code changes while the page is open.
   const info = useLoad(`${id}:${code(id) ?? ""}`, () => lookup(id));
   const c = info.data;
-  if (info.problem && !c) return <ProblemNotice problem={info.problem} retry={info.problem.title === "Contract not found" ? undefined : info.reload} />;
-  if (!c) return <section className="card"><Skeleton label="Reading the contract from testnet" rows={4} /></section>;
+  if (info.problem) return <ProblemNotice problem={info.problem} retry={info.problem.title === "Contract not found" ? undefined : info.reload} />;
+  if (!c || info.loading) return <section className="card"><Skeleton label="Reading the contract from testnet" rows={4} /></section>;
   const pinned = s.versions.find((v) => v.contract === id), changed = !!pinned && pinned.wasm !== c.wasm;
   return (
     <section className="card contract" aria-labelledby="c-title">
       <header><h2 id="c-title">{nameOf(s, id) ?? (id === PIN.id ? "CODEPIN pin" : "Contract")}</h2><Address id={id} /></header>
-      {!c.wasm ? <p>No direct Wasm hash is available. A Stellar asset contract uses built-in code. This view cannot resolve shared executable references.</p> : <>
+      <p>Testnet ledger {c.ledger} · {c.identity.kind === "shared" ? "Shared ExternalRef" : c.wasm ? "Direct Wasm" : "Stellar Asset Contract"}</p>
+      {c.identity.kind === "shared" && <div>
+        <p>Reference owner <Address id={c.identity.owner} full /></p>
+        <p>Tag <code>{JSON.stringify(c.identity.tag)}</code> · The owner contract publishes this hash. Its administrator is unknown from this lookup.</p>
+        <p>Instance events do not track tag updates. <a href="#/fleet">Explore the fleet</a></p>
+      </div>}
+      <Button kind="text" onClick={info.reload}>Check again</Button>
+      {!c.wasm ? <p>Built-in Stellar asset code.</p> : <>
         {changed && <div className="say bad" role="alert"><strong>Code changed since approval</strong><p>You pinned this contract on {utc(pinned.approvedAt)}. It runs different code now. Route Guard refuses this version. Updating a local pin does not revoke old signatures.</p></div>}
-        <div className="codes">{changed && <Code title="The code you pinned" hash={pinned.wasm} tone="gold" />}<Code title={changed ? "Running now" : "Its code"} hash={c.wasm} tone={changed ? "red" : pinned ? "gold" : "ink"}>{pinned && !changed && <Badge tone="ok">Pinned</Badge>}</Code></div>
+        <div className="codes">{changed && <Code title="The code you pinned" hash={pinned.wasm} tone="gold" />}<Code title={c.identity.kind === "shared" ? "Resolved Wasm" : changed ? "Running now" : "Its code"} hash={c.wasm} tone={changed ? "red" : pinned ? "gold" : "ink"}>{pinned && !changed && <Badge tone="ok">Pinned</Badge>}</Code></div>
         <div className="row">
           {(!pinned || changed) && <Button kind={changed ? "" : "gold"} className={changed ? "" : "big"} onClick={() => approve({ contract: id, wasm: c.wasm!, approvedAt: new Date().toISOString() })}>{changed ? "Pin the new code" : "Pin this code"}</Button>}
           {pinned && !changed && s.account && <a className="btn gold" href="#/approvals/new">New approval</a>}
           {pinned && <Button kind="text" onClick={() => unapprove(id)}>Unpin</Button>}
         </div>
-        <dl><AttestationRow c={c} /><History id={id} codeKey={c.wasm} pinned={pinned?.wasm} /></dl>
+        <dl><AttestationRow key={c.wasm} c={c} /><History id={id} codeKey={c.wasm} pinned={pinned?.wasm} /></dl>
         {c.functions.length > 0 && <More title={`${c.functions.length} ${c.functions.length === 1 ? "function" : "functions"}`}><p className="mono fns">{c.functions.map((f) => <span key={f.name}>{f.name}</span>)}</p></More>}
       </>}
     </section>
@@ -85,7 +92,7 @@ function History({ id, codeKey, pinned }: { id: string; codeKey: string; pinned?
   const h = useLoad(`${id}:${codeKey}`, () => codeHistory(id));
   const tone = (hash: string) => (!pinned ? "ink" : hash === pinned ? "gold" : "red");
   return (
-    <Row k="Code changes">
+    <Row k="Instance changes">
       {h.problem ? <ProblemNotice problem={h.problem} retry={h.reload} /> : !h.data ? <span className="muted">Reading the last 7 days</span> : <>
         {h.data.changes.length ? <ol className="changes">{h.data.changes.map((x) => <li key={x.tx + x.to}><Print hash={x.from} size={34} tone={tone(x.from)} /><Print hash={x.to} size={34} tone={tone(x.to)} /><span>{x.to === pinned ? "Back to the code you pinned," : "Replaced"} {utc(x.at)} <small>by <Hash hash={x.to} /></small></span><Tx hash={x.tx} /></li>)}</ol> : <>None since {utc(h.data.since)}.</>}
         <small>The testnet RPC server keeps about 7 days of events. Earlier changes aren't shown.</small></>}

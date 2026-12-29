@@ -2,7 +2,7 @@
 import { Address, Keypair, scValToNative } from "@stellar/stellar-sdk";
 import { Net } from "@codepin/net";
 import { Ops } from "@codepin/ops";
-import { executableOf } from "@codepin/chain";
+import { observeCodes } from "@codepin/executable";
 import { PASSPHRASE, RPC_URL } from "./config";
 import { AppError, explain, type Problem } from "./errors";
 import { getState, setState } from "./store";
@@ -19,8 +19,9 @@ export const ops = () => new Ops(net, payer());
 
 /** Current Wasm hash; null when the contract is missing or is a Stellar asset. */
 export async function codeOf(contract: string): Promise<string | null> {
-  const ex = await executableOf(net, contract);
-  return ex?.startsWith("wasm:") ? ex.slice(5) : null;
+  const { codes: [ex] } = await observeCodes(net.server, [contract]);
+  if (ex.kind === "unresolved" || ex.kind === "unsupported") throw Error("Cannot resolve executable");
+  return "hash" in ex ? ex.hash : null;
 }
 
 export async function token(id: string): Promise<{ symbol: string; decimals: number }> {
