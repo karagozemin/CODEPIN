@@ -28,7 +28,7 @@ The [2-of-3 swap](https://stellar.expert/explorer/testnet/tx/c4e8380ecc3869fb300
 
 ## Optional live trial · sends transactions
 
-Use a clean browser profile on the [hosted app](https://codepin-app.vercel.app/#/live) or serve it locally with Node 22.12 or newer. The [experiment manifest](../../deployments/testnet-experiment.json) points to a temporary Testnet deployment. Its Wasm came from two matching local builds. Later matching CI builds cannot change that origin. Never fund the fixtures with anything valuable. Anyone can change the original pool or call its payout function.
+Use a clean browser profile on the [hosted app](https://codepin-app.vercel.app/#/live) or serve it locally with Node 22.12 or newer. The live trial now uses the [attested guard](../../deployments/testnet-v2-attested.json) and has [separate receipts](attested.json). The earlier [experiment manifest](../../deployments/testnet-experiment.json) points to a temporary Testnet deployment. Its Wasm came from two matching local builds. Later matching CI builds cannot change that origin. Never fund the fixtures with anything valuable. Anyone can change the original pool or call its payout function.
 
 ### Try the wallet
 

@@ -83,7 +83,7 @@ Confirm that `request.transfers` names the **vendor** as `to` and uses the invoi
 
 ## V2 from source
 
-`reviewPoolReplacement`, `relayDecision`, `discoverSwap`, `swapRoute`, `selectSwap`, `swapV2`, `decodeSwap` and `compareSwap` are **local source exports**, absent from the published 0.1.1 API. Run `npm ci && npm run build` inside `sdk/` and import from `./dist/index.js` there. The source manifest still says 0.1.1. [Typed proposal example](review/example.ts) and [real signed local entries](../docs/review/swaps.json) illustrate the source API. A V2 client must know the new trusted guard address independently. Check the [V2 manifest](../deployments/testnet-experiment.json) and current executable. This deployment used matching local builds. The [V1 attested artifacts](../deployments/testnet.json) have separate addresses.
+`reviewPoolReplacement`, `relayDecision`, `discoverSwap`, `swapRoute`, `selectSwap`, `swapV2`, `decodeSwap` and `compareSwap` are **local source exports**, absent from the published 0.1.1 API. Run `npm ci && npm run build` inside `sdk/` and import from `./dist/index.js` there. The source manifest still says 0.1.1. [Typed proposal example](review/example.ts) and [real signed local entries](../docs/review/swaps.json) illustrate the source API. A V2 client must know the new trusted guard address independently. Check the [attested V2 manifest](../deployments/testnet-v2-attested.json) and current direct executable. The [original replay](../deployments/testnet-experiment.json) used matching local builds. The [V1 attested artifacts](../deployments/testnet.json) have separate addresses.
 
 1. Build the unsigned route. Display the selected account, receiver, exact terms and network. Simulate using `propose` in the example.
 2. Display the observed versions, unresolved addresses and authorization contexts separately. Let the owner select the exact versions they reviewed. Pass those pairs to `draft`. Do not preselect an unresolved dependency, adjust limits to a simulation or retry through a different path.
@@ -116,3 +116,21 @@ A rejected preparation costs no submission fee. A failed ledger transaction can 
 ## License
 
 MIT
+
+## Consumer dependency check
+
+The published 0.1.1 release and a source tarball both depend on Stellar SDK 17.4.0. Its exact Axios 1.20.0 dependency is covered by [issue #1](https://github.com/karagozemin/CODEPIN/issues/1). [npm overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) apply only at the installation root. The repository uses this scoped option. Evaluate it in the consuming application and regenerate its lock with npm.
+
+```json
+{
+  "overrides": {
+    "@stellar/stellar-sdk": { "axios": "1.23.0" }
+  }
+}
+```
+
+Run `npm install --package-lock-only`, `npm ci`, `npm ls axios --all`, `npm explain axios` and `npm audit --omit=dev --json`. Retest transport and signing paths. [Consumer comparison](../docs/test-log.md#production-trees-after-the-scoped-override). Removing this workaround requires a compatible upstream dependency, a tested SDK release and a clean downstream install.
+
+## Shared code from repository source
+
+`observeCodes(server, ids)` returns a ledger and identities in request order. Narrow on `kind` before reading `hash`. Shared instances also carry `owner` and `tag`. Treat unsupported, missing, unstable or unresolved reads as unavailable. For guard deployment trust require `executableOf(net, id) === "wasm:" + expected`. A shared reference with matching bytes cannot satisfy this direct check. See the [fleet guide](../docs/fleet.md).

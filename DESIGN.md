@@ -8,6 +8,8 @@ The home and V1 play screens use the hash block described below. The [app review
 
 The static [V1 walkthrough](sdk/playground/recorded.html) and [V2 receipts](docs/pages-v2/review.html) must remain readable without JavaScript. The interactive V2 limits calculator only changes local numbers. Use the same logo and typography across both versions. Keep full hashes available alongside abbreviated labels.
 
+The [fleet replay](app/src/screens/Fleet.tsx) holds addresses and the signed limits in place. Numbered buttons change recorded steps only. Keep pool 1 highlighted, label the direct control separately and show the code version in text. Preserve keyboard focus, the script-free [Pages version](sdk/playground/fleet-page.ts) and the distinction between live reads and receipts. An unavailable network must leave every replay step usable.
+
 ## The idea
 
 A contract's code hash has 64 hex digits. The app draws them as 64 columns in an 8 × 8 block, each as tall as its digit. An approval is a **key**: the mould of one hash. On the same code every pin lands at once and the key sits flush. On other code it stops on the first column that is too tall.

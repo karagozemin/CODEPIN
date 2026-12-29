@@ -7,7 +7,13 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
-**[Watch the full demo · 2:55](https://youtu.be/YKqmNi6ZocY)** · [Open the app](https://codepin-app.vercel.app/) · [Replay without a wallet](https://codepin-app.vercel.app/#/review) · [Integrate](#use-it-in-your-app) · [Receipts](#follow-the-receipts)
+## One update. Five unchanged addresses.
+
+**[Replay the five pools](https://codepin-app.vercel.app/#/fleet)** · [No JavaScript](https://karagozemin.github.io/CODEPIN/fleet/) · [Verify the evidence](docs/fleet.md)
+
+Which approval still works? Follow one signed swap through a shared executable change. Compare the direct control, the [held receipt](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) and the [replacement](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9). Recorded Testnet, no wallet. The video predates this feature.
+
+**[Watch the earlier demo · 2:55](https://youtu.be/YKqmNi6ZocY)** · [Open the app](https://codepin-app.vercel.app/) · [Replay without a wallet](https://codepin-app.vercel.app/#/review) · [Integrate](#use-it-in-your-app) · [Receipts](#follow-the-receipts)
 
 A treasury signs a swap. Before the second signer or relayer acts, someone upgrades the router at the same address. The ordinary Soroban approval names the address, function and arguments. The new code can still use that approval, even if it ignores the minimum payout.
 
@@ -81,7 +87,7 @@ Open [local review](http://localhost:5175/#/review) for recorded receipts and se
 ## Use it in your app
 
 - **V1** · `npm install codepin-sdk@0.1.1`. Start with the [Testnet quickstart](sdk/README.md#quickstart) or [Smart Account Kit example](examples/smart-account-kit). Both send transactions.
-- **V2** · `cd sdk && npm ci && npm run build`. [Discover the route](sdk/review/example.ts), select reviewed versions, then [build the swap tree](sdk/README.md#v2-from-source). Verify the [experimental guard](deployments/testnet-experiment.json) separately.
+- **V2** · `cd sdk && npm ci && npm run build`. [Discover the route](sdk/review/example.ts), select reviewed versions, then [build the swap tree](sdk/README.md#v2-from-source). Verify the [direct CI-attested guard](deployments/testnet-v2-attested.json) separately.
 
 ### Sign a V1 swap
 
@@ -107,12 +113,14 @@ Pass `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [S
 
 | Command | Scope |
 |---|---|
+| `make fleet` · `make verify-fleet` · `make verify-fleet-live` | Open the replay, check the archive or compare it with read-only RPC. [Opt-in runner](docs/fleet.md#run-another-public-experiment). |
+| `make verify-attested` · `make verify-attested-checks` | Verify [SwapGuard provenance](docs/fleet.md#verify-swapguard-provenance) and recheck the separate wallet trials. |
 | `make review-json` · `make review-mcp` | Check recorded examples and run the local MCP client. |
 | `make verify-v2` · `make verify-v2-live` | Check the archive offline after installation, then compare it with Testnet using read-only requests. |
 | `make verify-onchain` | Recheck the [V1 evidence set](docs/verification.md#what-verify-onchaints-checks). |
 | `make test` | Run local Rust, SDK and app tests, type checks and both guard import checks. [Prerequisites](docs/development.md#prerequisites). |
 
-[V1 deployments](docs/verification.md#verify-the-deployed-contracts) use CI-built, attested Wasm. The V2 experiment used matching local builds. [Build provenance](ARCHITECTURE.md#8-build-provenance) · [Review guide](docs/review/README.md) · [Related work](docs/related-work.md)
+[V1 deployments](docs/verification.md#verify-the-deployed-contracts) use CI-built, attested Wasm. The [live V2 trial](https://codepin-app.vercel.app/#/live) uses a [separate attested deployment](deployments/testnet-v2-attested.json). The earlier V2 replay retains its [local-build record](deployments/testnet-experiment.json). [Build provenance](ARCHITECTURE.md#8-build-provenance) · [Review guide](docs/review/README.md) · [Related work](docs/related-work.md)
 
 <a id="why-codepin"></a>
 <a id="what-is-codepin"></a>
@@ -131,6 +139,16 @@ Pass `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [S
 - **Every use of a session key.** The key can choose a zero minimum output. Review conflicting rules and later policies. Revoke token rules along with the session rule.
 
 [Failure handling](ARCHITECTURE.md#failure-semantics) · [Invariants and tests](ARCHITECTURE.md#6-invariants) · [Security boundaries](ARCHITECTURE.md#7-known-limitations) · [Axios dependency review](docs/test-log.md#production-dependency-review) · [Tracking issue](https://github.com/karagozemin/CODEPIN/issues/1)
+
+## Fleet questions
+
+**Did one signature protect five pools?** The approval selected one pool, the router and two SACs. The five members illustrate the reach of one tag publication. The sixth, direct pool has a separate approval.
+
+**Why refuse a better quote?** Minimum credit and reviewed code are independent conditions. The signer accepted specific executable bytes. An unexpired signature can remain usable if those bytes return.
+
+**Can I verify it after a reset?** [Archived XDR](docs/review/fleet.json) supports offline signature and consistency checks. Historical inclusion requires independent ledger evidence. The inspector reports current observations only.
+
+**Does npm include these changes?** The published package remains V1. See the [consumer dependency check](sdk/README.md#consumer-dependency-check) before installing.
 
 ## Shaped by ecosystem feedback
 

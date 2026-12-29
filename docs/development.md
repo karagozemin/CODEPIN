@@ -2,6 +2,10 @@
 
 **Testnet only · Unaudited.** Both versions are on `main`. The app builds against repository source. The published `codepin-sdk@0.1.1` provides V1.
 
+## Fleet and release checks
+
+[Launch or verify the fleet](fleet.md) without a wallet. Build with `cd app && npm ci && npm run build && npx vite preview --port 4177`. From `sdk/` run `npm ci && npx tsx playground/build-site.ts ../target/site --check` and serve the result with `python3 -m http.server 4178 --directory ../target/site`. From `e2e/` run `npm ci && npm run fleet` with Chrome. The last two inspector checks need Testnet. Use `make verify-attested STELLAR=stellar` with CLI 30.0.1 and GitHub CLI for [the release build](fleet.md#verify-swapguard-provenance). Keep CLI 27.0.0 output separate for historical hashes and review costs.
+
 ## Prerequisites
 
 | Tool | Version | Why |

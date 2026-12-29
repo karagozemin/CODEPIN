@@ -8,7 +8,7 @@ An ordinary Soroban approval can survive a contract upgrade. CODEPIN lets an exi
 | [V1 Session Pin](#session-pin) | A rule with allowed targets, functions and Wasm hashes | During authorization of `account.execute`. Later policies can intervene. |
 | [V2 SwapGuard](#swapguard) | A swap route, selected dependencies, maximum net debit and minimum net credit | Checks around dispatch and two balance changes within the guard call. |
 
-The app and [SDK source](sdk/src/index.ts) on `main` include both versions. [npm 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1) covers V1. The [V1 contracts](deployments/testnet.json) came from attested CI artifacts. The [experimental V2 guard](deployments/testnet-experiment.json) came from matching local builds.
+The app and [SDK source](sdk/src/index.ts) on `main` include both versions. [npm 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1) covers V1. The [V1 contracts](deployments/testnet.json) came from attested CI artifacts. The [live V2 deployment](deployments/testnet-v2-attested.json) uses separately attested SwapGuard bytes. The [experimental V2 guard](deployments/testnet-experiment.json) came from matching local builds.
 
 [System diagram](#3-components-and-trust-boundaries) · [Signing and integration](#sdk-and-integration) · [Failures](#failure-semantics) · [Invariants](#6-invariants) · [Limits](#7-known-limitations) · [Verification](docs/verification.md) · [Glossary](docs/glossary.md)
 
@@ -38,6 +38,12 @@ The wallet signs a [Soroban authorization entry](https://developers.stellar.org/
 If signers also control upgrades, coordination may suffice. With a third-party router, the signer and upgrader can disagree about which release to use. Even a legitimate fix can invalidate a prior review. This distinction comes from the [design discussions](docs/design-input.md).
 
 [CAP-68](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0068.md) introduced `get_address_executable` in protocol 23. Under [CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md), protocol 28, another contract can manage an executable shared by many instances. A change can affect them without updating each instance. The host lookup behind `Address::executable()` returns the **resolved Wasm hash**. Local [G8 tests](tests/tests/b_guard_g.rs#L691-L784) cover the guard with unchanged, repointed and restored references, including changes earlier in the same transaction. A reference change that resolves to the same bytes passes this comparison.
+
+### Shared executables and the direct control
+
+The [resolver](sdk/src/executable.ts) asks the SDK for the instance executable. An ExternalRef preserves owner and exact tag alongside the resolved digest. Direct Wasm and SAC have distinct types. Missing, unsupported and unresolved entries cannot become pins. A batch brackets reads with equal ledger numbers, retries a crossing up to three times and rejects contradictory tag values. Discovery also compares its simulation ledger with the final ledger. Deployment checks use the raw instance kind. An ExternalRef resolving to a trusted hash cannot establish a direct deployment.
+
+The [inspector](app/src/screens/Contracts.tsx) reads metadata from digest-checked bytes. GitHub lookup is advisory until a signature is verified. A publisher contract's identity does not reveal its governance. Instance upgrade events omit shared tag changes. The [fleet](docs/fleet.md) compares two bounded observations and a publication record. Five references can move together, while the separately signed direct control retains H1. Only one shared member appears in the reviewed swap.
 
 ### Actors
 
@@ -436,7 +442,7 @@ Each row names the enforcement point, a condition for relying on it and a way to
 - **Code identity is a narrow property.** V1 leaves dependencies unchecked. V2 checks only the selected set at specific points. Neither version verifies storage, oracle data, protocol behavior or code safety. A restored hash can coexist with changed state. Signed authority limits what the entry grants on behalf of that signer. The target may have other authority of its own.
 - **Both guards change the immediate caller.** Contracts relying on direct invocation by the user's account may behave differently. Grant neither guard privileges, allowances or funds. A signer can skip it with another signature. The guard cannot repair a weak rule.
 - **Session authority is configuration-dependent.** Check alternate rules, later contexts and partial removal. A key can set zero minimum output or select another beneficiary if a function permits it. In [D8](tests/tests/d_pin.rs#L1773), the recipient guard sees the input sent to the router. A spending limit caps that input without protecting the output.
-- **Dependencies need review.** The [production dependency review](docs/test-log.md#production-dependency-review) and [issue #1](https://github.com/karagozemin/CODEPIN/issues/1) trace two advisory IDs through `@stellar/stellar-sdk@17.4.0` to `axios@1.20.0`. The observed default Node and browser paths used `feaxios`. That observation neither proves exploitability nor clears other transports. The invoice prototype applied its own Axios 1.23.0 override. CODEPIN's pins are unchanged and general override compatibility is unverified.
+- **Dependencies need review.** The [production dependency review](docs/test-log.md#production-dependency-review) and [issue #1](https://github.com/karagozemin/CODEPIN/issues/1) trace two advisory IDs through `@stellar/stellar-sdk@17.4.0` to `axios@1.20.0`. The observed default Node and browser paths used `feaxios`. That observation neither proves exploitability nor clears other transports. The invoice prototype applied its own Axios 1.23.0 override. Three maintained npm roots now override Axios only beneath the pinned Stellar SDK. The [consumer test](sdk/README.md#consumer-dependency-check) explains why downstream installs still need their own decision.
 
 ## 8. Build provenance
 
@@ -447,7 +453,9 @@ Each row names the enforcement point, a condition for relying on it and a way to
 3. **Deploy.** [`deploy-ci.ts`](sdk/scripts/deploy-ci.ts) requires matching provenance metadata for the requested run before deploying a Wasm. It trusts the GitHub response. Both V1 deployments trace to [run 49558804489](https://github.com/karagozemin/CODEPIN/actions/runs/49558804489), commit `8e435cc`. Later builds can attest the same bytes.
 4. **Reproduce.** [`make verify-build`](scripts/verify-build.sh) rebuilds both contracts with the exact metadata and compares local hashes with those returned by Testnet for the recorded IDs. This path depends on the checkout, toolchain and network view. [Verify the attestation signature](docs/verification.md#check-the-build-attestation) with `gh` as a separate provenance check. [SEP-58](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0058.md) describes reproducibility metadata. CODEPIN makes no compliance claim.
 
-**V2 provenance.** The [experiment manifest](deployments/testnet-experiment.json) records two matching local builds. [CI run 52340834025](https://github.com/karagozemin/CODEPIN/actions/runs/52340834025) subsequently built matching bytes with an [attestation](https://github.com/karagozemin/CODEPIN/attestations/87956573). This does not change which artifact was deployed. V1 deployment verification does not cover SwapGuard.
+**Current V2 deployment.** [The attestation gate](scripts/verify-swap-build.py) binds the CI archive and signed Wasm to the source, repository and actual workflow. [The Testnet deployer](sdk/validation/attested.ts) checks the passphrase and direct executable, reuses installed bytes and records the creation separately. See [verification](docs/fleet.md#verify-swapguard-provenance) and [fresh checks](docs/review/attested.json).
+
+**Historical V2 provenance.** The [experiment manifest](deployments/testnet-experiment.json) records two matching local builds. [CI run 52340834025](https://github.com/karagozemin/CODEPIN/actions/runs/52340834025) subsequently built matching bytes with an [attestation](https://github.com/karagozemin/CODEPIN/attestations/87956573). This does not change which artifact was deployed. V1 deployment verification does not cover SwapGuard.
 
 ### Reading historical evidence
 

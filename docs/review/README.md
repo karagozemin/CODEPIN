@@ -74,6 +74,6 @@ Use Chrome. The command above redirects screenshots away from [recorded examples
 
 ## Publication gates
 
-V1 and V2 are on `main`. On a push to main, CI builds the app and publishes both Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) remains V1. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
+V1 and V2 are on `main`. On a push to main, CI builds the app and publishes the V1, V2 and fleet Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) remains V1. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
 
-For a future attested V2 deployment, verify the exact CI artifact and revision, use a distinct deployment record, update trusted configuration and repeat the wallet trials. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.
+The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). The local `explain_record` tool also accepts `fleet` for the [new replay](../fleet.md). The historical client transcript predates this case. Hosted MCP support for the fleet is outside this release. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.

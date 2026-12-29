@@ -4655,3 +4655,56 @@ Chrome exercised the local app at 1440, 390 and 320 px, then 1024 px in a separa
 **Read-only Testnet and provenance.** The V1 verifier checked 30 outcomes on Horizon and used archived diagnostics for all 12 key traces. `make verify-v2-live` matched the offline summary byte for byte. CLI 30.0.1 rebuilds matched the V1 deployments and the experimental SwapGuard digest. A source-constrained attestation lookup initially returned a later build of identical bytes. Selecting the original bundles from the API and running `gh attestation verify` with `--bundle` and `--source-digest` verified both V1 files against run 49558804489 and the matching V2 build against run 52340834025. The experimental deployment still came from local builds.
 
 **External records.** Horizon returned matching transaction hashes, successful status, ledgers and fees for all 17 submitted attempts in the [Invoice 201 evidence](https://github.com/erdem-kocan/stellar-invoice-relay/blob/cc965d65b6ceddd4a22e4867a72b662b94d2b15a/docs/codepin-v2-evidence.json). Simulation and consent are reported by the relay. The hosted MCP client listed three tools and read the three public Testnet examples. Automated browser access encountered verification pages on npm and DoraHacks. The npm registry and 0.1.1 tarball were accessible. No live signing or submission tests ran.
+
+## Full Orbit release checks · 29 December 2026
+
+Isolated worktree from origin/main `45eb75c38b2459144ec5ed8ef67a443024f08290`. macOS arm64, Rust 1.95.0, wasm32v1-none, Node 24.22.2, npm 11.19.1. Baseline `make test` with CLI 27.0.0 passed 63 Rust, 68 SDK and 13 app tests, zero failed or skipped. Both guard import checks passed. All 16 historical hashes matched. `make reproduce-review` ran four host cases and matched the archived JSON. These are local checks.
+
+### Production trees after the scoped override
+
+On December 29, npm's manifest for both Stellar SDK 17.4.0 and latest 17.5.0 pinned Axios 1.20.0. GitHub lists [GHSA-6746-99mh-37fc](https://github.com/advisories/GHSA-6746-99mh-37fc) for 1.7.6 through versions below 1.21.0 and [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r) for 1.x below 1.22.0. Each affected root now overrides only Axios under the Stellar SDK, retaining the exact Stellar pin, Kit version and signing formats. npm regenerated the locks.
+
+Each row used `npm ci`, `npm ls axios --all`, `npm explain axios` and `npm audit --omit=dev --json`. Counts include dependents reported by npm.
+
+| Root | Initial Axios / findings | With root override / findings |
+|---|---|---|
+| sdk | 1.20.0 / 2 | 1.23.0 / 0 |
+| app | 1.20.0 / 4 | 1.23.0 / 0 |
+| examples/smart-account-kit | 1.20.0 / 4 | 1.23.0 / 0 |
+| e2e | absent / 0 | unchanged |
+| Clean npm 0.1.1 consumer | 1.20.0 / 3 | 1.23.0 / 0 |
+| Clean local npm pack consumer | 1.20.0 / 3 | 1.23.0 / 0 |
+
+Separate scratch projects installed the published version or the tarball, then repeated with the [consumer override](../sdk/README.md#consumer-dependency-check). The package imported and the CLI returned usage in each. The CLI uses a nonzero status for usage. Node RPC returned the Testnet passphrase in all four configurations. The Kit mutation check ran three cases. A clean audit cannot establish runtime reachability or clear untested transports. No package publication. [Issue #1](https://github.com/karagozemin/CODEPIN/issues/1) stays open.
+
+### Attested V2 release on Testnet
+
+[CI run 52514648660](https://github.com/karagozemin/CODEPIN/actions/runs/52514648660) had successful build and quality jobs. The ZIP and Wasm matched the [recorded SHA-256 values](../deployments/testnet-v2-attested.json). The exact run's GitHub signature verified with repository, workflow and source constraints. A separate CLI 30.0.1 build of the archived source with SEP-0055 metadata matched byte for byte.
+
+RPC reported the Testnet passphrase. The code was installed already. The [new direct guard](https://stellar.expert/explorer/testnet/tx/e7d410981a30b8cdabdd69689e0710940b49e7fc87ab36ce8e9526dc255fa985) was created at ledger 6504655. The direct instance and downloaded code matched. The old experiment remains bound to its original manifest.
+
+The [11 new projections](review/attested.json) retain results, selected operation changes, IDs and fees. RPC readback checked the invocation trees and token deltas. Exact bounds settled. A cap of 99, payout of 199, pool self-update and stale code produced #4206, #4207, #4205 and #4204 respectively with rollback. Explicit scripted review of the expected replacement hash preceded a 201 OUT settlement. Two of three signatures and limited session settlement succeeded. One signer (#3202) and a repeat session spend (#3221) stopped in simulation. Chrome 159 with a virtual authenticator completed five stages at four widths. Its signature counter advanced 1 → 2 → 3. The held transaction failed with #4204 and the separately approved replacement settled. The public projection omits credentials and envelopes. These records are separate from Invoice 201 and the earlier 16 receipts.
+
+### Fleet · public Testnet
+
+[Runner source](https://github.com/karagozemin/CODEPIN/commit/db7401ced955748e2553afa735bde0c310283b52) and [sanitized archive](review/fleet.json). The CLI 30.0.1 demo builds used the repository metadata. They were local fixture builds. Only the direct SwapGuard used the verified CI release path. The publisher initialized tag `fleet` with H1. Five different salts created members at ledgers 6504708–6504712. Independent client reads found 200 OUT for each member and control at 6504718, then 201 for each member and 200 for the control at 6504722–6504723. The two observations include the raw owner and tag plus resolved hashes. They do not establish every intervening state.
+
+| Ledger and transaction | Wallet IN / OUT | Pool IN / OUT | Network fee in stroops |
+|---|---|---|---|
+| [6504720 baseline](https://stellar.expert/explorer/testnet/tx/9a89aa4e77f2a0e81b2dada88f2e61fd4d5ee5a44149b42cc842b39d40e19250) | −100 / +200 | +100 / −200 | 553238 |
+| [6504722 tag publication](https://stellar.expert/explorer/testnet/tx/57fedde018092259566352566f1c2ddcf431544e1afd28e4ae9a468409127671) | No swap | H1 → H2 | Setup transaction |
+| [6504724 held #4204](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) | 0 / 0 | 0 / 0 | 17820 |
+| [6504726 direct control](https://stellar.expert/explorer/testnet/tx/6fcda2a089ecd37284ca4b17704b236df96a02adcff793054a67f09874db75ac) | −100 / +200 | +100 / −200 | 159299 |
+| [6504756 fresh](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9) | −100 / +201 | +100 / −201 | 20353 |
+
+The held entry passed enforcing simulation at 6504720. The submitted failure had the attested guard as first contract error emitter and no router swap call. RPC operation changes and separate wallet and pool reads showed no token movement. The control had its own approval. After expiry at 6504752 the runner compared both nested trees, checked H2 and quote 201, then made a fresh scripted approval for the same account and receiver. All four signatures had expired by archive ledger 6504779. The offline verifier checked both Ed25519 signatures per swap, including the relayer. Live checks compared nine setup records, four swap receipts and current identities at 6504784 and again at 6504834.
+
+### Regression and browser checks
+
+A first resolver test run found three failures. SDK 17.4.0 wraps the reference tag in an XDR string. Reading its exact UTF-8 bytes corrected the shared path. The direct control and shared member both rendered in Chrome. The current state read matched at ledger 6504786. At 320, 390, 1024 and 1440 px the app replay, deep link refresh, keyboard navigation, receipt targets, offline fallback and script-free static page passed without page overflow. The earlier V2 review passed at all four widths.
+
+The first V1 browser launcher could not connect to its own preview port 5176. No app assertions ran there. A control request to the existing production preview at 4177 succeeded. With APP_URL pointing there, the V1 browser run passed 39 checks, including cancellation, a simulated rate limit, actual signatures, RPC interruption and reconciliation. The Smart Account Kit example settled the [guarded](https://stellar.expert/explorer/testnet/tx/6d1dbbc529d62c763c36543d63779625496b2c2378cf9f6b8d5261ebd04eb486) and [session](https://stellar.expert/explorer/testnet/tx/9e674afec074f3e1f1cc37ed0baa12af861e024300d487ee5035dfe768025329) swaps. The [held session](https://stellar.expert/explorer/testnet/tx/9d36c3e10751ac0e5160ae37604b737a2e50771d027a08627be774427c51309a) failed with #4106 and the fresh attempt stopped in simulation. Vite's production module list and Node resolution hooks showed feaxios on the default path. The explicit Stellar Axios transport also returned the expected Testnet passphrase under the override.
+
+A clean clone ran the release checks. SDK and app production builds, both guard import scans, the 16 historical CLI 27 hashes, four-case host reproduction, review-json, review-mcp, verify-v2, verify-v2-live, verify-fleet, verify-fleet-live, verify-attested with isolated CLI 30.0.1 and verify-attested-checks passed. The earlier V1 on-chain checker also passed with archived diagnostics for expired RPC history. Pages generation checked 38 V1 transaction links and rendered the V2 and fleet routes. The new Rust packages passed Clippy with warnings denied. The four architecture diagrams rendered in Chromium.
+
+The clean release rerun at d9647bf included the direct-trust and cross-receipt continuity regressions. Local totals were 63 Rust, 87 SDK and 13 app tests passed, 0 failed, 0 skipped. All 16 CLI 27 hashes matched. The read-only fleet recheck matched at ledger 6504858. The [verification guide](fleet.md) lists the commands and the limits of offline evidence.

@@ -6,7 +6,9 @@
 
 | Evidence | How to check it |
 |---|---|
-| [V2 Testnet trial](review/testnet.md) | `make verify-v2` decodes 16 archived records. `make verify-v2-live` compares with Horizon and RPC while history is available. [Ledger 6490058](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) is a submitted failure. Use [diagnostic events](test-log.md#v2-disposable-testnet-receipts) to identify SwapGuard #4204. |
+| [Fleet](fleet.md) | `make verify-fleet` checks the [bundle](review/fleet.json). `make verify-fleet-live` compares setup and four transactions with Testnet. |
+| [Direct SwapGuard](../deployments/testnet-v2-attested.json) | `make verify-attested` checks CI and the deployment. `make verify-attested-checks` reads [new boundary and wallet projections](review/attested.json). |
+| [Earlier V2 Testnet trial](review/testnet.md) | `make verify-v2` decodes 16 archived records. `make verify-v2-live` compares with Horizon and RPC while history is available. [Ledger 6490058](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) is a submitted failure. Use [diagnostic events](test-log.md#v2-disposable-testnet-receipts) to identify SwapGuard #4204. |
 | [Local examples](review/README.md) | `make review-json` checks archived examples including local host swaps. `make review-mcp` exercises read-only tools. Neither proves current ledger state. |
 | [Invoice Relay](review/invoice-relay.md) | [Invoice 102 recheck](test-log.md#invoice-relay-verification) and [Invoice 201 JSON](https://github.com/erdem-kocan/stellar-invoice-relay/blob/cc965d65b6ceddd4a22e4867a72b662b94d2b15a/docs/codepin-v2-evidence.json) are separate. For 201, compare the 17 submitted transaction hashes with the five simulations and the balance snapshots. The requested AI-operated trial withheld the stale swap after #4204 in simulation. |
 
