@@ -14,3 +14,7 @@ soroban-sdk = { workspace = true, features = ["testutils"] }
 stellar-accounts = { workspace = true, features = ["testutils"] }
 ed25519-dalek = { workspace = true }
 serde_json = "1"
+
+# Opt in after fetching the three hash-checked Testnet programs.
+[features]
+soroswap = []

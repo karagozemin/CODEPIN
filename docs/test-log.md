@@ -4751,3 +4751,25 @@ Horizon matched 17 distinct submitted hashes, ledgers, statuses and fees totalin
 - `npm ls axios --all` resolved `@stellar/stellar-sdk@17.4.0` → `axios@1.20.0`. `npm audit --omit=dev --json` reported three high-severity package entries (Axios, Stellar SDK and CODEPIN SDK) in this dependency chain. These entries do not establish runtime exploitability. The [repository override](../sdk/README.md#consumer-dependency-check) does not propagate to consumers. [Issue #1](https://github.com/karagozemin/CODEPIN/issues/1) tracks this dependency.
 
 **Documentation check.** The first SDK run lacked the Wasm fixtures for three spec tests. With archived Wasm fixtures restored locally, 106 SDK and 13 app tests passed. SDK and app builds, the static Pages check, `make verify-fleet`, `make verify-v2` and `make review-mcp` passed. This check did not rebuild Wasm, rerun Rust tests or submit transactions.
+
+## Soroswap single-hop feasibility
+
+30 December 2026 (UTC+3) · base `d8a2605` · [reproduction steps](../examples/soroswap/README.md)
+
+**Testnet, read only.** `make verify-soroswap-live` checked the [published router and factory](https://github.com/soroswap/core/blob/6438eb78a5470a82bb857ab029fa5da58135b6dd/public/testnet.contracts.json) and the [pinned identities](../sdk/validation/soroswap.ts). The router and factory agreed on pair `CCBX3NZTCQLQFSPG7HBOKL4P2RVPOPVFHDNRTOSCCJWBTPL2GHEH7RQS`. Both tokens were Stellar Asset Contracts. The first probe began and ended at ledger 6513761. A repeat spanned 6513791–6513792. At 6513792, the pool reported 7,861,122,384,314 test USDC and 21,175,278,489,751 XLM in base units. The router quoted 3,701,266 base units of test USDC for 10,000,000 base units of XLM. These were unsigned RPC reads. No deployment or swap was submitted.
+
+**Local Soroban host.** `make test-soroswap` fetched and SHA-256 checked the three Testnet Wasm programs. The local factory created a fresh pair. Its initial input and output balances were 10,000,000 and 20,000,000 base units. All 14 cases passed with real Ed25519 authorizations on a local OpenZeppelin account.
+
+- Direct and guarded swaps each debited 100,000 and credited 197,431. Pool balances moved by the opposite amounts and matched the updated reserves. The TypeScript reconstruction matched the signed four-context Rust invocation byte for byte. The default three-context tree differed.
+- Incorrect router and pair code pins each returned #4204. A debit limit of 99,999 returned #4206. A net credit minimum of 197,432 returned #4207 with the router floor held at 197,431. Raising the router floor alone to 197,432 instead returned #507.
+- The adapter rejected a different recipient, wrong factory and wrong pool with #4301, #4302 and #4303 respectively. A changed root minimum, mismatched signed child deadline, corrupted signature and expired authorization failed with host authentication diagnostics.
+- All 12 rejected cases preserved the four observed balances and both reserves.
+
+Five local runs gave identical measurements for the successful calls. Host estimates exclude setup and follow-up balance reads. The byte count covers one serialized authorization entry. These figures do not estimate Testnet fees.
+
+| Path | Host instructions | Host memory in bytes | Authorization XDR in bytes |
+| --- | ---: | ---: | ---: |
+| Direct | 2,875,362 | 2,746,318 | 748 |
+| V2 with local adapter | 5,793,747 | 5,510,661 | 2,172 |
+
+**Regression checks.** `make test` passed 63 Rust, 106 SDK and 13 app tests plus both guard import checks. The review TypeScript check, workspace format check and Clippy for the test and adapter packages passed. All 16 historical hashes matched with stellar-cli 27.0.0.
