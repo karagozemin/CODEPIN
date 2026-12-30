@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { quoteDeadline } from "../validation/soroswap-market.js";
 import { Keypair, Networks, StrKey } from "@stellar/stellar-sdk";
 import { decodeSwap, ed25519Signer, reviewSoroswap, signOzAuthEntry, soroswapOrder } from "../src/index.js";
 
@@ -100,4 +101,10 @@ test("invalid Soroswap order inputs cannot be built", () => {
     { hashes: { ...order.hashes, factory: "sac" } },
   ])
     assert.throws(() => soroswapOrder({ ...order, ...diff }));
+});
+
+test("Soroswap computes a ten-minute deadline from numeric and decimal RPC timestamps", () => {
+  for (const value of [1798637757, "1798637757"]) assert.equal(quoteDeadline(value), 1798638357);
+  for (const value of [0, -1, null, true, "", "1.5", "1e9", 1798637757000, "1798637757600"])
+    assert.throws(() => quoteDeadline(value));
 });

@@ -22,7 +22,7 @@ import {
   type SoroswapOrder,
 } from "../src/index.js";
 import { Ops } from "../src/ops.js";
-import { addr, hashes, probe } from "./soroswap-market.js";
+import { addr, hashes, probe, quoteDeadline } from "./soroswap-market.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const release = JSON.parse(readFileSync(root + "deployments/testnet-v2-attested.json", "utf8"));
@@ -124,7 +124,7 @@ async function run(runId: string) {
     assert(fund.ok && fund.hash, fund.message);
     const funding = await net.server.getTransaction(fund.hash);
     assert(funding.status === "SUCCESS");
-    const deadline = funding.createdAt + 600;
+    const deadline = quoteDeadline(funding.createdAt);
     const balances = async () => {
       const read = async (token: string) =>
         BigInt(scValToNative(await net.read(payer, token, "balance", [addr(owner)])));
@@ -198,6 +198,10 @@ async function run(runId: string) {
       }
     }
     const direct = await order();
+    // Reject invalid terms before any swap, including the unguarded control.
+    soroswapOrder(direct);
+    const now = Math.floor(Date.now() / 1000);
+    assert(deadline > now && deadline - now <= 3600);
     const fn = "swap_exact_tokens_for_tokens";
     const args = [
       i128(amount),

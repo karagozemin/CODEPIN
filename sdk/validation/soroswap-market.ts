@@ -24,6 +24,16 @@ const pair = "CCBX3NZTCQLQFSPG7HBOKL4P2RVPOPVFHDNRTOSCCJWBTPL2GHEH7RQS";
 const issuer = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 export const addr = (s: string) => Address.fromString(s).toScVal();
 
+// RPC can return a decimal string even when the SDK declares a number.
+export function quoteDeadline(createdAt: unknown) {
+  const seconds =
+    typeof createdAt === "string" && /^[1-9][0-9]*$/.test(createdAt) ? Number(createdAt) : createdAt;
+  assert(
+    typeof seconds === "number" && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 0xffffffff,
+  );
+  return seconds + 600;
+}
+
 export async function probe(net: Net) {
   assert.equal(net.passphrase, Networks.TESTNET);
   assert.equal((await net.server.getNetwork()).passphrase, Networks.TESTNET);
