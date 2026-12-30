@@ -133,7 +133,7 @@ Pass `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [S
 
 | Command | Scope |
 |---|---|
-| `make verify-demo` | Check the [six recorded results](docs/review/attested.json), Fleet evidence, Soroswap signatures and balance changes, and invoice adapter behavior. Offline after npm setup. |
+| `make verify-demo` | Check the [six recorded results](docs/review/attested.json), Fleet evidence and [synthetic queue](docs/fleet.md#which-orders-need-review), Soroswap signatures and balances, and [Invoice 202](examples/invoice-allocation/README.md) funding and payment transfers. Offline after npm setup. |
 | `make verify-demo LIVE=1` | Also read Horizon for the six submitted authorization trees, Fleet, Soroswap and Invoice 202 funding and payment. Guard codes come from archived RPC diagnostics. |
 | `make benchmark-v2` | Compare the same swap directly, with Route Guard and with SwapGuard on fresh local hosts. [Method and measurements](docs/test-log.md#matched-swap-benchmark). |
 | `make fleet` · `make verify-fleet` · `make verify-fleet-live` | Open the replay, check the archive or compare it with read-only RPC. [Opt-in runner](docs/fleet.md#run-another-public-experiment). |

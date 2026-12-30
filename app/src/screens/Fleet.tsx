@@ -1,3 +1,4 @@
+import { Treasury } from "./Treasury";
 import { useState } from "react";
 import record from "../../../docs/review/fleet.json";
 import { fleetView, movement } from "../../../sdk/review/fleet-view";
@@ -80,6 +81,7 @@ export default function Fleet({ scene }: { scene?: string }) {
         </p>
       </main>
     );
+  if (scene === "treasury") return <Treasury />;
   const step = Math.max(0, paths.indexOf("/fleet/" + scene));
   const setStep = (i: number) => go(paths[i]);
   const observation = step ? after : before;
@@ -108,6 +110,7 @@ export default function Fleet({ scene }: { scene?: string }) {
             {i + 1} · {title}
           </button>
         ))}
+        <a href="#/fleet/treasury">Optional · Treasury →</a>
       </nav>
       <div className="fleet-grid">
         <section className="fleet-map">
@@ -198,7 +201,8 @@ export default function Fleet({ scene }: { scene?: string }) {
             hash={receipt.hash}
             label={`${step === 1 ? "Publication" : "Receipt"} · ledger ${receipt.ledger} ↗`}
           />
-          <button className="btn gold" onClick={() => setStep((step + 1) % 4)}>
+          {step === 3 && <a className="btn gold" href="#/fleet/treasury">Review the queue →</a>}
+          <button className={step === 3 ? "btn" : "btn gold"} onClick={() => setStep((step + 1) % 4)}>
             {step === 3 ? "Replay from start" : "Next · " + titles[step + 1]}
           </button>
         </section>

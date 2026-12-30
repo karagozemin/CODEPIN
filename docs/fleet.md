@@ -10,6 +10,16 @@ In [Fresh approval](https://codepin-app.vercel.app/#/fleet/fresh), read the **Co
 
 **Try a separate V2 swap with a passkey** opens a [single-pool Testnet trial](https://codepin-app.vercel.app/#/live). Setup and public transactions require you to start it. The [local rollback](https://codepin-app.vercel.app/#/review/short) shows a different case. With the code unchanged, 199 OUT falls below the 200 OUT floor and triggers #4207 on the local host.
 
+## Which orders need review?
+
+Open **Optional · Treasury** in Fleet or choose **Review the queue** after Fresh approval. Press **Apply shared update** and compare the direct pool with the five pools that share a tag. **Reset** restores the local view. No wallet, signature or current RPC data is required.
+
+Each synthetic order selects one pool, the router and two asset contracts. The [model](../sdk/review/treasury.ts) joins snapshots by address, uses the archived ledger window and treats the token identities as fixed. The actual held approval selected pool 1 only. The three linked receipts belong to the recorded trial. No transaction was created for a synthetic row.
+
+A pending order with changed pins needs owner review. Matching pins and favorable quotes never authorize execution. Incomplete evidence or expired pending approvals stay on hold. For submitted orders, look up unresolved receipts before considering a retry. Check settled results at their inclusion ledger. A fresh approval does not cancel an earlier signature.
+
+The [invoice example](../examples/invoice-allocation/README.md) below the queue is a separate business decision. Fleet funds no invoice.
+
 ## What the signer approved
 
 The [publisher](../fixtures/fx-fleet-publisher/src/lib.rs) initializes tag `fleet` with H1. Only the disposable admin can create members through it or publish H2 once. Publication removes its admin key from instance storage. Each member stores the router and allowed receiver. The [original](../fixtures/fx-fleet-pool/src/lib.rs) and [replacement](../fixtures/fx-fleet-plus/src/lib.rs) fixtures pay fixed amounts to that receiver. They are test code with no market pricing or deposit protection.

@@ -1,7 +1,7 @@
 .fleet header { flex-wrap:wrap; gap:14px }
 .fleet header + p { margin-top:36px }
 .review.fleet h1 { font-size:clamp(34px,4.3vw,60px); line-height:1.05; margin:12px 0 }
-.fleet nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:25px 0 8px }
+.fleet nav { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:25px 0 8px }
 .fleet nav button { border:0; cursor:pointer; padding:14px 4px; font-weight:650; border-radius:12px; color:var(--ink); background:#dde2e5 }
 .fleet nav [aria-pressed=true] { background:var(--gold) }
 .fleet-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:8px }
@@ -23,7 +23,6 @@
 @media(max-width:760px) {
   .fleet-grid { grid-template-columns:1fr }
   .fleet-story { grid-row:1 }
-  .fleet nav { grid-template-columns:repeat(2,1fr) }
   .fleet .branch { font-size:13px; margin-left:4px }
   .fleet header { font-size:14px }
 }
@@ -50,4 +49,48 @@
   .review.fleet header + p { margin-top:14px; font-size:11px }
   .fleet-story .comparison { padding-inline:5px }
   .fleet-story .comparison strong { letter-spacing:-.025em }
+}
+
+.fleet nav a { display:grid; place-items:center; border:1px dashed var(--mut); border-radius:12px; padding:8px; font-size:15px; font-weight:600; text-align:center; text-decoration:none }
+.fleet nav a:hover { background:white }
+.review.treasury { max-width:960px }
+.treasury header + p { margin-top:26px }
+.treasury .queue,.treasury .allocation { margin-top:18px; padding:20px 26px; background:white; border-radius:18px }
+.queue-actions,.queue-links { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.queue-actions { justify-content:space-between; margin-bottom:18px }
+.treasury h2 { font-size:26px; margin:6px 0 }
+.queue table { width:100%; border-collapse:collapse; font-size:16px; text-align:left }
+.queue td,.queue th { padding:7px 0 }
+.queue th { font-weight:550 }
+.queue small { display:inline-block; margin-left:12px; color:var(--mut); font:13px var(--mono) }
+.queue tbody tr { border-top:1px solid var(--line) }
+.queue tbody tr:last-child { border-top:2px dashed var(--line) }
+.queue tr > :last-child { text-align:right }
+.queue td { font:15px var(--mono) }
+.queue td span { display:inline-block; padding:4px 10px; font-size:14px; border-radius:6px; background:var(--bg) }
+.queue td .owner-review { background:var(--gold-soft); color:#654600 }
+.queue td .pins-match { background:#ddf4e7; color:#174a34 }
+.queue p,.allocation p { font-size:15px; margin-top:10px; color:var(--mut) }
+.queue-links { background:var(--ink); color:white; padding:16px 26px; font-size:15px; border-radius:16px; gap:10px 24px }
+.queue-links a { color:var(--gold) }
+.queue-links b { margin-right:auto }
+.treasury .allocation { display:grid; grid-template-columns:1.2fr 1fr; gap:28px }
+.allocation .row { margin:14px 0 18px }
+.allocation [role=status] strong { display:block; color:var(--ink); margin-top:4px }
+@media(max-width:820px) {
+  .fleet nav { grid-template-columns:repeat(2,1fr) }
+  .fleet nav a { grid-column:1/-1 }
+  .treasury .allocation { grid-template-columns:1fr; gap:18px }
+}
+@media(max-width:560px) {
+  .treasury .queue,.treasury .allocation,.queue-links { padding:14px }
+  .queue-actions .btn { width:100% }
+  .queue td,.queue th { padding:5px 0 }
+  .queue small { display:none }
+  .queue td,.queue td span { font-size:12px; white-space:nowrap }
+  .queue td span { padding:5px }
+  .queue th,.queue p { font-size:14px }
+  .queue-links b { width:100% }
+  .allocation .btn { flex:1; padding:0 8px }
+  .review.treasury header { font-size:13px; gap:4px }
 }
