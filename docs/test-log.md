@@ -4773,3 +4773,18 @@ Five local runs gave identical measurements for the successful calls. Host estim
 | V2 with local adapter | 5,793,747 | 5,510,661 | 2,172 |
 
 **Regression checks.** `make test` passed 63 Rust, 106 SDK and 13 app tests plus both guard import checks. The review TypeScript check, workspace format check and Clippy for the test and adapter packages passed. All 16 historical hashes matched with stellar-cli 27.0.0.
+
+## Soroswap per-order adapter
+
+30 December 2026 (UTC+3) · base `9400e0a` · [reproduction and scope](../examples/soroswap/README.md)
+
+**Local Soroban host.** The 20 opt-in tests used the [new adapter](../contracts/codepin-soroswap/src/lib.rs), the original V2 SwapGuard, real Ed25519 entries and SHA-256 checked Soroswap Wasm. All passed. A signed stage call now sets the router floor and deadline for the owner. A separate signature covers the four-context swap. The SDK reconstruction matched the signed invocation XDR. The direct and protected calls each exchanged 100,000 input units for 197,431 output units using local liquidity.
+
+- An absent quote returned #4304. Invalid stage signatures, a zero floor and a deadline over one hour away left no usable quote. A swap at its deadline returned #4305.
+- Replacing the quote after signing changed the router child and caused an authentication failure. A successful swap consumed its quote. A fresh authorization without restaging returned #4304.
+- With a debit ceiling of 99,999 or a credit floor of 197,432, the guard returned #4206 or #4207 respectively. Both cases preserved balances and reserves. New signatures on corrected limits succeeded without restaging, confirming that the rejected calls also rolled back quote removal.
+- Host estimates were 2,876,370 instructions for the direct call and 5,912,695 for the protected call. The latter excludes the separate stage call. These figures do not include network fees.
+
+**Read-only Testnet.** At ledger 6514662 the [probe](../sdk/validation/soroswap-market.ts) verified the selected Soroswap identities and returned 3,700,607 test USDC base units for 10,000,000 XLM base units. The preflight also matched the existing V2 guard executable and the SHA-256 digests of the guard, account and verifier programs. This check did not fund an account, deploy an adapter or submit any swap.
+
+**Local regression checks.** 63 standard Rust, 110 SDK and 13 app tests passed in addition to the 20 opt-in tests. The SDK and app builds, formatting, Clippy for the adapter and test packages, both guard import checks, the 16 historical Wasm hashes, V2 and Fleet verification and MCP review passed. The build provenance gate rejected a dirty working tree before returning any Wasm. The successful CI provenance path and Testnet submission path remain untested in this check.

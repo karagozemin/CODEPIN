@@ -9,3 +9,4 @@ export { createInvoiceAdapter, type InvoiceAdapter, type InvoiceDeployment, type
 export * from "./swap.js";
 export * from "./discovery.js";
 export * from "./executable.js";
+export * from "./soroswap.js";

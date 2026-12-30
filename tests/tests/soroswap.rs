@@ -45,6 +45,12 @@ enum Case {
     BadSignature,
     Expired,
     WrongDeadline,
+    NoQuote,
+    StaleQuote,
+    InvalidFloor,
+    LongQuote,
+    ForgedStage,
+    ReplacedQuote,
 }
 
 fn run(case: Case) {
@@ -135,17 +141,61 @@ fn run(case: Case) {
     } else {
         out
     };
-    let adapter_bytes =
-        include_bytes!("../../target/wasm32v1-none/release/fx_soroswap_router.wasm");
+    let adapter_bytes = include_bytes!("../../target/wasm32v1-none/release/codepin_soroswap.wasm");
     let expected_factory = if case == Case::WrongFactory {
         pool.clone()
     } else {
         factory.clone()
     };
-    let adapter = e.register(
-        &adapter_bytes[..],
-        (router.clone(), expected_factory, floor, deadline),
-    );
+    let adapter = e.register(&adapter_bytes[..], (router.clone(), expected_factory));
+    let stage = |minimum: i128, until: u64, nonce: i64| {
+        let tree = invocation(
+            &adapter,
+            "stage",
+            vec![
+                to_scval(&e, &owner),
+                to_scval(&e, minimum),
+                to_scval(&e, until),
+            ],
+        );
+        let entry = signed_entry(&e, &owner, &[rule], &[&key], nonce, tree);
+        let entry = if case == Case::ForgedStage {
+            tamper_signature(&e, &entry)
+        } else {
+            entry
+        };
+        e.set_auths(&[entry]);
+        e.try_invoke_contract::<(), Error>(
+            &adapter,
+            &sym("stage"),
+            soroban_sdk::vec![
+                &e,
+                owner.into_val(&e),
+                minimum.into_val(&e),
+                until.into_val(&e)
+            ],
+        )
+    };
+    match case {
+        Case::NoQuote | Case::Direct => (),
+        Case::ForgedStage => {
+            let result = stage(floor, deadline, 2);
+            assert_rejected_with(&e, &format!("{result:?}"), AUTH_FAILED);
+        }
+        Case::InvalidFloor => {
+            assert_eq!(
+                stage(0, deadline, 2).unwrap_err().unwrap(),
+                Error::from_contract_error(4306)
+            );
+        }
+        Case::LongQuote => {
+            assert_eq!(
+                stage(floor, 3701, 2).unwrap_err().unwrap(),
+                Error::from_contract_error(4305)
+            );
+        }
+        _ => stage(floor, deadline, 2).unwrap().unwrap(),
+    }
     let guard = e.register(swap::WASM, ());
     let pair = if case == Case::WrongPool {
         factory.clone()
@@ -245,12 +295,18 @@ fn run(case: Case) {
         let tree = invocation_with(&guard, "swap_v2", vals(&root), vec![child]);
         (guard.clone(), "swap_v2", root, tree, 4)
     };
-    let entry = signed_entry(&e, &owner, &vec![rule; contexts], &[&key], 1, tree);
+    let entry = signed_entry(&e, &owner, &vec![rule; contexts], &[&key], 1, tree.clone());
     let entry = if case == Case::BadSignature {
         tamper_signature(&e, &entry)
     } else {
         entry
     };
+    if case == Case::ReplacedQuote {
+        stage(floor - 1, deadline, 3).unwrap().unwrap();
+    }
+    if case == Case::StaleQuote {
+        e.ledger().with_mut(|l| l.timestamp = deadline);
+    }
     if case == Case::Expired {
         e.ledger()
             .with_mut(|l| l.sequence_number = EXPIRATION_LEDGER + 1);
@@ -275,7 +331,7 @@ fn run(case: Case) {
     };
     let before = snapshot();
     e.set_auths(std::slice::from_ref(&entry));
-    let result = e.try_invoke_contract::<Vec<i128>, Error>(&target, &sym(name), root);
+    let result = e.try_invoke_contract::<Vec<i128>, Error>(&target, &sym(name), root.clone());
     let cost = e.cost_estimate().resources();
     println!(
         "cpu={} memory={} auth_bytes={}",
@@ -295,6 +351,16 @@ fn run(case: Case) {
             let token0: Address = e.invoke_contract(&pool, &sym("token_0"), soroban_sdk::vec![&e]);
             assert_eq!(reserves, if token0 == input { (c, d) } else { (d, c) });
             if case == Case::Protected {
+                // A fresh signature cannot reuse a consumed quote.
+                let second = signed_entry(&e, &owner, &[rule; 4], &[&key], 4, tree);
+                let after = snapshot();
+                e.set_auths(&[second]);
+                let retry = e.try_invoke_contract::<Vec<i128>, Error>(&target, &sym(name), root);
+                assert_eq!(
+                    retry.unwrap_err().unwrap(),
+                    Error::from_contract_error(4304)
+                );
+                assert_eq!(snapshot(), after);
                 if let Ok(file) = std::env::var("CODEPIN_SOROSWAP_VECTOR") {
                     let id = |a: &Address| a.to_string().to_string();
                     let data = serde_json::json!({
@@ -312,7 +378,7 @@ fn run(case: Case) {
                 Case::Expired => {
                     assert_rejected_with(&e, &format!("{result:?}"), "Error(Auth, InvalidInput)")
                 }
-                Case::Tamper | Case::BadSignature | Case::WrongDeadline => {
+                Case::Tamper | Case::BadSignature | Case::WrongDeadline | Case::ReplacedQuote => {
                     assert_rejected_with(&e, &format!("{result:?}"), AUTH_FAILED)
                 }
                 _ => {
@@ -324,6 +390,11 @@ fn run(case: Case) {
                         Case::WrongFactory => 4302,
                         Case::WrongPool => 4303,
                         Case::RouterFloor => 507,
+                        Case::NoQuote
+                        | Case::ForgedStage
+                        | Case::InvalidFloor
+                        | Case::LongQuote => 4304,
+                        Case::StaleQuote => 4305,
                         _ => unreachable!(),
                     };
                     assert_eq!(
@@ -333,6 +404,22 @@ fn run(case: Case) {
                 }
             }
             assert_eq!(snapshot(), before);
+            if case == Case::Debit || case == Case::Credit {
+                // A rejected economic check must roll back the adapter's quote
+                // consumption too. Retry only with a fresh signature on new terms.
+                let mut corrected = terms.clone();
+                corrected.max_debit = amount;
+                corrected.min_credit = out;
+                root.set(2, corrected.into_val(&e));
+                let revised =
+                    invocation_with(&guard, name, vals(&root), tree.sub_invocations.to_vec());
+                let fresh = signed_entry(&e, &owner, &[rule; 4], &[&key], 5, revised);
+                e.set_auths(&[fresh]);
+                let retry = e.invoke_contract::<Vec<i128>>(&guard, &sym(name), root);
+                assert_eq!(retry, quote);
+                let after = snapshot();
+                assert_eq!((before.0 - after.0, after.1 - before.1), (amount, out));
+            }
         }
     }
 }
@@ -391,4 +478,28 @@ fn expired() {
 #[test]
 fn wrong_deadline() {
     run(Case::WrongDeadline)
+}
+#[test]
+fn no_quote() {
+    run(Case::NoQuote)
+}
+#[test]
+fn quote_at_deadline() {
+    run(Case::StaleQuote)
+}
+#[test]
+fn zero_floor() {
+    run(Case::InvalidFloor)
+}
+#[test]
+fn deadline_over_one_hour() {
+    run(Case::LongQuote)
+}
+#[test]
+fn forged_stage() {
+    run(Case::ForgedStage)
+}
+#[test]
+fn replaced_quote() {
+    run(Case::ReplacedQuote)
 }

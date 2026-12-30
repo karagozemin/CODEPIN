@@ -142,16 +142,15 @@ verify-fleet: sdk/node_modules
 verify-fleet-live: sdk/node_modules
 	cd sdk && node --import tsx validation/verify-fleet.ts --live
 
-# Experimental one-hop Soroswap fixture. Never submitted or deployed.
+# One-hop Soroswap checks. These targets submit no transactions.
 .PHONY: verify-soroswap-live test-soroswap test-soroswap-local
 verify-soroswap-live: sdk/node_modules
-	cd sdk && node --import tsx validation/soroswap.ts probe
+	cd sdk && node --import tsx validation/soroswap-run.ts
 
 test-soroswap: sdk/node_modules
 	cd sdk && node --import tsx validation/soroswap.ts fetch
 	$(MAKE) test-soroswap-local
 
 test-soroswap-local: $(WASM) sdk/node_modules
-	$(or $(STELLAR),stellar) contract build --package fx-soroswap-router --profile release
 	CODEPIN_SOROSWAP_VECTOR="$(CURDIR)/target/soroswap/vector.json" cargo test -p codepin-tests --features soroswap --test soroswap -- --test-threads=1 --nocapture
 	cd sdk && node --import tsx validation/soroswap.ts compare

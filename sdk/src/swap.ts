@@ -1,5 +1,6 @@
-import { Address, Keypair, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { authDigest, authPayloadScVal, contractFn, signaturePayload } from "./ozAuth.js";
+import { Address, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { verifyReviewSignature } from "./reviewSignature.js";
+import { contractFn } from "./ozAuth.js";
 import { i128, wasmExecutable } from "./calls.js";
 
 export interface SwapTerms {
@@ -149,25 +150,7 @@ export function decodeSwap(encoded: string, account: ReviewAccount): SwapApprova
   const built = swapV2(t, pins);
   if (built.invocation.toXDR("base64") !== root.toXDR("base64"))
     throw new Error("Unexpected authorized tree");
-  const nonce = c.nonce.toString(),
-    expiry = c.signatureExpirationLedger;
-  const ids = Array<number>(built.contexts).fill(account.rule);
-  const payload = signaturePayload(account.network, BigInt(nonce), expiry, root);
-  const keyData = Buffer.from(account.key, "hex");
-  if (!("map" in c.signature)) throw new Error("Missing OZ signature");
-  const signers = c.signature.map?.[1]?.val;
-  if (!signers || !("map" in signers) || !signers.map?.length) throw new Error("Missing signer");
-  const signature = Buffer.from(scValToNative(signers.map[0].val));
-  const signer = { verifier: contract(account.verifier), keyData, sign: () => signature };
-  const expected = authPayloadScVal([{ signer, signature }], ids);
-  if (
-    expected.toXDR("base64") !== c.signature.toXDR("base64") ||
-    !Keypair.fromPublicKey(StrKey.encodeEd25519PublicKey(keyData)).verify(
-      authDigest(owner, payload, ids),
-      signature,
-    )
-  )
-    throw new Error("Invalid OZ signature or rule");
+  const { expiry, nonce } = verifyReviewSignature(entry, account, built.contexts);
   return { ...t, version: 2, pins, expiry, nonce, network: account.network };
 }
 
