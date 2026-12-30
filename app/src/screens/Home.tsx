@@ -61,7 +61,7 @@ export function Home() {
   const section = (i: number, children: ReactNode) => <section ref={(x) => { sections.current[i] = x; }} className={`act ${act === i ? "on" : ""}`}><div className="copy">{children}</div></section>;
   return (
     <div className="home">
-      <header className="homebar"><Logo /><a href={EVIDENCE_URL}>Evidence</a><a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a><a className="btn ink" href="#/play">Open app</a></header>
+      <header className="homebar"><Logo /><a href={EVIDENCE_URL}>Evidence</a><a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a><a className="btn gold" href="#/demo" aria-label="Interactive demo"><span>Interactive </span>Demo</a><a className="btn ink" href="#/play">Open app</a></header>
       <main>
         {section(0, <>
           <h1>Approve the code, not just the address.</h1>

@@ -114,6 +114,7 @@ jobs:
           npm test
           node --import tsx review/verify.ts > ../review-result.json
           node --import tsx validation/verify.ts > ../v2-archive.json
+          node --import tsx validation/verify-demo.ts
 
       - name: App typecheck, tests and build (it compiles the SDK from source)
         working-directory: app

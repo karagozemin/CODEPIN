@@ -178,3 +178,11 @@ input, select { min-height: 48px; min-width: 0; border: 2px solid var(--line); b
   .home .trial-links { flex-basis:100%; grid-template-columns:1fr 1fr; }
   .home .toy button { font-size:14px; padding-inline:10px; }
 }
+
+.homebar [href="#/demo"] { gap: .25em; }
+@media (max-width: 540px) {
+  .homebar { padding-inline: 12px; gap: 10px; }
+  .homebar [href="#/demo"] span { display: none; }
+  .homebar .btn { padding: 0 10px; font-size: 15px; }
+  .homebar .logo { font-size: 15px; gap: 3px; }
+}

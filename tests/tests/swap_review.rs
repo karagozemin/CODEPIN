@@ -123,7 +123,7 @@ fn sample(case: &str, expected: u32) -> Value {
         args.iter().map(|x| to_scval(&e, x)).collect(),
         vec![pull],
     );
-    let (name, mut root) = if old {
+    let (name, root) = if old {
         (
             "call",
             soroban_sdk::vec![
@@ -147,13 +147,18 @@ fn sample(case: &str, expected: u32) -> Value {
             ],
         )
     };
-    let inv = invocation_with(
-        &guard,
-        name,
-        root.iter().map(|x| to_scval(&e, x)).collect(),
-        vec![child],
-    );
-    let mut entry = signed_entry(&e, &account, &[rule; 3], &[&key], 1, inv);
+    let (target, name, mut root, inv, contexts) = if case == "direct" {
+        (&router, "swap", args, child, 2)
+    } else {
+        let inv = invocation_with(
+            &guard,
+            name,
+            root.iter().map(|x| to_scval(&e, x)).collect(),
+            vec![child],
+        );
+        (&guard, name, root, inv, 3)
+    };
+    let mut entry = signed_entry(&e, &account, &vec![rule; contexts], &[&key], 1, inv);
     let quote = if case == "short" { 199 } else { 200 };
     pc.set(&quote, &case.ends_with("post").then_some(new.clone()));
     if case == "before" || case == "fresh" {
@@ -217,7 +222,7 @@ fn sample(case: &str, expected: u32) -> Value {
     let start = balances();
     e.set_auths(std::slice::from_ref(&entry));
     let result =
-        e.try_invoke_contract::<Val, soroban_sdk::Error>(&guard, &Symbol::new(&e, name), root);
+        e.try_invoke_contract::<Val, soroban_sdk::Error>(target, &Symbol::new(&e, name), root);
     let cost = e.cost_estimate().resources();
     let diag = diag_text(&e);
     let error = match result {
@@ -296,4 +301,54 @@ fn authorization_precedes_checks() {
     sample("tampered", 9999);
     sample("boundary", 0);
     sample("expired", 9999);
+}
+
+// Fresh, identical local state per measurement. Rotate the execution order.
+// Host counters exclude fixture setup, signing and post-run balance reads.
+#[test]
+fn matched_swap_benchmark() {
+    const ROUNDS: usize = 9;
+    let names = ["direct", "v1", "exact"];
+    let mut samples = [vec![], vec![], vec![]];
+    let mut baseline = None;
+    for round in 0..ROUNDS {
+        for step in 0..names.len() {
+            let index = (round + step) % names.len();
+            let row = sample(names[index], 0);
+            let common = [
+                "network",
+                "ledger",
+                "key",
+                "verifier",
+                "rule",
+                "before",
+                "start",
+                "end",
+                "currentQuote",
+            ]
+            .map(|field| row[field].clone());
+            assert_eq!(baseline.get_or_insert_with(|| common.clone()), &common);
+            samples[index].push(row["cost"].clone());
+        }
+    }
+    println!("Local Soroban host / {ROUNDS} trials per route / 100 IN -> 200 OUT");
+    println!("route | instructions | memory bytes | auth XDR bytes (median [min..max])");
+    for (label, rows) in ["Direct", "V1 Route Guard", "V2 SwapGuard"]
+        .into_iter()
+        .zip(samples)
+    {
+        let metrics = ["instructions", "memory", "authBytes"].map(|field| {
+            let mut values: std::vec::Vec<_> =
+                rows.iter().map(|r| r[field].as_u64().unwrap()).collect();
+            values.sort_unstable();
+            assert!(values[0] > 0);
+            format!(
+                "{} [{}..{}]",
+                values[ROUNDS / 2],
+                values[0],
+                values[ROUNDS - 1]
+            )
+        });
+        println!("{label} | {}", metrics.join(" | "));
+    }
 }

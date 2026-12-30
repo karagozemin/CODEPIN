@@ -1,0 +1,65 @@
+.judge { width: min(1080px, 92%); margin: auto; padding: 24px 0 36px; }
+.judge header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 34px; }
+.judge header span, .judge footer, .judge > p, .terms p { color: var(--mut); }
+.judge header span, .judge footer, .terms p { font-size: 14px; }
+.judge h1 { font-size: clamp(36px, 5.3vw, 68px); scroll-margin: 20px; }
+.judge > p { margin: 12px 0 24px; }
+.judge > h2 { font-size: 19px; margin: 24px 0 10px; }
+.decision { display: grid; grid-template-columns: 56% 44%; align-items: start; background: white; border-radius: 20px; }
+.terms { padding: 20px 30px; }
+.terms table { width: 100%; text-align: left; border-collapse: collapse; }
+.terms th { font-weight: 550; }
+.terms thead th { padding-bottom: 10px; color: var(--mut); font-size: 15px; }
+.terms th:first-child { width: 42%; }
+.terms tbody :is(td,th) { border-top: 1px solid var(--line); padding: 12px 0; }
+.terms td { width: 29%; font: 16px var(--mono); }
+.terms mark { background: var(--gold-soft); padding: 4px 6px; border-radius: 6px; margin-left: -6px; }
+.terms p { margin-top: 8px; }
+.choice { background: var(--ink); color: white; display: flex; flex-direction: column; justify-content: center; gap: 12px; align-self: stretch; border-radius: 20px; padding: 26px 32px; }
+.choice h2 { font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
+.choice .blocked { color: #ff9884; }
+.choice .settled { color: #8fe4b1; }
+.choice [role=status] { display: grid; gap: 10px; }
+.choice small { color: #cdd3d7; font-size: 14px; }
+.choice :focus-visible { outline-color: white; }
+.votes, .proof-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
+.votes button { flex: 1; font-size: 18px; min-height: 50px; }
+.proof-links, .choice details, .choice button:not(.btn) { font-size: 15px; }
+.choice button:not(.btn) { background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0; align-self: start; }
+.proof-links { color: var(--gold); }
+.judge summary { cursor: pointer; font-weight: 600; }
+.judge details p { margin-top: 12px; }
+.judge code { font: 14px var(--mono); overflow-wrap: anywhere; }
+.judge nav, .experiments { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.judge nav button { border: 1px solid var(--line); background: white; font-size: 15px; font-weight: 600; border-radius: 10px; padding: 10px 4px; cursor: pointer; min-height: 46px; }
+.judge nav button[aria-pressed=true] { background: var(--gold); border-color: var(--ink); }
+.experiments a { grid-column: span 2; text-decoration: none; background: white; border-radius: 12px; padding: 16px 20px; font-size: 15px; color: var(--mut); }
+.experiments b { display: block; margin-bottom: 4px; font-size: 18px; color: var(--ink); }
+.experiments a:hover, .judge nav button:hover { box-shadow: 0 0 0 1px var(--ink); }
+.judge > details { margin: 20px 0; }
+@media (max-width: 950px) {
+  .judge nav { grid-template-columns: repeat(3, 1fr); }
+  .terms, .choice { padding: 18px; }
+}
+@media (max-width: 780px) {
+  .decision, .experiments { display: block; }
+  .experiments a { display: block; margin-bottom: 8px; }
+  .judge { padding-top: 16px; }
+  .judge header { margin-bottom: 24px; }
+  .judge > p { margin-bottom: 14px; font-size: 15px; }
+  .terms tbody :is(td,th) { padding: 9px 0; }
+  .terms { padding: 14px; }
+  .terms th, .terms td, .terms thead th { font-size: clamp(12px, 3.5vw, 16px); }
+  .terms p, .judge header span { font-size: 12px; }
+  .choice { font-size: 16px; gap: 8px; padding: 18px 18px 22px; }
+  .choice h2 { font-size: 24px; }
+}
+@media (max-width: 480px) {
+  .judge nav { grid-template-columns: repeat(2, 1fr); }
+  .judge header span { max-width: 45%; text-align: right; }
+}
+@media (max-height: 680px) and (max-width: 480px) {
+  .judge header { margin-bottom: 12px; }
+  .judge > p { margin: 8px 0; }
+  .terms tbody :is(td,th) { padding: 7px 0; }
+}

@@ -4829,3 +4829,38 @@ The [replay inputs](review/soroswap-xdr.json) contain public XDR for the complet
 **Local checks.** The first Node check passed an XDR object between separate SDK installations and failed serialization. Keeping the decoder with the SDK review modules resolved it. All 63 standard Rust, 20 Soroswap, 111 SDK and 16 app tests passed. The app tests included damaged archives, a Horizon mismatch and unavailable history. The SDK and app builds, both guard import checks, 16 historical Wasm hashes, V2, Fleet, MCP and static Pages checks passed.
 
 **Browser and read-only Testnet checks.** Chrome opened the replay from the home page and review examples at widths 320, 390 and 1366 pixels. The direct and guarded views switched without wallet access. Opening the replay made no Stellar requests. The explicit Horizon check matched all three archived transactions using GET requests. No new transaction was submitted.
+
+## Interactive demo
+
+30 December 2026 (UTC+3) · [Try the decision](https://codepin-app.vercel.app/#/demo) · [Six saved Testnet results](review/attested.json) · [Verifier](../sdk/review/demo.ts)
+
+**Local checks.** `make test` passed 64 Rust, 114 SDK and 16 app tests, both guard import checks and type checks. `make test-soroswap` passed 20 additional local tests and matched the SDK tree. The full count was 214. Formatting, Clippy for the swap review target, all 16 historical CLI 27 hashes, the SDK and app builds, Pages build with 38 transaction links, `make review-json`, `make review-mcp`, `make verify-fleet`, `make verify-v2` and `make verify-demo` passed. The original local swap vectors reproduced byte for byte.
+
+**Browser.** The first 320 × 640 check put the decision buttons below the fold. After shortening the copy, [Chrome](../e2e/demo.e2e.ts) reached both choices without scrolling at 320 × 640, 390 × 844, 820 × 900 and 1366 × 768. Each width covered both choices across six scenarios, transaction links and full hashes. No credential request or write was observed. Reproduce with a built app served at port 4177 and `cd e2e && npm ci && node --import tsx demo.e2e.ts`. Set `LIVE=1` for the six optional Horizon reads.
+
+**Read-only Testnet checks.** `make verify-demo LIVE=1` matched all six transaction hashes, ledgers, result XDRs, fees, guard calls and authorization trees. Chrome also matched all six through Check Horizon. The codes below come from the archived RPC first contract error and emitter. Attempted terms come from the [controlled run](../sdk/validation/run.ts). A failed transaction paid a fee without settling the swap.
+
+| Submitted transaction | Ledger | Outcome |
+|---|---:|---|
+| [Code changed before entry](https://stellar.expert/explorer/testnet/tx/7098f19ba2585ec0edfa32b87dddabd813d04be625c2e4c837c42892ea57502e) | 6504680 | #4204, old approval despite the better quote |
+| [Normal swap](https://stellar.expert/explorer/testnet/tx/29cfa24f85734903f49209c866439d19d7e8b942f6e36973c1281b6d2b4cd97c) | 6504670 | 100 IN for 200 OUT |
+| [Code changed during execution](https://stellar.expert/explorer/testnet/tx/f25d9e6906c38d5bbdcb46b9ebb18f89b34d062f3a42d660b1f97b22d383ceb9) | 6504677 | #4205, rolled back |
+| [Debit above cap](https://stellar.expert/explorer/testnet/tx/a18da828a32fce07dd8c4f268ee3e7cdac54c21970e8a46c4b4ea1af2e7e6158) | 6504672 | #4206, 100 IN against 99 |
+| [Credit below floor](https://stellar.expert/explorer/testnet/tx/d6360f85512ec8c74e54811a4469ba8ad68847d8e6f837a25a2a92dec5e68843) | 6504674 | #4207, 199 OUT against 200 |
+| [New approval](https://stellar.expert/explorer/testnet/tx/23cae9ce89e80b6646f95e463c3efc1c7d66f6716a35bdaab1ea3cc67b4e1361) | 6504682 | 100 IN for 201 OUT |
+
+The same live command matched the separate Fleet update and four swap submissions, three Soroswap records and the two [Invoice 202](review/invoice-relay.md#invoice-202) guard calls. The offline invoice check exercised the adapter using Fleet diagnostics. The external funding and payment check covered inclusion, success, ledger, contract and function. Soroswap #4206 and Invoice 202 #4204 were simulation only. No transaction was sent in this review.
+
+## Matched swap benchmark
+
+30 December 2026 (UTC+3) · Local Soroban host · [Harness](../tests/tests/swap_review.rs) · `make benchmark-v2`
+
+Nine rounds rotated the three routes, each with a fresh host at ledger 50. The test asserted matching network, signing key, verifier, rule, router and pool code, token identities, quote and balances. Every route transferred 100 IN to the pool and 200 OUT to the receiver, creating the receiver's output balance. Each used a real Ed25519 signature on the OpenZeppelin account. Direct routing signed two contexts. The guarded routes added a third for the guard.
+
+| Route | Host instructions | Host memory, bytes | Signed authorization XDR, bytes |
+|---|---:|---:|---:|
+| Direct router | 1,636,964 | 2,448,258 | 760 |
+| V1 Route Guard | 2,111,508 | 3,672,372 | 1,212 |
+| V2 SwapGuard | 2,832,285 | 3,735,340 | 1,668 |
+
+Each median equaled its minimum and maximum in the 27 measurements. With these fixtures V2 used 720,777 more instructions and 456 more authorization bytes than V1 to check the selected executables and net balances. Host counters cover the invocation including authorization verification. They exclude setup, client signing and subsequent balance reads. Authorization size covers one serialized entry. Testnet fees, wall time and Soroswap costs require separate measurements.

@@ -7,6 +7,12 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
+## [Would you approve this swap?](https://codepin-app.vercel.app/#/demo)
+
+You signed for at least 200 OUT. The same pool now offers 201 OUT. One more detail changed. **Choose Approve or Reject**, then inspect the actual Stellar Testnet transaction. No wallet or signature required.
+
+Explore six submissions to the [attested SwapGuard](deployments/testnet-v2-attested.json). Compare a normal swap with a code change before or during the call, excess spending, a short payout and a new approval. [Verify the demo](#verify-it-yourself) with `make verify-demo`. Fleet, Soroswap and [Invoice Relay](docs/review/invoice-relay.md#invoice-202) are separate experiments.
+
 **[Verify a Soroswap trade](https://codepin-app.vercel.app/#/soroswap)** · Compare signed Testnet swaps, inspect both sides of the pool transfer and check the receipts against Horizon. [Reproduce the experiment](examples/soroswap/README.md).
 
 ## One update. Five unchanged addresses.
@@ -86,7 +92,7 @@ cd CODEPIN
 make app
 ```
 
-Open [local review](http://localhost:5175/#/review) for recorded receipts and separate local host examples. [V1 play](https://codepin-app.vercel.app/#/play) and [V2 live](https://codepin-app.vercel.app/#/live) use passkeys and send public Testnet transactions when you start setup. Use disposable assets. [Developer guide](docs/development.md)
+Open the [interactive demo](http://localhost:5175/#/demo) for the six Testnet decisions or [local review](http://localhost:5175/#/review) for recorded receipts and separate local host examples. [V1 play](https://codepin-app.vercel.app/#/play) and [V2 live](https://codepin-app.vercel.app/#/live) use passkeys and send public Testnet transactions when you start setup. Use disposable assets. [Developer guide](docs/development.md)
 
 <a id="sdk-quickstart"></a>
 
@@ -127,6 +133,9 @@ Pass `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [S
 
 | Command | Scope |
 |---|---|
+| `make verify-demo` | Check the [six recorded results](docs/review/attested.json), Fleet evidence, Soroswap signatures and balance changes, and invoice adapter behavior. Offline after npm setup. |
+| `make verify-demo LIVE=1` | Also read Horizon for the six submitted authorization trees, Fleet, Soroswap and Invoice 202 funding and payment. Guard codes come from archived RPC diagnostics. |
+| `make benchmark-v2` | Compare the same swap directly, with Route Guard and with SwapGuard on fresh local hosts. [Method and measurements](docs/test-log.md#matched-swap-benchmark). |
 | `make fleet` · `make verify-fleet` · `make verify-fleet-live` | Open the replay, check the archive or compare it with read-only RPC. [Opt-in runner](docs/fleet.md#run-another-public-experiment). |
 | `make verify-attested` · `make verify-attested-checks` | Verify [SwapGuard provenance](docs/fleet.md#verify-swapguard-provenance) and recheck the separate wallet trials. |
 | `make review-json` · `make review-mcp` | Check recorded examples and run the local MCP client. |

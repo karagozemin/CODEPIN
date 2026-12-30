@@ -154,3 +154,11 @@ test-soroswap: sdk/node_modules
 test-soroswap-local: $(WASM) sdk/node_modules
 	CODEPIN_SOROSWAP_VECTOR="$(CURDIR)/target/soroswap/vector.json" cargo test -p codepin-tests --features soroswap --test soroswap -- --test-threads=1 --nocapture
 	cd sdk && node --import tsx validation/soroswap.ts compare
+
+.PHONY: benchmark-v2
+benchmark-v2: $(WASM)
+	cargo test -p codepin-tests --test swap_review matched_swap_benchmark -- --exact --nocapture --test-threads=1
+
+.PHONY: verify-demo
+verify-demo: sdk/node_modules
+	@cd sdk && node --import tsx validation/verify-demo.ts $(if $(filter 1,$(LIVE)),--live)
