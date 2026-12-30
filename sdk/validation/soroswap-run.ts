@@ -36,10 +36,8 @@ async function preflight() {
   assert.equal(release.network, Networks.TESTNET);
   assert.equal(release.wasm.guard, release.proof.wasm);
   await checkGuard();
-  for (const name of ["guard", "verifier", "account"]) {
-    const sha = release.wasm[name];
-    assert.equal(digest(await net.server.getContractWasmByHash(Buffer.from(sha, "hex"))), sha);
-  }
+  const sha = release.proof.wasm;
+  assert.equal(digest(await net.server.getContractWasmByHash(Buffer.from(sha, "hex"))), sha);
   return probe(net);
 }
 
@@ -70,23 +68,34 @@ async function checkHorizon(hash: string, ledger: number, fee: string) {
 
 async function run(runId: string) {
   assert(/^\d+$/.test(runId));
-  const wasm = execFileSync("python3", ["scripts/verify-soroswap-build.py", runId], { cwd: root });
-  const adapterHash = digest(wasm);
+  const programs = JSON.parse(
+    execFileSync("python3", ["scripts/verify-soroswap-build.py", runId], { cwd: root, encoding: "utf8" }),
+  );
+  const wasm = (role: string) => Buffer.from(programs[role], "base64");
+  assert.equal(digest(wasm("guard")), release.proof.wasm);
+  const adapterHash = digest(wasm("adapter"));
+  const verifierHash = digest(wasm("verifier"));
+  const accountHash = digest(wasm("account"));
   const { router, factory, pair: pool, input, output } = await preflight();
   const payer = Keypair.random(),
     key = Keypair.random();
   const ops = new Ops(net, payer);
   const log = (data: object) =>
     console.log(JSON.stringify(data, (_, x) => (typeof x === "bigint" ? String(x) : x)));
-  log({ runId, adapterHash, guard, payer: payer.publicKey() });
+  log({ runId, adapterHash, accountHash, verifierHash, guard, payer: payer.publicKey() });
   await friendbot(payer.publicKey());
   try {
-    assert.equal(await ops.uploadIfMissing(wasm), adapterHash);
-    assert(ops.txLog.every((t) => t.status === "SUCCESS"));
+    for (const role of ["adapter", "verifier", "account"]) {
+      const bytes = wasm(role);
+      const expected = digest(bytes);
+      assert.equal(await ops.uploadIfMissing(bytes), expected);
+      assert(ops.txLog.every((t) => t.status === "SUCCESS"));
+      assert.equal(digest(await net.server.getContractWasmByHash(Buffer.from(expected, "hex"))), expected);
+    }
     const adapter = await ops.deploy(adapterHash, [addr(router), addr(factory)], "Soroswap adapter");
-    const verifier = await ops.deploy(release.wasm.verifier);
+    const verifier = await ops.deploy(verifierHash);
     const signer = ed25519Signer(verifier, key);
-    const owner = await ops.deploy(release.wasm.account, [
+    const owner = await ops.deploy(accountHash, [
       xdr.ScVal.scvString("soroswap"),
       xdr.ScVal.scvVec([signerScVal(signer)]),
       xdr.ScVal.scvMap([]),
@@ -102,8 +111,8 @@ async function run(runId: string) {
     log({ adapter, profile });
     for (const [id, hash] of [
       [adapter, adapterHash],
-      [verifier, release.wasm.verifier],
-      [owner, release.wasm.account],
+      [verifier, verifierHash],
+      [owner, accountHash],
     ])
       assert.equal(await executableOf(net, id), "wasm:" + hash);
     const amount = 10_000_000n;

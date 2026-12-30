@@ -1,4 +1,5 @@
-"""Print only verified CI Wasm bytes on stdout. Run from the reviewed checkout."""
+"""Return verified CI Wasm programs as base64 JSON. Run from the reviewed checkout."""
+import base64
 import hashlib
 import io
 import json
@@ -37,18 +38,31 @@ def verified(run):
     artifact = matches[0]
     archive = api(f"artifacts/{artifact['id']}/zip")
     check("sha256:" + hashlib.sha256(archive).hexdigest() == artifact["digest"], "artifact digest")
-    name = "codepin_soroswap.wasm"
+    names = {"adapter": "codepin_soroswap.wasm", "account": "fx_oz_account.wasm",
+             "verifier": "fx_oz_ed25519_verifier.wasm", "guard": "codepin_swap.wasm"}
     with zipfile.ZipFile(io.BytesIO(archive)) as z:
-        check(z.namelist().count(name) == 1, "Wasm filename")
-        code = z.read(name)
+        check(all(z.namelist().count(n) == 1 for n in names.values()), "Wasm filenames")
+        programs = {name: z.read(name) for name in names.values()}
     with tempfile.TemporaryDirectory() as folder:
-        binary = pathlib.Path(folder) / name
-        binary.write_bytes(code)
-        subprocess.run(["gh", "attestation", "verify", str(binary), "--repo", repo,
-                        "--source-digest", source, "--signer-workflow", repo + "/" + workflow],
-                       check=True, stdout=sys.stderr)
-    return code
+        binary = pathlib.Path(folder) / names["adapter"]
+        binary.write_bytes(programs[binary.name])
+        results = json.loads(subprocess.check_output([
+            "gh", "attestation", "verify", str(binary), "--repo", repo,
+            "--source-digest", source, "--signer-workflow", repo + "/" + workflow, "--format", "json",
+        ]))
+    # GitHub signs one statement for the complete build. Only trust subjects
+    # from the verified statement for this exact run and attempt.
+    invocation = info["html_url"] + "/attempts/" + str(info["run_attempt"])
+    for result in results:
+        statement = result["verificationResult"]["statement"]
+        if statement["predicate"]["runDetails"]["metadata"]["invocationId"] != invocation:
+            continue
+        for name, data in programs.items():
+            digests = [s["digest"]["sha256"] for s in statement["subject"] if s["name"] == name]
+            check(digests == [hashlib.sha256(data).hexdigest()], name)
+        return {role: base64.b64encode(programs[n]).decode("ascii") for role, n in names.items()}
+    raise SystemExit("Missing run-specific build attestation")
 
 
 if __name__ == "__main__":
-    sys.stdout.buffer.write(verified(int(sys.argv[1])))
+    print(json.dumps(verified(int(sys.argv[1]))))

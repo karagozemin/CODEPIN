@@ -73,8 +73,9 @@ The [runner](../../sdk/validation/soroswap-run.ts) requires a clean checkout,
 authenticated GitHub CLI and a successful manual run of `.github/workflows/ci.yml`
 for the checked-out commit. The [build check](../../scripts/verify-soroswap-build.py)
 checks the repository, source commit, jobs, archive digest and GitHub build
-attestation before funding a disposable payer. The installer uses only the
-verified adapter Wasm. The earlier fixed-quote fixture is test-only.
+attestation before funding a disposable payer. The adapter, OpenZeppelin
+account and verifier must all match subjects of the same verified statement.
+The existing V2 guard must also match the attested build and its release hash. The earlier fixed-quote fixture is test-only.
 
 The following command **writes to Stellar Testnet**. Run only for a new trial.
 Supply the numeric Actions run ID in `RUN_ID`.
