@@ -1,0 +1,55 @@
+.soro > .kicker { margin-top: 46px; color: var(--mut) }
+.soro h1 { margin: 12px 0 16px; font-size: clamp(40px,5vw,68px) }
+.soro-intro { color: #3b4248; max-width: 75ch; text-wrap: pretty }
+.soro-switch { display:flex; margin-top: 28px; gap: 6px }
+.soro-switch button { background: #d8dee2; border: none; border-radius: 12px 12px 0 0; padding: 13px 22px; cursor:pointer; font-weight:650 }
+.soro-switch button[aria-pressed=true] { background: var(--gold) }
+.soro-slip { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr); border-radius: 0 20px 20px 20px; overflow:hidden; background:white }
+.soro-main, .soro-stub { padding: clamp(24px,3vw,36px) }
+.soro-label, .soro-stub dl div, .soro-check { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.soro-label { font: 13px var(--mono); color:var(--mut) }
+.soro-flow { display:flex; align-items:center; gap:clamp(14px,3vw,42px); margin:24px 0 18px }
+.soro-flow small { display:block; color:var(--mut); font-size:15px }
+.soro-flow strong { font-size:clamp(28px,3.4vw,46px); letter-spacing:-.04em; line-height:1.2; font-variant-numeric:tabular-nums }
+.soro-flow strong span { font-size:.58em; letter-spacing:-.01em }
+.soro-flow b { background:var(--gold); border-radius:50%; width:40px; height:40px; display:grid; place-items:center; font:500 24px var(--mono); margin-top:18px }
+.soro-limit { font-size:16px; color:#3b4248; min-height:3em }
+.soro table { border-collapse:collapse; width:100%; margin-top:20px; font-size:15px; text-align:right }
+.soro caption { font-size:18px; font-weight:650; text-align:left }
+.soro th,.soro td { padding:7px 0; border-bottom:1px solid var(--line) }
+.soro th:first-child { text-align:left }
+.soro thead th { font-weight:500; color:var(--mut) }
+.soro td { font:14px var(--mono) }
+.soro details p { margin-top:12px }
+.soro-stub { background:var(--ink); color:white; border-left:2px dashed #74818c; display:flex; flex-direction:column; align-items:stretch; justify-content:center }
+.soro-stub .kicker,.soro-stub a:not(.btn) { color:var(--gold) }
+.soro-stub h2 { font-size:36px }
+.soro-stub p:not(.kicker) { font-size:16px; color:#dae0e5 }
+.soro-stub dl { margin:22px 0 26px; border-block:1px solid #535a61; padding:10px 0 }
+.soro-stub dl div { padding:5px 0; font-size:15px }
+.soro-stub .mono { margin-top:22px; text-align:center; font-size:13px }
+.soro-stub a:focus-visible { outline-color:white }
+.soro-check,.soro-stop { margin-top:20px; padding:24px 32px; background:white; border-radius:18px }
+.soro-check h3,.soro-stop h3 { font-size:24px }
+.soro-check p,.soro-stop p { margin-top:8px; color:var(--mut); font-size:16px }
+.soro-stop .kicker { color:#ad2414; margin-bottom:12px }
+.soro-stop p { margin-bottom:12px; max-width:78ch }
+.soro-stop a { font-weight:600 }
+@media (max-width:900px) {
+  .soro-slip { grid-template-columns:100%; border-radius:0 16px 16px 16px }
+  .soro-stub { border-left:0; border-top:2px dashed #74818c }
+  .soro-flow strong { font-size:clamp(25px,5vw,40px) }
+  .soro-limit { min-height:0 }
+}
+@media (max-width:600px) {
+  .soro > .kicker { margin-top:30px; font-size:11px }
+  .soro-switch button { padding:13px 10px; font-size:15px; flex:auto }
+  .soro-slip { border-top-right-radius:0 }
+  .soro-main,.soro-stub,.soro-check,.soro-stop { padding:20px 16px }
+  .soro-flow { gap:10px; justify-content:space-between }
+  .soro-flow b { width:28px; height:28px; font-size:18px; flex:none }
+  .soro-flow strong { font-size:clamp(21px,6.3vw,31px) }
+  .soro td,.soro .soro-label,.soro .soro-label .kicker { font-size:12px }
+  .soro-check { flex-direction:column; align-items:stretch; padding-bottom:24px }
+  .soro-check p { margin-bottom:8px }
+}

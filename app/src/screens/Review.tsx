@@ -376,6 +376,7 @@ export default function Review({ id }: { id: string }) {
       <h1>What changed since I signed?</h1>
       {id === "before" && <TestnetReceipts />}
       <nav className="archives" aria-label="Review examples">
+        <a href="#/soroswap">Soroswap</a>
         {[
           ["before", "Local swap"],
           ["invoice", "Invoice 102"],

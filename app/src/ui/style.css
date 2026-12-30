@@ -168,3 +168,13 @@ input, select { min-height: 48px; min-width: 0; border: 2px solid var(--line); b
   .home .starts .replay { font-size: 16px; line-height: 1.25; }
   .home .toy button { padding-inline: 14px; }
 }
+@media (max-width: 600px) {
+  .home .act:first-child { padding:calc(30dvh + 33vw) 20px 24px; }
+  .home .act:first-child .copy { background:var(--bg); }
+  .home .starts { gap:14px; }
+}
+@media (max-width: 365px) {
+  .home .starts .btn.big { width:100%; }
+  .home .trial-links { flex-basis:100%; grid-template-columns:1fr 1fr; }
+  .home .toy button { font-size:14px; padding-inline:10px; }
+}

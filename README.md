@@ -7,6 +7,8 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-f6bd1b)](deployments/testnet.json)
 
+**[Verify a Soroswap trade](https://codepin-app.vercel.app/#/soroswap)** · Compare signed Testnet swaps, inspect both sides of the pool transfer and check the receipts against Horizon. [Reproduce the experiment](examples/soroswap/README.md).
+
 ## One update. Five unchanged addresses.
 
 **[Replay the five pools](https://codepin-app.vercel.app/#/fleet)** · [No JavaScript](https://karagozemin.github.io/CODEPIN/fleet/) · [Verify the evidence](docs/fleet.md)

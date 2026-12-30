@@ -66,7 +66,7 @@ export function Home() {
         {section(0, <>
           <h1>Approve the code, not just the address.</h1>
           <p className="lede">A Stellar contract can change code after you sign. V1 checks the router. V2 also checks the pool and net swap amounts.</p>
-          <div className="row starts"><a className="btn gold big" href="#/play">Try V1 on Testnet</a><span className="trial-links"><a className="replay" href="#/fleet">Replay five pools</a><a className="replay" href="#/live">Try V2 swap</a><a className="replay" href="#/review">Replay without a passkey</a></span></div>
+          <div className="row starts"><a className="btn gold big" href="#/play">Try V1 on Testnet</a><span className="trial-links"><a className="replay" href="#/soroswap">Verify Soroswap</a><a className="replay" href="#/fleet">Replay five pools</a><a className="replay" href="#/live">Try V2 swap</a><a className="replay" href="#/review">Replay without a passkey</a></span></div>
           <Toy scene={scene} active={act === 0} stop={() => { turn.current++; }} />
         </>)}
         {section(1, <>

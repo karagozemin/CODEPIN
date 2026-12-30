@@ -4819,3 +4819,13 @@ Five local runs gave identical measurements for the successful calls. Host estim
 **Independent checks.** RPC and Horizon returned the same envelope XDR, result XDR, ledger, status and fee for all 14 submissions across the two trials. A separate local replay recomputed the Testnet transaction hashes, checked payer and smart account signatures, matched the four-context protected invocation and verified opposite owner and pool balance deltas from operation metadata. Simulation evidence is separate from these submitted transactions.
 
 **Local and CI checks.** The corrected commit passed 63 standard Rust, 111 SDK and 13 app tests in CI and locally. The 20 additional local Soroswap tests passed with the CI Wasm and with the local builds. Reusing a Cargo output directory across the two builds initially left the CI adapter hash in the Rust vector while the SDK read the local Wasm. Rebuilding the affected test binary restored the exact XDR match. The contract source and deployed V2 guard were unchanged by the deadline fix.
+
+## Soroswap receipt viewer
+
+30 December 2026 (UTC+3) · [Open the replay](https://codepin-app.vercel.app/#/soroswap) · [Recorded trial](#soroswap-testnet-execution)
+
+The [replay inputs](review/soroswap-xdr.json) contain public XDR for the completed trial's direct swap, quote setup and protected swap. The [decoder](../sdk/review/soroswap-view.ts) checks the saved signatures, invocation, fee and swap balance changes. The archive digest covers the metadata and expected profile. The optional Horizon lookup compares the three transaction envelopes, results, timestamps and ledger numbers. It does not verify the simulation or supply the archived balance metadata.
+
+**Local checks.** The first Node check passed an XDR object between separate SDK installations and failed serialization. Keeping the decoder with the SDK review modules resolved it. All 63 standard Rust, 20 Soroswap, 111 SDK and 16 app tests passed. The app tests included damaged archives, a Horizon mismatch and unavailable history. The SDK and app builds, both guard import checks, 16 historical Wasm hashes, V2, Fleet, MCP and static Pages checks passed.
+
+**Browser and read-only Testnet checks.** Chrome opened the replay from the home page and review examples at widths 320, 390 and 1366 pixels. The direct and guarded views switched without wallet access. Opening the replay made no Stellar requests. The explicit Horizon check matched all three archived transactions using GET requests. No new transaction was submitted.
