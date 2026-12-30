@@ -21,6 +21,10 @@ Explore six submissions to the [attested SwapGuard](deployments/testnet-v2-attes
 
 Which approval still works? Follow one signed swap through a shared executable change. Compare the direct control, the [held receipt](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) and the [replacement](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9). Recorded Testnet, no wallet. The [Fleet sequence starts at 1:49](https://youtu.be/2Q-qiPggq9M?t=109).
 
+**[Which orders need review?](https://codepin-app.vercel.app/#/fleet/treasury)** Apply one update to six synthetic orders based on the Fleet snapshots. Five share the changed code. The direct control keeps its pins. Only pool 1 was selected in the recorded shared-pool approval.
+
+Then try claiming a single credit for two invoices. The browser illustrates a reservation in memory. The [local database example](examples/invoice-allocation/README.md) checks the signed funding and separate payment against Invoice 202 and tests concurrent claims.
+
 **[Watch the full demo · 2:55](https://youtu.be/2Q-qiPggq9M)** · [Open the app](https://codepin-app.vercel.app/) · [Replay without a wallet](https://codepin-app.vercel.app/#/review) · [Integrate](#use-it-in-your-app) · [Receipts](#follow-the-receipts)
 
 A treasury signs a swap. Before the second signer or relayer acts, someone upgrades the router at the same address. The ordinary Soroban approval names the address, function and arguments. The new code can still use that approval, even if it ignores the minimum payout.

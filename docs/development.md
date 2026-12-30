@@ -6,6 +6,17 @@
 
 [Launch or verify the fleet](fleet.md) without a wallet. Build with `cd app && npm ci && npm run build && npx vite preview --port 4177`. From `sdk/` run `npm ci && npx tsx playground/build-site.ts ../target/site --check` and serve the result with `python3 -m http.server 4178 --directory ../target/site`. From `e2e/` run `npm ci && npm run fleet` with Chrome. The last two inspector checks need Testnet. Use `make verify-attested STELLAR=stellar` with CLI 30.0.1 and GitHub CLI for [the release build](fleet.md#verify-swapguard-provenance). Keep CLI 27.0.0 output separate for historical hashes and review costs.
 
+### Treasury review
+
+From the repository root, run `make verify-demo` and start `make app`. Open [the local queue](http://localhost:5175/#/fleet/treasury) or use **Optional · Treasury** in Fleet. In the built preview on port 4177, test the queue and the six separate swap decisions from `e2e/` after `npm ci`.
+
+```sh
+node --import tsx treasury.e2e.ts
+node --import tsx demo.e2e.ts
+```
+
+These checks allow only the app's own GET requests by default. Use an existing directory in `SCREENSHOTS` to capture the queue. The browser's invoice counter resets on reload. To exercise database persistence instead, run the [SQLite and optional PostgreSQL examples](../examples/invoice-allocation/README.md#try-it) with Node 24. They use temporary local databases and stay outside the Node 22.12 test path.
+
 ## Prerequisites
 
 | Tool | Version | Why |
@@ -31,6 +42,7 @@ The app and read-only checks need Node, npm and Make. Use a second terminal in t
 | Command | Scope |
 |---|---|
 | `make app` | Start the same V1 and V2 app without running the review verifier. |
+| `make verify-demo` and `make verify-demo LIVE=1` | Check the archived transactions, synthetic queue and separate invoice transfers. Live mode also compares public Testnet records through Horizon. |
 | `make review-json` and `make review-mcp` | Inspect [recorded examples](review/README.md) and test the local stdio tools. |
 | `make verify-v2` | Decode the V2 archive offline after installation. |
 | `make verify-v2-live` and `make verify-onchain` | Read Testnet for V2 and V1 respectively. The V1 command writes `verify-onchain.out.json`. |

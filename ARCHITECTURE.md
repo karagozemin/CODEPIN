@@ -45,6 +45,12 @@ The [resolver](sdk/src/executable.ts) asks the SDK for the instance executable. 
 
 The [inspector](app/src/screens/Contracts.tsx) reads metadata from digest-checked bytes. GitHub lookup is advisory until a signature is verified. A publisher contract's identity does not reveal its governance. Instance upgrade events omit shared tag changes. The [fleet](docs/fleet.md) compares two bounded observations and a publication record. Five references can move together, while the separately signed direct control retains H1. Only one shared member appears in the reviewed swap.
 
+### Reviewing a treasury queue
+
+The optional [Fleet step](https://codepin-app.vercel.app/#/fleet/treasury) models one pending order per pool. The [model](sdk/review/treasury.ts) joins both snapshots by contract address, rejects missing or duplicate members and checks the normalized archive digest. The browser also checks the signed replay with `fleetView`. The offline command runs [the complete verifier](sdk/validation/fleet.ts), including the tag publication and operation changes.
+
+Each synthetic order takes its router, two asset contracts and expiry from the held approval. Its fourth pin is the selected pool's original resolved code. A changed pin leads to `owner-review`. A quote cannot override the comparison and `pins-match` grants no authority. Missing or inconsistent evidence and expired pending orders stay on hold. An unresolved submission needs a receipt lookup first. A known submission is matched to its archived hash, signed tree, nonce, expiry and receipt at inclusion. A replacement requires separate consent and does not revoke earlier signatures.
+
 ### Actors
 
 | Actor | Authority and assumption |
@@ -400,6 +406,12 @@ The version numbers in this first exercise refer to the invoice contract. CODEPI
 **[Invoice 201](docs/review/invoice-relay.md#invoice-201)** used two distinct authorizations. In this requested, AI-operated Testnet exercise, enforcing simulation caught the upgraded pool (#4204). The relay never submitted the stale swap. After expiry and explicit approval of the new hash, SwapGuard exchanged 100 IN for 201 BILL. A separate Route Guard payment sent 200 BILL to the vendor, leaving 1 BILL in the treasury (base units). Payment failure would leave the treasury funded. The trial provides no atomicity across steps, general exactly-once guarantee, independent human validation or production adoption.
 
 **[Invoice 202](docs/review/invoice-relay.md#invoice-202)** used the attested Fleet guard on another pool. The relay selected its deployment before quoting. The experimental guard has the same Wasm hash at another address. A #4204 from the selected guard requires owner review. The same code from a different contract leaves the order on hold. If submission status is unknown, look up the receipt first. The [adapter](sdk/src/invoice.ts) never signs or resubmits an order. The application must associate a treasury credit with an invoice and coordinate recovery across workers.
+
+### Allocating a funding credit
+
+The [allocation example](examples/invoice-allocation/README.md) separates three decisions. The application registers a trusted order, the worker verifies a funding receipt, and the payment verifier independently checks the vendor transfer. The swap signs the treasury as receiver. Only the payment tree names the invoice and vendor. The reservation is a local replay assumption, with no claim that the original relay stored it.
+
+The [database](examples/invoice-allocation/schema.sql) enforces uniqueness by network and funding hash, and separately by network, treasury, invoice contract and invoice ID. The plan also binds the token, amounts, vendor, guard and authorization digest. The [insert](examples/invoice-allocation/claim.sql) can only copy a matching plan. A retry recognizes an identical allocation and a conflicting request stays on hold. These constraints apply within one database. They cannot stop a separate on-chain payment or make funding and payment atomic.
 
 ## Failure semantics
 

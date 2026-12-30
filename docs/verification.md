@@ -15,6 +15,16 @@
 
 The [experimental SwapGuard](../deployments/testnet-experiment.json) was deployed from matching local builds. [Later CI provenance](../ARCHITECTURE.md#8-build-provenance) covers matching bytes. The deployment and attestation instructions below apply to V1.
 
+## Treasury verification
+
+Run `make verify-demo` after dependency setup. Add `LIVE=1` for read-only Horizon comparisons. The [six demo swaps](review/attested.json) and the [Fleet archive](review/fleet.json) are separate Testnet experiments. Guard codes and emitters come from archived RPC diagnostics. Horizon checks submission data.
+
+| Question | Check | Limit |
+|---|---|---|
+| Which pending orders changed? | [Apply the update](https://codepin-app.vercel.app/#/fleet/treasury) and compare the six rows with the two snapshots by pool ID. Inspect the linked refusal, control and fresh receipts. | The six orders are synthetic. The actual held approval selected one shared pool. |
+| What reached the treasury and vendor? | The [verifier](../sdk/review/allocation.ts) checks pinned INV-202 data, signed trees and operation result digests covering return values and transfer events. Live mode compares the two transaction hashes, successful status, ledgers and guard calls with Horizon. | The historical Testnet trial used separate funding and payment approvals. An offline file digest alone cannot prove ledger inclusion. |
+| Can a worker reuse the same credit? | Run the [database exercises](../examples/invoice-allocation/README.md#try-it) and compare the [test log](test-log.md#treasury-queue-and-invoice-allocation). | The pre-registered relationship is local to the example. A single allocation is no guarantee of a single on-chain payment. |
+
 ## Verify the deployed contracts
 
 The guard and the pin are built by CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) with stellar-cli 30.0.1 and Rust 1.95.0, following [SEP-55 (Draft)](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0055.md). Each Wasm carries `source_repo=github:karagozemin/CODEPIN` in its contract meta, and GitHub publishes a signed build-provenance attestation for each one. The testnet contracts below were deployed from those exact Wasm files (test log D2.20).
