@@ -1,6 +1,6 @@
 # Development
 
-**Testnet only · Unaudited.** Both versions are on `main`. The app builds against repository source. The published `codepin-sdk@0.1.1` provides V1.
+**Testnet only · Unaudited.** Both versions are on `main`. The app builds against repository source. For V1 and V2 outside the repo, install [codepin-sdk 0.2.0](../sdk/README.md#install-from-npm). Check the [consumer dependency tree](../sdk/README.md#consumer-dependency-check) separately.
 
 ## Fleet and release checks
 

@@ -8,7 +8,7 @@ An ordinary Soroban approval can survive a contract upgrade. CODEPIN lets an exi
 | [V1 Session Pin](#session-pin) | A rule with allowed targets, functions and Wasm hashes | During authorization of `account.execute`. Later policies can intervene. |
 | [V2 SwapGuard](#swapguard) | A swap route, selected dependencies, maximum net debit and minimum net credit | Checks around dispatch and two balance changes within the guard call. |
 
-The app and [SDK source](sdk/src/index.ts) on `main` include both versions. [npm 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1) covers V1. The [V1 contracts](deployments/testnet.json) came from attested CI artifacts. The [live V2 deployment](deployments/testnet-v2-attested.json) uses separately attested SwapGuard bytes. The [experimental V2 guard](deployments/testnet-experiment.json) came from matching local builds.
+The app and [codepin-sdk 0.2.0](https://www.npmjs.com/package/codepin-sdk/v/0.2.0) support both versions. The [V1 contracts](deployments/testnet.json) came from attested CI artifacts. The [live V2 deployment](deployments/testnet-v2-attested.json) uses separately attested SwapGuard bytes. The [experimental V2 guard](deployments/testnet-experiment.json) came from matching local builds.
 
 [System diagram](#3-components-and-trust-boundaries) · [Signing and integration](#sdk-and-integration) · [Failures](#failure-semantics) · [Invariants](#6-invariants) · [Limits](#7-known-limitations) · [Verification](docs/verification.md) · [Glossary](docs/glossary.md)
 
@@ -357,7 +357,7 @@ Findings take precedence over gaps, then warnings. Usage and top-level network e
 
 ## SDK and integration
 
-The [published ESM package](https://www.npmjs.com/package/codepin-sdk) supplies V1 helpers and a `codepin` binary for Session Pin checks. The [repository entry point](sdk/src/index.ts) also exports discovery, swap and decision helpers. Build from [source](sdk/README.md#v2-from-source) for those APIs. The [README examples](README.md#use-it-in-your-app) target `codepin-sdk@0.1.1` with `@stellar/stellar-sdk@17.4.0`. The app compiles local SDK source. Internal playground utilities and evidence decoders are outside the public package API.
+The [ES module](sdk/src/index.ts) exports V1 signing and session helpers, [V2 swap review](sdk/README.md#v2-swap-review) and the invoice adapter. The `codepin` binary checks Session Pin. The app compiles local SDK source. The SDK pins `@stellar/stellar-sdk@17.4.0`. See the [consumer dependency check](sdk/README.md#consumer-dependency-check). The playground and archive verifiers stay in the repository.
 
 | Module | Responsibility | Caller supplies or checks |
 |---|---|---|
@@ -368,6 +368,7 @@ The [published ESM package](https://www.npmjs.com/package/codepin-sdk) supplies 
 | [Network](sdk/src/net.ts) | `invokeOp` attaches entries. `Net.build` constructs an envelope. `simulate` defaults to enforcement. `prepare` builds, simulates, assembles and signs with the transaction source. `send` submits and polls. `invoke` combines preparation and submission. | Decide whether to release the job. Check final status, result, movements and diagnostics. `Net.read` uses simulation. |
 | [V2 discovery](sdk/src/discovery.ts) and [swap](sdk/src/swap.ts) | `discoverSwap` records candidates. `selectSwap` checks the simulated tree and selected versions. `swapV2` builds the signed call structure. | Verify the network independently. Review exact pins, terms and children. [Example](sdk/review/example.ts). |
 | [Relay decisions](sdk/src/decision.ts) | `relayDecision` interprets the first diagnostic error for known guards, authorization and footprint failures. | Provide the correct stage, trusted IDs and base64 events. Reconcile uncertain submissions. |
+| [Invoice funding](sdk/src/invoice.ts) | `createInvoiceAdapter` binds an order workflow to one configured Testnet deployment. `explainAction` returns the decision, reason, expected guard and available emitter and code. | Persist the guard with the order. Verify receipts separately and obtain explicit approval for payment. |
 | [Sessions](sdk/src/session.ts) | Plan, install, inspect and revoke account rules as described [above](#installation-and-revocation). | Authorize administration and reconcile partial operations. |
 
 ### Existing accounts and external relayers
@@ -397,6 +398,8 @@ The [example](examples/smart-account-kit/run.ts) uses `smart-account-kit@0.11.1`
 The version numbers in this first exercise refer to the invoice contract. CODEPIN used V1 throughout. Invoice 101 paid 125 BILL base units on V1. The relayer prepared 102 before the upgrade. Afterward, re-preparation failed in simulation and submitting the held envelope incurred a fee and guard error #1. Direct control 103 paid 250 on V2. A fresh V2 approval paid 102 once for 250. [Recorded balances and receipts](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/docs/test-log.md#payment-outcomes) are client observations. The [RPC recheck](docs/test-log.md#invoice-relay-verification) verifies the submitted operations and results. The experiment covers one signer and a short delay.
 
 **[Invoice 201](docs/review/invoice-relay.md#invoice-201)** used two distinct authorizations. In this requested, AI-operated Testnet exercise, enforcing simulation caught the upgraded pool (#4204). The relay never submitted the stale swap. After expiry and explicit approval of the new hash, SwapGuard exchanged 100 IN for 201 BILL. A separate Route Guard payment sent 200 BILL to the vendor, leaving 1 BILL in the treasury (base units). Payment failure would leave the treasury funded. The trial provides no atomicity across steps, general exactly-once guarantee, independent human validation or production adoption.
+
+**[Invoice 202](docs/review/invoice-relay.md#invoice-202)** used the attested Fleet guard on another pool. The relay selected its deployment before quoting. The experimental guard has the same Wasm hash at another address. A #4204 from the selected guard requires owner review. The same code from a different contract leaves the order on hold. If submission status is unknown, look up the receipt first. The [adapter](sdk/src/invoice.ts) never signs or resubmits an order. The application must associate a treasury credit with an invoice and coordinate recovery across workers.
 
 ## Failure semantics
 
@@ -459,7 +462,7 @@ Each row names the enforcement point, a condition for relying on it and a way to
 
 ### Reading historical evidence
 
-Use `make verify-v2` for [archived V2 receipts](docs/review/v2.json) and `make verify-v2-live` to compare with Horizon, RPC and current executables while available. [Invoice 201 records](docs/review/invoice-relay.md#invoice-201) belong to the external relay and are outside both CODEPIN verifiers.
+Use `make verify-v2` for [archived V2 receipts](docs/review/v2.json) and `make verify-v2-live` to compare with Horizon, RPC and current executables while available. [Invoice 201 and 202 records](docs/review/invoice-relay.md) belong to the external relay and are outside both CODEPIN verifiers.
 
 [`make verify-onchain`](sdk/scripts/verify-onchain.ts) checks a [fixed historical set](docs/verification.md#what-verify-onchaints-checks). Horizon supplies transaction outcomes, envelope comparison and token movements. RPC supplies contract data and recent diagnostics. The verifier labels [archived XDR](docs/evidence/tx-xdr.json) used for older call traces and errors. It reads GitHub provenance statements without verifying bundle signatures.
 

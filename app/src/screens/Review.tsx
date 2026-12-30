@@ -256,8 +256,9 @@ function Archive({ id }: { id: string }) {
           </p>
           <p className="note">
             <a href={REPO_URL + "/blob/main/docs/review/invoice-relay.md#invoice-201"}>Invoice 201</a>
-            {" "}was a separate, requested AI-operated Testnet trial. The stale swap stopped in simulation.
-            After expiry and explicit approval, V2 funded the treasury and V1 paid the vendor in a separate transaction.
+            {" "}and <a href={REPO_URL + "/blob/main/docs/review/invoice-relay.md#invoice-202"}>Invoice 202</a>
+            {" "}were separate, requested AI-operated Testnet trials. Simulation caught each pool change before submission.
+            After fresh approval, V2 funded the treasury. V1 paid the vendor separately.
           </p>
         </>
       ) : id === "session" ? (

@@ -30,6 +30,8 @@ The guard checks selected executables around the route and net token balances. I
 
 ## Reproduce
 
+For a quick comparison without cloning, run the [npm Fleet example](../sdk/README.md#install-from-npm). It compares sample inputs. To see why the same #4204 needs different handling under two guard configurations, [read the archived diagnostics with the adapter](review/invoice-relay.md#try-the-published-adapter). For archive verification, use the commands below.
+
 Run from the repository root with Node 22.12+ and npm. The first install uses the registry. After `cd sdk && npm ci`, return to the root for offline verification.
 
 | Command | Scope |

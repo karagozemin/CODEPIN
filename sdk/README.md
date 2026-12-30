@@ -5,15 +5,20 @@ Build Soroban authorization trees for existing OpenZeppelin smart accounts. **St
 | Distribution | Available checks |
 |---|---|
 | [npm 0.1.1](https://www.npmjs.com/package/codepin-sdk/v/0.1.1) | V1 Route Guard compares the direct target with the executable the wallet signed. Session Pin checks configured targets, functions and Wasm hashes during authorization of `execute`. |
-| [Source on main](https://github.com/karagozemin/CODEPIN/tree/main/sdk/src) | V1 plus [experimental V2](#v2-from-source) discovery, selected executable pins, swap limits, replacement review relay decisions and the invoice funding adapter. |
+| [npm 0.2.0](https://www.npmjs.com/package/codepin-sdk/v/0.2.0) | V1 plus [V2 swap review](#v2-swap-review), selected code pins, spend and credit limits, replacement review and the [invoice funding adapter](#invoice-funding). |
 
-## V1 registry install
+## Install from npm
+
+Read the [consumer dependency check](#consumer-dependency-check) before integrating. The optional second command runs a local comparison using public Fleet inputs. It needs no wallet or RPC.
 
 ```bash
-npm install codepin-sdk@0.1.1
+npm install codepin-sdk@0.2.0
+node node_modules/codepin-sdk/quickstart.mjs
 ```
 
 It needs Node.js 22.12 or newer. It is an ES module and is tested with `@stellar/stellar-sdk` 17.4.0, which it installs at exactly that version. In a browser, provide a global `Buffer`.
+
+<a id="quickstart"></a>
 
 ## V1 Testnet quickstart
 
@@ -81,11 +86,13 @@ For a V1 integration using `codepin-sdk@0.1.1` and `@stellar/stellar-sdk@17.4.0`
 
 Confirm that `request.transfers` names the **vendor** as `to` and uses the invoice asset and integer amount. The relayer must decode the operation, compare the root, every child, contract, network, payer, receiver, amount and expiry with its order, and check for an existing receipt before sponsorship. A passkey wallet must also verify the displayed tree and guard provenance. The signature alone cannot authenticate an invoice. [Integration feedback](https://github.com/erdem-kocan/stellar-invoice-relay/blob/80aa5e33f0d42c164d0e369b6ab21ee31520560d/docs/review.md) came from a requested, AI-assisted Testnet exercise.
 
-## V2 from source
+<a id="v2-from-source"></a>
+
+## V2 swap review
 
 The V1 imports, CLI and authorization format still work. Keep existing V1 approvals on their original route. V2 uses a separate guard and requires fresh owner review and a new signature. Never translate a signed V1 approval into a V2 order.
 
-The registry package at 0.1.1 lacks these exports. To test the source or a local 0.2.0 candidate, run `npm ci` and `npm pack` in `sdk/`, then install the resulting **local tarball** in an empty project. Use its actual filename. A source build can have the same version field as 0.1.1 on npm. The examples below use the package root.
+Import the V2 helpers from `codepin-sdk` starting with 0.2.0. The [source entry point](https://github.com/karagozemin/CODEPIN/blob/main/sdk/src/index.ts) lists the exports. The archive verifiers and the browser replay live in the repository.
 
 ### Offline Fleet example
 
@@ -158,6 +165,8 @@ Pass base64 diagnostic events in order. Use `simulation` for a rejection before 
 | check-account / check-footprint | authorization / footprint | Inspect authentication or transaction footprint respectively |
 | lookup-receipt | pending | Unknown submission status takes priority. Reconcile before any further action. |
 
+In the [INV-202 trial](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/docs/inv-202.json), the relay used the source adapter at `c50e3ae`. The published `explainAction` API addresses the [request for clearer hold reasons](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/README.md#integration-assessment-after-inv-202). The trial predates that API.
+
 ### Review a swap
 
 Use `swapRoute`, `discoverSwap`, `selectSwap`, `swapV2`, `decodeSwap` and `compareSwap` for explicit review. Check the [attested V2 manifest](https://github.com/karagozemin/CODEPIN/blob/main/deployments/testnet-v2-attested.json) independently.
@@ -196,7 +205,7 @@ MIT
 
 ## Consumer dependency check
 
-The published 0.1.1 release and a source tarball both depend on Stellar SDK 17.4.0. Its exact Axios 1.20.0 dependency is covered by [issue #1](https://github.com/karagozemin/CODEPIN/issues/1). [npm overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) apply only at the installation root. The repository uses this scoped option. Evaluate it in the consuming application and regenerate its lock with npm.
+Published versions 0.1.1 and 0.2.0 both depend on Stellar SDK 17.4.0. A clean [0.2.0 consumer check](https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md#npm-020-consumer-check) reported three high-severity entries in the dependency tree. Its exact Axios 1.20.0 dependency is covered by [issue #1](https://github.com/karagozemin/CODEPIN/issues/1). [npm overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) apply only at the installation root. The repository uses this scoped option. Evaluate it in the consuming application and regenerate its lock with npm.
 
 ```json
 {
@@ -208,6 +217,6 @@ The published 0.1.1 release and a source tarball both depend on Stellar SDK 17.4
 
 Run `npm install --package-lock-only`, `npm ci`, `npm ls axios --all`, `npm explain axios` and `npm audit --omit=dev --json`. Retest transport and signing paths. [Consumer comparison](https://github.com/karagozemin/CODEPIN/blob/main/docs/test-log.md#production-trees-after-the-scoped-override). Removing this workaround requires a compatible upstream dependency, a tested SDK release and a clean downstream install.
 
-## Shared code from repository source
+## Shared code lookup
 
 `observeCodes(server, ids)` returns a ledger and identities in request order. Narrow on `kind` before reading `hash`. Shared instances also carry `owner` and `tag`. Treat unsupported, missing, unstable or unresolved reads as unavailable. For guard deployment trust require `executableOf(net, id) === "wasm:" + expected`. A shared reference with matching bytes cannot satisfy this direct check. See the [fleet guide](https://github.com/karagozemin/CODEPIN/blob/main/docs/fleet.md).

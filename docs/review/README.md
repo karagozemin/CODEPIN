@@ -2,7 +2,7 @@
 
 [Watch the full demo (2:55)](https://youtu.be/2Q-qiPggq9M) covering V1, V2, Fleet, MCP and Invoice 201. Open the [recorded review](https://codepin-app.vercel.app/#/review) without a wallet. The [V2 Pages walkthrough](https://karagozemin.github.io/CODEPIN/v2/) shows actual receipts and an illustrative limits calculator. Only the [live trial](testnet.md#optional-live-trial--sends-transactions) sends Testnet transactions in this flow.
 
-[Invoice 102 and Invoice 201](invoice-relay.md) are separate integration exercises. Invoice 201 was a requested, AI-operated Testnet trial. Its stale swap stopped in enforcing simulation. The submitted #4204 at ledger 6490058 belongs to CODEPIN’s own trial.
+[Invoice 102, 201 and 202](invoice-relay.md) are separate Testnet exercises. In 201 and 202 the relay stopped the stale swaps during enforcing simulation. CODEPIN’s submitted failure at ledger 6490058 belongs to another trial. [Invoice 202](invoice-relay.md#invoice-202) used the same attested SwapGuard deployment as Fleet with a separate pool.
 
 For local review use Make, Node 22.12+ and npm at the repository root. The first install needs the registry.
 
@@ -82,10 +82,10 @@ cd app && npm ci && npm run build && npx vite preview --port 4177 --strictPort
 cd e2e && npm ci && REVIEW_SCREENS=../dist/review/ npm run review
 ```
 
-Use Chrome. The command above redirects screenshots away from [recorded examples](screens/). Run `npm run offline` in a throwaway clone because that historical test writes to V1 screenshot paths. Avoid the live E2E and quickstart commands for an offline review. They perform Testnet writes.
+Use Chrome. The command above redirects screenshots away from [recorded examples](screens/). Run `npm run offline` in a throwaway clone because that historical test writes to V1 screenshot paths. The live E2E and V1 quickstart send Testnet transactions. The [npm Fleet example](../../sdk/README.md#offline-fleet-example) runs offline after installation.
 
 ## Publication gates
 
-V1 and V2 are on `main`. On a push to main, CI builds the app and publishes the V1, V2 and fleet Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) remains V1. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
+V1 and V2 are on `main`. On a push to main, CI builds the app and publishes the V1, V2 and fleet Pages walkthroughs after the quality checks pass. It does not publish npm packages or deploy contracts. The [published SDK](../../sdk/README.md) includes both versions and invoice funding diagnostics as of 0.2.0. [V2 deployment provenance](../../ARCHITECTURE.md#8-build-provenance) remains separate even when CI produces matching bytes.
 
 The [attested deployment](../../deployments/testnet-v2-attested.json) has [fresh wallet checks](attested.json). Use `explain_record` with `{"id":"fleet"}` locally or on the hosted server for the [Fleet replay](../fleet.md). The historical client transcript predates this case. The V1 deployment script writes the V1 manifest. Keep it separate from experiments and preserve the historical records. Review [dependency issue #1](https://github.com/karagozemin/CODEPIN/issues/1) before release.

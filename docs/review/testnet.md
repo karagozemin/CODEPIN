@@ -18,7 +18,7 @@ The [upgrade at 6490057](https://stellar.expert/explorer/testnet/tx/17697b0f9a62
 | Original pool SHA-256 | `bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e` |
 | Replacement pool SHA-256 | `79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3` |
 
-The [Invoice 201 trial](invoice-relay.md#invoice-201) used a different pool. In that requested, AI-operated Testnet exercise, enforcing simulation returned #4204 and the relay withheld the stale swap. Its 17 submissions are separate from the 16 records below.
+The requested, AI-operated [Invoice 201](invoice-relay.md#invoice-201) and [Invoice 202](invoice-relay.md#invoice-202) Testnet exercises each withheld a stale swap after #4204 in enforcing simulation. Each has its own set of 17 submitted transactions, separate from the 16 records below. Invoice 202 used the attested guard.
 
 ### What to verify
 

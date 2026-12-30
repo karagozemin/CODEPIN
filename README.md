@@ -1,6 +1,6 @@
 # <a id="codepin"></a><img src="app/public/logo.png" width="40" alt=""> CODEPIN
 
-**Protect a Stellar approval between signing and execution.**
+**CODEPIN lets Stellar wallets and treasuries bind a signed approval to the contract code they reviewed.**
 
 [![CI status on main](https://img.shields.io/github/actions/workflow/status/karagozemin/CODEPIN/ci.yml?branch=main&label=CI)](https://github.com/karagozemin/CODEPIN/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/codepin-sdk?color=14171a)](https://www.npmjs.com/package/codepin-sdk)
@@ -27,7 +27,7 @@ CODEPIN adds executable checks to an **existing OpenZeppelin smart account**. Th
 | [V1 Session Pin](ARCHITECTURE.md#session-pin) | A delegated key’s target, function and Wasm hash match the account rule during authorization. |
 | [V2 SwapGuard](ARCHITECTURE.md#swapguard) | Selected versions match before and after the swap. The owner’s net debit stays within the cap and the receiver’s net credit meets the floor. |
 
-**Stellar Testnet only · Unaudited** · Built during [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). The [app](https://codepin-app.vercel.app/) includes both versions. [npm 0.1.1](sdk/README.md) covers V1. Use [repository source](sdk/README.md#v2-from-source) for V2.
+**Stellar Testnet only · Unaudited** · Built during [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). The [app](https://codepin-app.vercel.app/) and [codepin-sdk 0.2.0](https://www.npmjs.com/package/codepin-sdk/v/0.2.0) support V1 and V2.
 
 <a id="try-it"></a>
 <a id="the-swap-in-the-demo"></a>
@@ -60,7 +60,9 @@ Treasuries collecting [multiple signatures](docs/treasury-run.md), wallets deleg
 
 ### Invoice Relay
 
-[Invoice 102](docs/review/invoice-relay.md#invoice-102) used V1 to guard a payment. For [Invoice 201](docs/review/invoice-relay.md#invoice-201), enforcing simulation caught the changed pool (#4204) before submission. After expiry and explicit review, [V2 funding](https://stellar.expert/explorer/testnet/tx/f9423b0939b0a04664574139d59f2f04d01824fbf56768b7f1fe7ae4c36dfa86) exchanged 100 IN for 201 BILL. A [separate V1 payment](https://stellar.expert/explorer/testnet/tx/6d4a4d03dfa8499f571e3006cd9b31955f8393bf3bc46397c73c43c43055160d) sent 200 BILL, leaving 1 BILL (base units). An AI agent operated this requested Testnet exercise. It establishes neither independent human validation nor production adoption. Funding and payment are separate, with no general exactly-once guarantee.
+[Invoice Relay](docs/review/invoice-relay.md#invoice-202) used CODEPIN’s source adapter for a queued funding order on Testnet. When the pool changed, simulation flagged the order for owner review before submission. After a fresh approval, [V2 funding](https://stellar.expert/explorer/testnet/tx/4f7f7b1820e8edd2109893791a513204bdb4709f887e241a5c3c617ad17ba2fd) exchanged 100 IN for 201 BILL. A separately approved [V1 payment](https://stellar.expert/explorer/testnet/tx/711953bc77b4ceda04b0ba7bcf37bccea6d8ee1fb15fba8945393359f2be4218) sent 200 BILL to the vendor and left 1 BILL in the treasury. Amounts are token base units.
+
+An AI agent ran this requested trial before the npm release. The [published adapter](sdk/README.md#invoice-funding) now explains why an order needs review or stays on hold. [Integration assessment](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/README.md#integration-assessment-after-inv-202) · [Earlier V1 trial](docs/review/invoice-relay.md#invoice-102) · [Experimental V2 trial](docs/review/invoice-relay.md#invoice-201)
 
 ## Try CODEPIN with an AI client
 
@@ -88,8 +90,16 @@ Open [local review](http://localhost:5175/#/review) for recorded receipts and se
 
 ## Use it in your app
 
-- **V1** · `npm install codepin-sdk@0.1.1`. Start with the [Testnet quickstart](sdk/README.md#quickstart) or [Smart Account Kit example](examples/smart-account-kit). Both send transactions.
-- **V2** · `cd sdk && npm ci && npm run build`. [Discover the route](sdk/review/example.ts), select reviewed versions, then [build the swap tree](sdk/README.md#v2-from-source). Verify the [direct CI-attested guard](deployments/testnet-v2-attested.json) separately.
+With Node.js 22.12+ and npm, try the Fleet example in an empty project. After installation it runs offline without a wallet. Review the [Axios dependency note](sdk/README.md#consumer-dependency-check) before integrating.
+
+```sh
+npm install codepin-sdk@0.2.0
+node node_modules/codepin-sdk/quickstart.mjs
+```
+
+- **V1** · The [Testnet quickstart](sdk/README.md#v1-testnet-quickstart) and [Smart Account Kit example](examples/smart-account-kit) send Testnet transactions.
+- **V2** · [Review a swap](sdk/README.md#review-a-swap) and verify the [direct guard](deployments/testnet-v2-attested.json) before signing.
+- **Invoice funding** · [Try the same Fleet receipt with both deployments](docs/review/invoice-relay.md#try-the-published-adapter). Only the configured guard can trigger a version review.
 
 ### Sign a V1 swap
 
@@ -150,7 +160,7 @@ Pass `invokeOp(call.contract, call.fn, call.args, [entry])` to the fee payer. [S
 
 **Can I verify it after a reset?** [Archived XDR](docs/review/fleet.json) supports offline signature and consistency checks. Historical inclusion requires independent ledger evidence. The inspector reports current observations only.
 
-**Does npm include these changes?** The published package remains V1. See the [consumer dependency check](sdk/README.md#consumer-dependency-check) before installing.
+**What does the npm example verify?** It compares approved code and balances with sample observations. Use [the archive verifier](docs/fleet.md#reproduce) to check signed entries and receipts.
 
 ## Shaped by ecosystem feedback
 

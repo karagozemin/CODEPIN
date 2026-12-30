@@ -4734,3 +4734,20 @@ Registry baseline at https://registry.npmjs.org/. The latest release was codepin
 **Reproduction.** Built 25 Wasm files with stellar-cli 27.0.0. The initial checksum invocation ran outside the output directory. The repository checker verified all 16 historical hashes. An initial swap replay reused a Rust binary with CI-built fixtures from a shared target directory. Its router and pool hashes differed from the historical record. Rebuilding the test with a separate target and the CLI 27 fixtures reproduced `docs/review/swaps.json` byte for byte.
 
 **Read-only Testnet and build verification.** Verified the direct SwapGuard workflow attestation and rebuilt its Wasm from 45eb75c with stellar-cli 30.0.1. The bytes matched the CI artifact and the deployed executable. The eleven recorded attested checks matched. Fleet receipts and current identities matched at ledger 6510874. No new blockchain transactions were sent.
+
+## Invoice 202 verification
+
+On 30 December 2026 (UTC+3), a read-only check compared [Invoice Relay at ea810a1](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/docs/inv-202.json) with public Testnet records. The [relay log](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/docs/test-log.md#attested-invoice-adapter) reports four V1 tests and 15 funding tests per deployment (34 total). Those tests belong to the relay and are separate from CODEPIN CI.
+
+Horizon matched 17 distinct submitted hashes, ledgers, statuses and fees totaling 1,541,017 stroops excluding Friendbot. The archive records one funding swap at 6512442 and a separate [payment and receipt](https://github.com/erdem-kocan/stellar-invoice-relay/blob/ea810a16df6d76d1104d4e66560b48391013c804/docs/test-log.md#inv-202-vendor-payment-and-receipt) at 6512496. The relay reports a #4204 in enforcing simulation at 6512250. The withheld order has no submitted hash. The trial used CODEPIN source `c50e3ae`. No new transactions were sent for this check.
+
+## npm 0.2.0 consumer check
+
+30 December 2026 (UTC+3) · [SDK source](https://github.com/karagozemin/CODEPIN/tree/7ee4f53b7939fa4d7d08809c1989c7ce259707cb/sdk) · [Release CI](https://github.com/karagozemin/CODEPIN/actions/runs/52639695700) · [Registry package](https://www.npmjs.com/package/codepin-sdk/v/0.2.0)
+
+- Both `latest` and `next` pointed to `0.2.0` at verification time. The downloaded tarball matched the registry SHA-512 integrity value.
+- Two fresh projects on Node 24.24.0 and npm 11.21.3 installed `codepin-sdk@0.2.0` without overrides. The first used `--ignore-scripts`. The second ran the [documented commands](review/invoice-relay.md#try-the-published-adapter) with the default npm settings. The bundled offline example returned `changed-before` for the updated pool and `consistent` for the hypothetical control.
+- [The same archived Fleet diagnostics](review/invoice-relay.md#try-the-published-adapter) produced `owner-review / version` for the attested deployment and `hold / unexpected-emitter` for the experimental one. Both reported 4204. Empty diagnostics for a failed transaction returned `hold / missing-diagnostics`. Unknown submission status returned `lookup-receipt / pending`.
+- `npm ls axios --all` resolved `@stellar/stellar-sdk@17.4.0` → `axios@1.20.0`. `npm audit --omit=dev --json` reported three high-severity package entries (Axios, Stellar SDK and CODEPIN SDK) in this dependency chain. These entries do not establish runtime exploitability. The [repository override](../sdk/README.md#consumer-dependency-check) does not propagate to consumers. [Issue #1](https://github.com/karagozemin/CODEPIN/issues/1) tracks this dependency.
+
+**Documentation check.** The first SDK run lacked the Wasm fixtures for three spec tests. With archived Wasm fixtures restored locally, 106 SDK and 13 app tests passed. SDK and app builds, the static Pages check, `make verify-fleet`, `make verify-v2` and `make review-mcp` passed. This check did not rebuild Wasm, rerun Rust tests or submit transactions.
